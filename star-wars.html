@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Wars: Force and Destiny · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Star Wars: Force and Destiny character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oxanium@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oxanium@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oxanium@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/titillium-web@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/titillium-web@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
+
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
+
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
+
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
+
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
+
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
+
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
+
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
+
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
+
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
+
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
+
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
+
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
+
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
+
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Star Wars: Force and Destiny ===== */
+:root{
+  --bg:#02030a; --panel:rgba(8,12,26,.9); --line:rgba(160,200,255,.28);
+  --accent:#f0b450; --accent2:#9fc4ff; --accent3:#f0b450;
+  --text:#eef3ff; --muted:#8c9ab8; --soft:#c5d1ea; --ok:#8fe3a6;
+  --btn-text:#1a1003; --input-bg:rgba(0,0,0,.4); --card:rgba(160,200,255,.04); --card-line:rgba(160,200,255,.18);
+  --sel-bg:rgba(240,180,80,.09); --opt-bg:#0b1022;
+  --font-head:"Oxanium", sans-serif; --font-body:"Titillium Web", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.1em; --head-glow:0 0 14px rgba(120,170,255,.6); --head-color:#f4f7ff;
+  --brand-color:#f4f7ff; --brand-spacing:.1em; --brand-glow:0 0 14px rgba(120,170,255,.8); --brand-case:uppercase; --radius-panel:10px; --topbar:rgba(2,3,10,.85);
+}
+body{font-size:16.5px}
+.bgfx{background:
+  radial-gradient(circle at 50% 40%, #02030a 0 10%, rgba(2,3,10,.8) 30%, transparent 70%),
+  repeating-conic-gradient(from 0deg at 50% 40%, transparent 0deg 4deg, rgba(200,225,255,.14) 4deg 4.25deg, transparent 4.25deg 7deg, rgba(150,190,255,.08) 7deg 7.15deg, transparent 7.15deg 11deg),
+  #02030a}
+.choice.sel::after{content:"✓ CHOSEN"}
+.dp{display:inline-flex; gap:2px; vertical-align:middle}
+.dp i{width:13px; height:13px; transform:rotate(45deg) scale(.82); display:inline-block; border-radius:2px}
+.dp i.g{background:#3cbf5a} .dp i.y{background:#f2d230; transform:none; width:12px; height:12px; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); border-radius:0}
+.swskill{display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:10px; align-items:center; padding:7px 12px; border:1px solid var(--card-line); border-radius:8px; background:var(--card)}
+.swskill.car{border-color:rgba(240,180,80,.5)}
+.swskill .nm{font-weight:600}
+.swskill .nm small{font-family:var(--font-mono); color:var(--muted); margin-left:.35rem; font-weight:400}
+.swskill .tag{font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.swskill .rk{font-family:var(--font-mono); font-size:1.2rem; min-width:2ch; text-align:center}
+.swskill .ctrl .btn{width:32px; height:32px; font-size:1rem}
+.free{font-family:var(--font-mono); font-size:.72rem; color:var(--ok)}
+@media (max-width:920px){ .swskill{grid-template-columns:1fr auto} }
+
+/* ---------- SW sheet ---------- */
+.wsheet{font-family:"Titillium Web", Arial, sans-serif; color:#121826}
+.wsheet .sh{border:2px solid #121826; border-radius:10px; height:100%; display:flex; flex-direction:column; overflow:hidden}
+.wsheet .top{display:flex; justify-content:space-between; align-items:center; background:#121826; color:#fff; padding:6px 14px; flex:none}
+.wsheet .top .t{font-family:"Oxanium", sans-serif; font-weight:700; font-size:18px; letter-spacing:.14em}
+.wsheet .top .s{font-family:"Oxanium", sans-serif; font-size:9px; letter-spacing:.22em; color:#f0b450}
+.wsheet .lbl{font-family:"Oxanium", sans-serif; font-weight:600; font-size:7.5px; letter-spacing:.18em; color:#5b6680; text-transform:uppercase}
+.wsheet .f{font-family:"Courier Prime", monospace; font-size:11px; border-bottom:1px solid #a7b1c6; min-height:16px; line-height:16px}
+.wsheet .id{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:3px 12px; padding:5px 14px 7px; border-bottom:2px solid #121826; flex:none}
+.wsheet .w2{grid-column:span 2}
+.wsheet .chars{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)) 1.4fr; gap:8px; padding:7px 14px; border-bottom:2px solid #121826; flex:none; align-items:center}
+.wsheet .ch{text-align:center}
+.wsheet .ch b{display:inline-grid; place-items:center; width:42px; height:42px; border-radius:50%; border:2.5px solid #121826; font-family:"Oxanium", sans-serif; font-size:22px}
+.wsheet .ch span{display:block; font-family:"Oxanium", sans-serif; font-weight:600; font-size:8px; letter-spacing:.12em; margin-top:2px}
+.wsheet .der{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px}
+.wsheet .der div{border:1.5px solid #121826; border-radius:6px; text-align:center; padding:1px}
+.wsheet .der div b{display:block; font-family:"Oxanium", sans-serif; font-size:15px; line-height:1.1}
+.wsheet .der div span{font-family:"Oxanium", sans-serif; font-size:7px; letter-spacing:.08em}
+.wsheet .grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); flex:1; min-height:0}
+.wsheet .col{display:flex; flex-direction:column; border-right:2px solid #121826; min-height:0}
+.wsheet .col:last-child{border-right:0}
+.wsheet .blk{padding:5px 12px 6px; border-bottom:1.5px solid #121826}
+.wsheet .blk:last-child{border-bottom:0}
+.wsheet h6{margin:0 0 3px; font-family:"Oxanium", sans-serif; font-weight:700; font-size:9.5px; letter-spacing:.2em; display:flex; justify-content:space-between; border-bottom:1.3px solid #121826}
+.wsheet h6 span{font-weight:400; letter-spacing:.08em; color:#5b6680}
+.wsheet table{width:100%; border-collapse:collapse; font-size:9.6px}
+.wsheet th{font-family:"Oxanium", sans-serif; font-weight:600; font-size:7px; letter-spacing:.1em; text-align:left; color:#5b6680; padding:0 2px}
+.wsheet td{border-bottom:1px dotted #c3c9d6; padding:0 2px; height:14.4px; white-space:nowrap}
+.wsheet td.c{text-align:center; font-family:"Courier Prime", monospace; font-weight:700}
+.wsheet td.car{font-weight:700}
+.wsheet .dpp{display:inline-flex; gap:1px}
+.wsheet .dpp i{width:8px; height:8px; display:inline-block; transform:rotate(45deg) scale(.8); background:#3cbf5a; border:1px solid #1b5e2a}
+.wsheet .dpp i.y{background:#f2d230; border-color:#8a7410; transform:none; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.wsheet .li{font-family:"Courier Prime", monospace; font-size:10px; line-height:14.5px; min-height:15.5px; border-bottom:1px dotted #c3c9d6}
+.wsheet .foot{display:flex; justify-content:space-between; padding:3px 12px; font-family:"Oxanium", sans-serif; font-size:7.5px; letter-spacing:.16em; color:#556; border-top:2px solid #121826; flex:none}
+
+</style>
+</head>
+<body class="starwars">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>Star Wars · Force and Destiny</h1><p>Fantasy Flight Games roleplaying · a Force-sensitive's path</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>THE PATH</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Star Wars: Force and Destiny was published by Fantasy Flight Games (now Edge Studio) under license from Lucasfilm. Rules summarized for class use; see the core rulebook for talent trees, Force powers, and gear.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+let S = null;      // current character state
+let CFG = null;    // system config
+
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
+
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
+        </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
+    };
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
+  });
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
+  });
+}
+
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
+
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
+    }
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
+
+</script>
+<script>
+/* ============ STAR WARS: FORCE AND DESTINY — summarized for class use ============ */
+const CH = [
+  {id:'br', n:'Brawn', d:'Strength and toughness. Adds to wound threshold and soak.'},
+  {id:'ag', n:'Agility', d:'Coordination, reflexes, and aim.'},
+  {id:'int', n:'Intellect', d:'Knowledge, reasoning, and technical skill.'},
+  {id:'cun', n:'Cunning', d:'Street smarts, guile, and awareness.'},
+  {id:'wil', n:'Willpower', d:'Discipline and grit. Adds to strain threshold.'},
+  {id:'pr', n:'Presence', d:'Charisma and force of personality.'}
+];
+const SK = [
+  ['Astrogation','int','General'],['Athletics','br','General'],['Charm','pr','General'],['Coercion','wil','General'],['Computers','int','General'],['Cool','pr','General'],
+  ['Coordination','ag','General'],['Deception','cun','General'],['Discipline','wil','General'],['Leadership','pr','General'],['Mechanics','int','General'],['Medicine','int','General'],
+  ['Negotiation','pr','General'],['Perception','cun','General'],['Piloting (Planetary)','ag','General'],['Piloting (Space)','ag','General'],['Resilience','br','General'],
+  ['Skulduggery','cun','General'],['Stealth','ag','General'],['Streetwise','cun','General'],['Survival','cun','General'],['Vigilance','wil','General'],
+  ['Brawl','br','Combat'],['Gunnery','ag','Combat'],['Lightsaber','br','Combat'],['Melee','br','Combat'],['Ranged (Light)','ag','Combat'],['Ranged (Heavy)','ag','Combat'],
+  ['Knowledge (Core Worlds)','int','Knowledge'],['Knowledge (Education)','int','Knowledge'],['Knowledge (Lore)','int','Knowledge'],['Knowledge (Outer Rim)','int','Knowledge'],
+  ['Knowledge (Underworld)','int','Knowledge'],['Knowledge (Xenology)','int','Knowledge']
+].map(([n,c,g])=>({n,c,g}));
+const SPECIES = [
+  {n:'Human', c:[2,2,2,2,2,2], wt:10, st:10, xp:110, free:{choose:2, nonCareer:true}, ab:'One rank in each of two different non-career skills.', d:'Found everywhere in the galaxy; adaptable and ambitious.'},
+  {n:'Cerean', c:[2,1,3,2,2,2], wt:10, st:13, xp:90, free:{fixed:['Vigilance']}, ab:'One rank in Vigilance. Binary Processing (see your book).', d:'Tall, with binary brains that weigh many options at once.'},
+  {n:'Kel Dor', c:[1,2,2,2,3,2], wt:10, st:10, xp:100, free:{fixed:['Knowledge (Education)']}, ab:'One rank in Knowledge (Education). Dark Vision. Needs a breath mask outside their native atmosphere.', d:'Calm, just, and wise; they wear masks to breathe.'},
+  {n:'Mirialan', c:[2,3,2,1,2,2], wt:11, st:10, xp:100, free:{fixed:['Discipline','Cool']}, ab:'One rank in Discipline and one rank in Cool.', d:'Devout and disciplined, marked with tattoos of their deeds.'},
+  {n:'Nautolan', c:[3,2,2,2,1,2], wt:11, st:9, xp:100, free:{fixed:['Athletics']}, ab:'One rank in Athletics. Amphibious.', d:'Amphibious, with head-tresses that sense emotions.'},
+  {n:'Togruta', c:[1,2,2,3,2,2], wt:10, st:10, xp:100, free:{fixed:['Perception']}, ab:'One rank in Perception. Pack Instincts (see your book).', d:'Hunters with a strong sense of their group.'},
+  {n:'Zabrak', c:[2,2,2,2,3,1], wt:10, st:10, xp:100, free:{fixed:['Survival']}, ab:'One rank in Survival. Fearsome Countenance (see your book).', d:'Horned, tattooed, and famously determined.'},
+  {n:'Twi\'lek', c:[1,2,2,2,2,3], wt:10, st:11, xp:100, free:{oneOf:['Charm','Deception']}, ab:'One rank in Charm or Deception. Desert Dweller.', d:'Head-tails, charm, and a hard history. (Edge of the Empire species — ask your GM.)'},
+  {n:'Wookiee', c:[3,2,2,2,1,2], wt:14, st:8, xp:90, free:{fixed:['Brawl']}, ab:'One rank in Brawl. Wookiee Rage.', d:'Towering, loyal, and terrifying when angered. (Edge of the Empire species — ask your GM.)'},
+  {n:'Mon Calamari', c:[2,2,3,1,2,2], wt:10, st:10, xp:100, free:{fixed:['Knowledge (Education)']}, ab:'One rank in Knowledge (Education). Amphibious.', d:'Thoughtful engineers and starship designers. (Age of Rebellion species — ask your GM.)'}
+];
+const CAREERS = [
+  {n:'Consular', d:'Diplomats, healers, and scholars of the Force.', sk:['Cool','Discipline','Knowledge (Education)','Knowledge (Lore)','Leadership','Negotiation'],
+   specs:[['Healer',['Discipline','Knowledge (Education)','Knowledge (Xenology)','Medicine'],'Uses the Force to heal and protect.'],['Niman Disciple',['Discipline','Leadership','Lightsaber','Negotiation'],'Balances diplomacy with a versatile lightsaber form.'],['Sage',['Astrogation','Charm','Cool','Knowledge (Lore)'],'A seeker of knowledge and counsel.']]},
+  {n:'Guardian', d:'Protectors who stand between the helpless and harm.', sk:['Brawl','Cool','Discipline','Melee','Resilience','Vigilance'],
+   specs:[['Peacekeeper',['Discipline','Leadership','Perception','Piloting (Planetary)'],'A leader who keeps order.'],['Protector',['Athletics','Medicine','Ranged (Light)','Resilience'],'Shields others from danger.'],['Soresu Defender',['Discipline','Knowledge (Lore)','Lightsaber','Vigilance'],'Masters the defensive lightsaber form.']]},
+  {n:'Mystic', d:'Those who explore the Force\'s mysteries and its pull on others.', sk:['Charm','Coercion','Knowledge (Lore)','Knowledge (Outer Rim)','Perception','Vigilance'],
+   specs:[['Advisor',['Charm','Deception','Negotiation','Streetwise'],'A counselor whose words carry weight.'],['Makashi Duelist',['Charm','Cool','Coordination','Lightsaber'],'An elegant one-on-one fencer.'],['Seer',['Discipline','Knowledge (Lore)','Survival','Vigilance'],'Glimpses the future through the Force.']]},
+  {n:'Seeker', d:'Wanderers, hunters, and explorers following the Force.', sk:['Knowledge (Xenology)','Piloting (Planetary)','Piloting (Space)','Ranged (Heavy)','Survival','Vigilance'],
+   specs:[['Ataru Striker',['Athletics','Coordination','Lightsaber','Perception'],'An acrobatic, aggressive fighter.'],['Hunter',['Coordination','Ranged (Heavy)','Stealth','Vigilance'],'Tracks and pursues quarry.'],['Pathfinder',['Medicine','Ranged (Light)','Resilience','Survival'],'Thrives in the wilderness.']]},
+  {n:'Sentinel', d:'Investigators who work the shadows of cities.', sk:['Computers','Deception','Knowledge (Core Worlds)','Perception','Skulduggery','Stealth'],
+   specs:[['Artisan',['Astrogation','Computers','Knowledge (Education)','Mechanics'],'A builder who senses the Force in creation.'],['Shadow',['Knowledge (Underworld)','Skulduggery','Stealth','Streetwise'],'An infiltrator and spy.'],['Shien Expert',['Athletics','Lightsaber','Resilience','Skulduggery'],'Turns enemy blaster fire back on them.']]},
+  {n:'Warrior', d:'Fighters who channel the Force through battle.', sk:['Athletics','Brawl','Cool','Melee','Perception','Survival'],
+   specs:[['Aggressor',['Coercion','Knowledge (Underworld)','Ranged (Light)','Streetwise'],'Intimidating and relentless.'],['Shii-Cho Knight',['Athletics','Coordination','Lightsaber','Melee'],'Masters the foundational lightsaber form.'],['Starfighter Ace',['Astrogation','Gunnery','Mechanics','Piloting (Space)'],'A pilot guided by the Force.']]}
+];
+const STRENGTHS = ['Bravery','Calm','Compassion','Curiosity','Determination','Discipline','Hope','Justice','Love','Patience'];
+const WEAKNESSES = ['Anger','Arrogance','Fear','Greed','Hatred','Impatience','Jealousy','Obsession','Pride','Recklessness'];
+const TIER_COST = [5,10,15,20,25];
+
+/* ============ state & derived ============ */
+function fresh(){
+  return {step:0, species:null, speciesFree:[], career:null, spec:null, carFree:[], specFree:[],
+    chBuy:{br:0, ag:0, int:0, cun:0, wil:0, pr:0}, skBuy:{}, talents:[], powers:[],
+    strength:'', weakness:'', motivation:'', weapons:[], gear:'', name:'', pronouns:'', homeworld:'', look:''};
+}
+const spc = () => S.species!=null ? SPECIES[S.species] : null;
+const car = () => S.career!=null ? CAREERS[S.career] : null;
+const spz = () => car() && S.spec!=null ? car().specs[S.spec] : null;
+const chBase = id => spc() ? spc().c[CH.findIndex(c=>c.id===id)] : 2;
+const chVal = id => chBase(id) + (S.chBuy[id]||0);
+function careerSkills(){ const s = new Set(car() ? car().sk : []); if(spz()) spz()[1].forEach(x=>s.add(x)); return s; }
+function freeRanks(n){
+  let r = 0; if(S.carFree.includes(n)) r++; if(S.specFree.includes(n)) r++;
+  const sp = spc(); if(sp){ if(sp.free.fixed && sp.free.fixed.includes(n)) r++; if((sp.free.oneOf || sp.free.choose) && S.speciesFree.includes(n)) r++; }
+  return r;
+}
+const rank = n => freeRanks(n) + (S.skBuy[n]||0);
+function skillXP(n){ const base = freeRanks(n), buy = S.skBuy[n]||0, isC = careerSkills().has(n); let c = 0; for(let r=base+1; r<=base+buy; r++) c += r*5 + (isC?0:5); return c; }
+function chXP(id){ const b = chBase(id); let c = 0; for(let v=b+1; v<=chVal(id); v++) c += v*10; return c; }
+function xpSpent(){
+  return CH.reduce((t,c)=>t+chXP(c.id),0) + SK.reduce((t,s)=>t+skillXP(s.n),0) + S.talents.reduce((t,x)=>t+(+x.cost||0),0) + S.powers.reduce((t,x)=>t+(+x.cost||0),0);
+}
+const xpTotal = () => spc() ? spc().xp : 0;
+function derived(){ const sp = spc(); return sp ? {wt: sp.wt + chVal('br'), st: sp.st + chVal('wil'), soak: chVal('br')} : null; }
+function pool(n){ const s = SK.find(x=>x.n===n); const a = chVal(s.c), r = rank(n); return {y:Math.min(a,r), g:Math.max(a,r)-Math.min(a,r)}; }
+const dpHtml = (p, cls) => `<span class="${cls||'dp'}">${'<i class="y"></i>'.repeat(p.y)}${'<i class="g"></i>'.repeat(p.g)}</span>`;
+function issues(){
+  const out = [];
+  if(spc() && xpSpent() > xpTotal()) out.push({t:'err', m:`You've spent ${xpSpent()} XP but only have ${xpTotal()}.`});
+  SK.forEach(s=>{ if(rank(s.n) > 2) out.push({t:'err', m:`${s.n} is above rank 2 — no skill may start higher than 2.`}); });
+  CH.forEach(c=>{ if(chVal(c.id) > 5) out.push({t:'err', m:`${c.n} is above 5.`}); });
+  return out;
+}
+
+/* ============ steps ============ */
+const STEPS = [
+  {id:'species', label:'Species', status:()=>{ const sp = spc(); if(!sp) return 'todo'; const need = sp.free.choose || (sp.free.oneOf ? 1 : 0); return S.speciesFree.length===need ? 'done' : 'warn'; }, render:()=>{
+    const sp = spc();
+    return UI.head('Choose your species', 'Your species sets your starting characteristics, wound and strain thresholds, your starting <b>experience (XP)</b>, and a special ability. The first seven come from the Force and Destiny core book.') + `
+    <div class="choice-grid">${SPECIES.map((s,i)=>`<button class="choice ${S.species===i?'sel':''}" data-act="species" data-arg="${i}"><span class="ttl">${s.n}</span><span class="body">${s.d}</span>
+      <span class="chips">${CH.map((c,j)=>`<span class="chip ${s.c[j]>=3?'c':(s.c[j]<=1?'p':'')}">${c.n.slice(0,3).toUpperCase()} ${s.c[j]}</span>`).join('')}</span>
+      <span class="chips"><span class="chip a">${s.xp} XP</span><span class="chip">Wounds ${s.wt}+Br</span><span class="chip">Strain ${s.st}+Wil</span></span><ul><li>${s.ab}</li></ul></button>`).join('')}</div>
+    ${sp && sp.free.choose ? `<h4>Pick ${sp.free.choose} different non-career skills for a free rank</h4>${!car()?'<p class="note">Tip: choose your career first so you know which skills are non-career.</p>':''}<div class="tiles">${SK.filter(s=>!careerSkills().has(s.n)).map(s=>`<button class="tile ${S.speciesFree.includes(s.n)?'sel':''}" data-act="spFree" data-arg="${esc(s.n)}">${s.n}</button>`).join('')}</div>` : ''}
+    ${sp && sp.free.oneOf ? `<h4>Pick your free rank</h4><div class="inline-actions">${sp.free.oneOf.map(n=>`<button class="btn ${S.speciesFree.includes(n)?'':'ghost'}" data-act="spOne" data-arg="${esc(n)}">${n}</button>`).join('')}</div>` : ''}`;
+  }},
+
+  {id:'career', label:'Career', status:()=> car() ? (S.carFree.length===3 ? 'done' : 'warn') : 'todo', render:()=>{
+    const c = car();
+    return UI.head('Choose your career', 'Your career is your broad calling. Every Force and Destiny career starts with <b>Force rating 1</b> and six career skills — choose <b>three</b> of them to start at rank 1 for free.') + `
+    <div class="choice-grid">${CAREERS.map((x,i)=>`<button class="choice ${S.career===i?'sel':''}" data-act="career" data-arg="${i}"><span class="ttl">${x.n}</span><span class="body">${x.d}</span><span class="chips">${x.sk.map(s=>`<span class="chip c">${s}</span>`).join('')}</span></button>`).join('')}</div>
+    ${c ? `<h4>Free ranks: pick three career skills (${S.carFree.length}/3)</h4><div class="tiles">${c.sk.map(s=>`<button class="tile ${S.carFree.includes(s)?'sel':''}" data-act="carFree" data-arg="${esc(s)}">${s}</button>`).join('')}</div>` : ''}`;
+  }},
+
+  {id:'spec', label:'Specialization', status:()=> spz() ? (S.specFree.length===2 && !issues().some(i=>/rank 2/.test(i.m)) ? 'done' : 'warn') : 'todo', render:()=>{
+    const c = car(); if(!c) return UI.head('Choose a specialization') + UI.needs('Choose a career first.', 'career');
+    const z = spz();
+    return UI.head('Choose a specialization', 'Your specialization adds four <b>bonus career skills</b> and gives you a talent tree. Choose <b>two</b> of its bonus skills to gain a free rank (no skill can start above rank 2).') + `
+    <div class="choice-grid">${c.specs.map(([n,sk,d],i)=>`<button class="choice ${S.spec===i?'sel':''}" data-act="spec" data-arg="${i}"><span class="ttl">${n}</span><span class="body">${d}</span><span class="chips">${sk.map(s=>`<span class="chip c">${s}</span>`).join('')}</span></button>`).join('')}</div>
+    ${z ? `<h4>Free ranks: pick two bonus skills (${S.specFree.length}/2)</h4><div class="tiles">${z[1].map(s=>`<button class="tile ${S.specFree.includes(s)?'sel':''}" data-act="specFree" data-arg="${esc(s)}">${s}${freeRanks(s)-(S.specFree.includes(s)?1:0)>0?' <span class="no">+1</span>':''}</button>`).join('')}</div>` : ''}`;
+  }},
+
+  {id:'characteristics', label:'Characteristics', status:()=> spc() ? (issues().some(i=>/XP|above 5/.test(i.m)) ? 'warn' : 'done') : 'todo', render:()=>{
+    if(!spc()) return UI.head('Characteristics') + UI.needs('Choose a species first.', 'species');
+    return UI.head('Raise characteristics (optional)', 'This is your <b>only</b> chance to raise characteristics with XP. Each step costs <b>10 × the new rating</b> (2→3 costs 30 XP). Maximum 5. Most players spend a good chunk of XP here.') +
+      UI.pool(xpTotal()-xpSpent(), xpTotal(), 'XP') + UI.msgs(issues().filter(i=>/XP|above 5/.test(i.m))) + `
+      <div class="rows">${CH.map(c=>{ const v = chVal(c.id); return `<div class="row"><div><div class="nm">${c.n}</div><div class="ds">${c.d}</div><div class="rollhint">Species ${chBase(c.id)} · spent ${chXP(c.id)} XP${v<5?` · next costs ${(v+1)*10}`:''}</div></div><div class="grade"><b>${v}</b></div>${UI.stepper('ch', c.id, v, (S.chBuy[c.id]||0)>0, v<5, c.n)}</div>`; }).join('')}</div>
+      ${derived()?`<div class="stats"><div class="stat"><div class="t">Wound threshold</div><div class="n">${derived().wt}</div></div><div class="stat"><div class="t">Strain threshold</div><div class="n">${derived().st}</div></div><div class="stat"><div class="t">Soak</div><div class="n">${derived().soak}</div></div><div class="stat"><div class="t">Force rating</div><div class="n">1</div></div></div>`:''}`;
+  }},
+
+  {id:'skills', label:'Skills', status:()=> spc() && car() ? (issues().length ? 'warn' : 'done') : 'todo', render:()=>{
+    if(!spc() || !car()) return UI.head('Skills') + UI.needs('Choose a species and career first.', !spc() ? 'species' : 'career');
+    const cs = careerSkills();
+    return UI.head('Buy skill ranks (optional)', 'Each rank costs <b>5 × the new rank</b> for career skills, <b>+5 XP</b> for non-career skills. No skill may start above rank 2. Your dice pool is shown as <span class="dp"><i class="y"></i></span> proficiency and <span class="dp"><i class="g"></i></span> ability dice.') +
+      UI.pool(xpTotal()-xpSpent(), xpTotal(), 'XP') + UI.msgs(issues()) +
+      ['General','Combat','Knowledge'].map(g=>`<div class="group-h">${g}</div><div class="rows" style="gap:6px">${SK.filter(s=>s.g===g).map(s=>{ const isC = cs.has(s.n), r = rank(s.n), f = freeRanks(s.n); return `<div class="swskill ${isC?'car':''}"><div><div class="nm">${s.n}<small>${CH.find(c=>c.id===s.c).n.slice(0,3).toUpperCase()}</small></div>${isC?'<span class="tag">CAREER</span> ':''}${f?`<span class="free">${f} free</span>`:''}</div>${dpHtml(pool(s.n))}<span class="rk">${r}</span>${UI.stepper('sk', s.n, r, (S.skBuy[s.n]||0)>0, r<2, s.n)}</div>`; }).join('')}</div>`).join('');
+  }},
+
+  {id:'talents', label:'Talents & Powers', status:()=> spc() ? (issues().some(i=>/XP/.test(i.m)) ? 'warn' : 'done') : 'todo', render:()=> UI.head('Talents & Force powers (optional)', `Buy talents from your <b>${spz()?spz()[0]:'specialization'}</b> talent tree in your rulebook: the top row costs 5 XP, then 10, 15, 20, 25, and each must connect to one you already have. Force powers have their own costs. Write in what you buy.`) +
+    UI.pool(xpTotal()-xpSpent(), xpTotal(), 'XP') + UI.msgs(issues().filter(i=>/XP/.test(i.m))) + `
+    <h4>Talents</h4><div class="list-edit">${S.talents.map((t,i)=>`<div class="li three"><input type="text" data-field="talents.${i}.n" maxlength="40" value="${esc(t.n)}" placeholder="Talent name" aria-label="Talent"><select data-pick="talents.${i}.cost" aria-label="Cost">${TIER_COST.map(c=>`<option value="${c}" ${+t.cost===c?'selected':''}>${c} XP (row ${c/5})</option>`).join('')}</select><button class="btn small ghost" data-act="del" data-arg="talents:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="talents">+ Add talent</button></div>
+    <h4>Force powers</h4><div class="list-edit">${S.powers.map((t,i)=>`<div class="li three"><input type="text" data-field="powers.${i}.n" maxlength="40" value="${esc(t.n)}" placeholder="Power or upgrade, e.g. Sense" aria-label="Power"><input type="number" min="0" max="50" data-num="powers.${i}.cost" value="${t.cost||''}" placeholder="XP" aria-label="XP cost"><button class="btn small ghost" data-act="del" data-arg="powers:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="powers">+ Add Force power</button></div>`},
+
+  {id:'morality', label:'Morality', status:()=> (S.strength && S.weakness && S.motivation.trim()) ? 'done' : ((S.strength||S.weakness) ? 'warn' : 'todo'), render:()=> UI.head('Morality & motivation', 'Every Force-sensitive balances light and dark. You start at <b>Morality 50</b>. Choose an <b>emotional strength</b> that pulls you toward the light and an <b>emotional weakness</b> that tempts you toward the dark. Then describe what drives you.') + `
+    <h4>Emotional strength</h4><div class="tiles">${STRENGTHS.map(s=>`<button class="tile ${S.strength===s?'sel':''}" data-act="strength" data-arg="${s}">${s}</button>`).join('')}</div>
+    <h4>Emotional weakness</h4><div class="tiles">${WEAKNESSES.map(s=>`<button class="tile ${S.weakness===s?'sel':''}" data-act="weakness" data-arg="${s}">${s}</button>`).join('')}</div>
+    ${UI.text('motivation', 'MOTIVATION — what drives you?', {area:true, max:200, rows:3, ph:'e.g. Find the Jedi who sheltered my family during the Purge'})}`},
+
+  {id:'gear', label:'Gear', status:()=> (S.gear.trim() || S.weapons.length) ? 'done' : 'todo', render:()=> UI.head('Gear', 'You start with <b>500 credits</b> to spend on gear (lightsabers are usually earned in play). Check prices in your rulebook and list what you buy.') + `
+    <h4>Weapons</h4><div class="list-edit">${S.weapons.map((w,i)=>`<div class="li four"><input type="text" data-field="weapons.${i}.n" maxlength="30" value="${esc(w.n)}" placeholder="e.g. Blaster pistol" aria-label="Weapon"><input type="text" data-field="weapons.${i}.sk" maxlength="20" value="${esc(w.sk)}" placeholder="Skill" aria-label="Skill"><input type="text" data-field="weapons.${i}.st" maxlength="30" value="${esc(w.st)}" placeholder="Dmg / Crit / Range" aria-label="Stats"><button class="btn small ghost" data-act="del" data-arg="weapons:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="weapons">+ Add weapon</button></div>
+    ${UI.text('gear', 'OTHER GEAR & REMAINING CREDITS', {area:true, max:300, rows:4, ph:'e.g. Comlink, robes, glow rod, 120 credits left'})}`},
+
+  {id:'identity', label:'Name & Look', status:()=> S.name.trim() ? 'done' : 'todo', render:()=> UI.head('Name & look', 'Who are you?') + `<div class="grid2">${UI.text('name','NAME',{max:40})}${UI.text('pronouns','PRONOUNS',{max:20})}${UI.text('homeworld','HOMEWORLD',{max:40})}</div>${UI.text('look','DESCRIPTION',{area:true, max:200, rows:3})}`},
+
+  {id:'review', label:'Sheet & Export'}
+];
+
+/* ============ actions ============ */
+const toggleIn = (arr, id, max) => arr.includes(id) ? arr.filter(x=>x!==id) : (arr.length < max ? [...arr, id] : arr);
+const acts = {
+  species(i){ i = +i; if(S.species!==i){ S.species = i; S.speciesFree = []; S.chBuy = {br:0, ag:0, int:0, cun:0, wil:0, pr:0}; } },
+  spFree(n){ S.speciesFree = toggleIn(S.speciesFree, n, spc().free.choose); },
+  spOne(n){ S.speciesFree = [n]; },
+  career(i){ i = +i; if(S.career!==i){ S.career = i; S.spec = null; S.carFree = []; S.specFree = []; if(spc() && spc().free.choose) S.speciesFree = S.speciesFree.filter(n=>!careerSkills().has(n)); } },
+  carFree(n){ S.carFree = toggleIn(S.carFree, n, 3); },
+  spec(i){ i = +i; if(S.spec!==i){ S.spec = i; S.specFree = []; if(spc() && spc().free.choose) S.speciesFree = S.speciesFree.filter(n=>!careerSkills().has(n)); } },
+  specFree(n){ S.specFree = toggleIn(S.specFree, n, 2); },
+  'ch+'(id){ S.chBuy[id] = (S.chBuy[id]||0) + 1; }, 'ch-'(id){ S.chBuy[id] = Math.max(0, (S.chBuy[id]||0) - 1); },
+  'sk+'(n){ S.skBuy[n] = (S.skBuy[n]||0) + 1; }, 'sk-'(n){ S.skBuy[n] = Math.max(0, (S.skBuy[n]||0) - 1); if(!S.skBuy[n]) delete S.skBuy[n]; },
+  add(key){ S[key].push(({talents:{n:'', cost:5}, powers:{n:'', cost:10}, weapons:{n:'', sk:'', st:''}})[key]); },
+  del(a){ const [key, i] = a.split(':'); S[key].splice(+i,1); },
+  strength(s){ S.strength = s; }, weakness(s){ S.weakness = s; }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  return `<span class="who">${esc(S.name.trim() || 'Unknown Force-sensitive')}</span>
+    <span><span class="k">SPECIES</span> <span class="v">${spc()?spc().n:'—'}</span></span>
+    <span><span class="k">CAREER</span> <span class="v">${car()?car().n:'—'}${spz()?' · '+spz()[0]:''}</span></span>
+    <span class="sep"></span>
+    ${spc()?CH.map(c=>`<span><span class="k">${c.n.slice(0,3).toUpperCase()}</span> <span class="v">${chVal(c.id)}</span></span>`).join('')+`<span><span class="k">XP LEFT</span> <span class="v" style="${xpTotal()-xpSpent()<0?'color:var(--accent2)':''}">${xpTotal()-xpSpent()}</span></span>`:''}`;
+}
+
+/* ============ sheet ============ */
+function sheet(){
+  const d = derived() || {}, cs = careerSkills();
+  const pad = (a, n) => a.concat(Array(Math.max(0, n-a.length)).fill(''));
+  const li = a => a.map(x=>`<div class="li">${esc(x)}</div>`).join('');
+  const skRow = s => { const p = pool(s.n); return `<tr><td class="${cs.has(s.n)?'car':''}">${cs.has(s.n)?'◆ ':''}${s.n} <span style="color:#7a8399">(${CH.find(c=>c.id===s.c).n.slice(0,2)})</span></td><td class="c">${spc()?rank(s.n):''}</td><td>${spc()?dpHtml(p,'dpp'):''}</td></tr>`; };
+  const abilities = [spc()?spc().ab:''].filter(Boolean);
+  return `<div class="sheet wsheet"><div class="sh">
+    <div class="top"><div class="t">FORCE AND DESTINY</div><div class="s">CHARACTER SHEET</div></div>
+    <div class="id">
+      <div class="w2"><div class="lbl">Character name</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">Species</div><div class="f one">${spc()?spc().n:''}</div></div>
+      <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div>
+      <div><div class="lbl">Career</div><div class="f one">${car()?car().n:''}</div></div>
+      <div><div class="lbl">Specialization</div><div class="f one">${spz()?spz()[0]:''}</div></div>
+      <div><div class="lbl">Homeworld</div><div class="f one">${esc(S.homeworld)}</div></div>
+      <div><div class="lbl">XP total / available</div><div class="f">${xpTotal()} / ${spc()?xpTotal()-xpSpent():''}</div></div>
+    </div>
+    <div class="chars">${CH.map(c=>`<div class="ch"><b>${spc()?chVal(c.id):''}</b><span>${c.n.toUpperCase()}</span></div>`).join('')}
+      <div class="der"><div><b>${d.soak??''}</b><span>SOAK</span></div><div><b>${d.wt??''}</b><span>WOUNDS</span></div><div><b>${d.st??''}</b><span>STRAIN</span></div><div><b>0 | 0</b><span>DEFENSE R|M</span></div></div></div>
+    <div class="grid">
+      <div class="col">
+        <div class="blk"><h6>GENERAL SKILLS <span>◆ CAREER · RANK · POOL</span></h6><table>${SK.filter(s=>s.g==='General').map(skRow).join('')}</table></div>
+        <div class="blk"><h6>COMBAT SKILLS</h6><table>${SK.filter(s=>s.g==='Combat').map(skRow).join('')}</table></div>
+        <div class="blk"><h6>KNOWLEDGE SKILLS</h6><table>${SK.filter(s=>s.g==='Knowledge').map(skRow).join('')}</table></div>
+      </div>
+      <div class="col">
+        <div class="blk"><h6>FORCE RATING <span>1</span></h6><h6 style="margin-top:4px">MORALITY <span>50</span></h6><div class="li">Strength: ${esc(S.strength)} · Weakness: ${esc(S.weakness)}</div><div class="li fit" style="height:31px; white-space:normal">Motivation: ${esc(S.motivation)}</div></div>
+        <div class="blk"><h6>WEAPONS</h6><table><tr><th>Weapon</th><th>Skill</th><th>Dmg / Crit / Range</th></tr>${pad(S.weapons.filter(w=>w.n.trim()),3).map(w=>`<tr><td>${esc(w?w.n:'')}</td><td>${esc(w?w.sk:'')}</td><td>${esc(w?w.st:'')}</td></tr>`).join('')}</table></div>
+        <div class="blk"><h6>TALENTS &amp; ABILITIES</h6>${li(pad([...abilities, ...S.talents.filter(t=>t.n.trim()).map(t=>`${t.n.trim()} (${t.cost} XP)`)],7))}</div>
+        <div class="blk"><h6>FORCE POWERS</h6>${li(pad(S.powers.filter(p=>p.n.trim()).map(p=>`${p.n.trim()}${p.cost?` (${p.cost} XP)`:''}`),4))}</div>
+        <div class="blk" style="flex:1"><h6>EQUIPMENT · 500 CREDITS</h6><div class="li fit" style="height:120px; white-space:pre-wrap; border:0">${esc(S.gear)}</div></div>
+        <div class="blk"><h6>DESCRIPTION</h6><div class="li fit" style="height:46px; white-space:normal; border:0">${esc(S.look)}</div></div>
+      </div>
+    </div>
+    <div class="foot"><span>STAR WARS: FORCE AND DESTINY © LUCASFILM · FANTASY FLIGHT GAMES</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
+
+Creator.init({
+  id:'star-wars-fad', title:'Star Wars: Force and Destiny', storeKey:'swfad-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{},
+  reviewTitle:'Your character sheet', doneText:'Every step is complete. May the Force be with you.'
+});
+
+</script>
+</body>
+</html>
