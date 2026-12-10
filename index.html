@@ -157,10 +157,14 @@
     background:linear-gradient(90deg, transparent, var(--gold));
   }
   .choose::after{transform:scaleX(-1)}
+  .grid > .card{flex:1 1 300px; max-width:370px}
+  .card[hidden]{display:none}
+  .preview-note{display:block; margin:.6rem auto 0; max-width:640px; color:var(--gold); font-size:.85rem}
 
   .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
     gap:1.6rem;
     max-width:1180px;
     margin:0 auto;
@@ -508,7 +512,7 @@
 
   <nav class="grid" aria-label="Game systems">
 
-    <a class="card hunter" href="hunter-the-reckoning.html">
+    <a class="card hunter" href="hunter-the-reckoning.html" data-sys="hunter">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Ordinary people · Monstrous truths</span>
@@ -517,7 +521,7 @@
       </span>
     </a>
 
-    <a class="card blades" href="blades-in-the-dark.html">
+    <a class="card blades" href="blades-in-the-dark.html" data-sys="blades">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Scoundrels, heists &amp; haunted streets</span>
@@ -526,7 +530,7 @@
       </span>
     </a>
 
-    <a class="card kob" href="kids-on-bikes.html">
+    <a class="card kob" href="kids-on-bikes.html" data-sys="kob">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Small towns · Big mysteries</span>
@@ -535,7 +539,7 @@
       </span>
     </a>
 
-    <a class="card sr" href="shadowrun-anarchy.html">
+    <a class="card sr" href="shadowrun-anarchy.html" data-sys="shadowrun">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">magic meets the megacorp</span>
@@ -544,7 +548,7 @@
       </span>
     </a>
 
-    <a class="card dh" href="daggerheart.html">
+    <a class="card dh" href="daggerheart.html" data-sys="daggerheart">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Hope &amp; Fear · Heroic fantasy</span>
@@ -553,7 +557,7 @@
       </span>
     </a>
 
-    <a class="card coc" href="call-of-cthulhu.html">
+    <a class="card coc" href="call-of-cthulhu.html" data-sys="cthulhu">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Investigate · Uncover · Endure</span>
@@ -562,7 +566,7 @@
       </span>
     </a>
 
-    <a class="card br" href="blade-runner.html">
+    <a class="card br" href="blade-runner.html" data-sys="bladerunner">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Neon-noir investigations</span>
@@ -571,7 +575,7 @@
       </span>
     </a>
 
-    <a class="card sta" href="star-trek-adventures.html">
+    <a class="card sta" href="star-trek-adventures.html" data-sys="startrek">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Exploration · Diplomacy · Discovery</span>
@@ -580,7 +584,7 @@
       </span>
     </a>
 
-    <a class="card sw" href="star-wars.html">
+    <a class="card sw" href="star-wars.html" data-sys="starwars">
       <span class="card-bg" aria-hidden="true"></span>
       <span class="card-content">
         <span class="card-kicker">Scoundrels, rebels &amp; Force adepts</span>
@@ -594,9 +598,32 @@
 
 <footer>
   <span class="mark" aria-hidden="true">✦ ✦ ✦</span>
+  <span class="preview-note" hidden></span>
   Select a system above to begin building your character.
 </footer>
 
+<script src="semester.js"></script>
+<script>
+  // Show only the systems in this semester's rotation (edit semester.js, not this).
+  (function () {
+    var rot = (typeof ROTATIONS === 'object' && ROTATIONS) ? ROTATIONS : null;
+    var cur = (typeof CURRENT === 'string') ? CURRENT : 'all';
+    var m = location.search.match(/[?&]show=([^&]+)/);
+    var preview = m ? decodeURIComponent(m[1]) : null;
+    if (preview) cur = preview;
+    var list = (cur === 'all' || !rot) ? null : rot[cur];
+    if (!list && cur !== 'all') console.warn('semester.js: no rotation named "' + cur + '" — showing every system.');
+    var cards = document.querySelectorAll('.card[data-sys]');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].hidden = !!list && list.indexOf(cards[i].getAttribute('data-sys')) === -1;
+    }
+    if (preview) {
+      var n = document.querySelector('.preview-note');
+      n.hidden = false;
+      n.textContent = 'Preview: showing the "' + preview + '" rotation' + (list || preview === 'all' ? '' : ' (not found — showing everything)') + '. Students see "' + ((typeof CURRENT === 'string') ? CURRENT : 'all') + '".';
+    }
+  })();
+</script>
 <script>
   // Floating embers (skipped for users who prefer reduced motion)
   (function () {
