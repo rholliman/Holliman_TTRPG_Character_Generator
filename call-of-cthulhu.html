@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call of Cthulhu · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Call of Cthulhu character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/special-elite@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english-sc@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
+
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
+
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
+
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
+
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
+
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
+
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
+
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
+
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
+
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
+
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
+
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
+
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
+
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
+
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Call of Cthulhu ===== */
+:root{
+  --bg:#d9c79f; --panel:rgba(244,234,210,.95); --line:rgba(70,50,25,.35);
+  --accent:#2f5d50; --accent2:#9b1c1c; --accent3:#7a5520;
+  --text:#2a2016; --muted:#6d5c44; --soft:#4a3b28; --ok:#2f7a3f;
+  --btn-text:#f4ead2; --input-bg:rgba(255,252,240,.85); --input-text:#1d160d; --card:rgba(255,250,235,.55); --card-line:rgba(70,50,25,.25);
+  --sel-bg:rgba(47,93,80,.1); --opt-bg:#f4ead2; --focus:#9b1c1c; --pool-bg:rgba(255,250,235,.6); --dossier-bg:rgba(255,250,235,.7);
+  --font-head:"Special Elite", "Courier New", monospace; --font-body:"Libre Baskerville", Georgia, serif; --font-mono:"Special Elite", monospace;
+  --head-case:none; --head-spacing:.02em; --head-glow:none; --head-color:#1d160d;
+  --brand-color:#f4ead2; --brand-spacing:.06em; --brand-glow:0 2px 6px rgba(0,0,0,.6); --radius-panel:3px; --radius-btn:3px; --topbar:#2a2016; --toast-bg:#2a2016;
+}
+body{font-size:15.5px}
+.topbar{color:#f4ead2}
+.topbar .back{color:#d9c79f}
+.topbar .btn.pink{color:#f0b9a8; border-color:#f0b9a8}
+.topbar .btn.ghost{color:#d9c79f; border-color:rgba(244,234,210,.4)}
+.brand p{color:#e7b2a0}
+.bgfx{background:
+  radial-gradient(ellipse at 10% 10%, rgba(90,60,20,.25), transparent 40%),
+  radial-gradient(ellipse at 100% 100%, rgba(60,40,10,.35), transparent 55%),
+  radial-gradient(circle at 80% 20%, transparent 0 8%, rgba(110,70,25,.18) 8.4% 9.2%, transparent 9.6%),
+  linear-gradient(180deg, #e3d3ad, #cdb78a)}
+.panel{box-shadow:0 2px 0 rgba(0,0,0,.08), 0 18px 40px rgba(60,40,10,.25); position:relative}
+.panel::before{content:"CONFIDENTIAL"; position:absolute; top:18px; right:22px; font-family:var(--font-mono); font-size:.8rem; letter-spacing:.2em; color:var(--accent2); border:2px solid var(--accent2); padding:.15rem .5rem; transform:rotate(6deg); opacity:.55; pointer-events:none}
+.panel h2{font-size:1.65rem}
+.rail .st.done{color:#fff}
+.choice .ttl{letter-spacing:.02em}
+.stbl{width:100%; border-collapse:collapse; font-size:.92rem}
+.stbl th{font-family:var(--font-mono); font-weight:400; text-align:left; color:var(--muted); border-bottom:1.5px solid var(--card-line); padding:.3rem .35rem; position:sticky; top:0; background:var(--panel)}
+.stbl td{padding:.25rem .35rem; border-bottom:1px dashed var(--card-line)}
+.stbl td.n{font-family:var(--font-mono); text-align:center; width:52px}
+.stbl td.tot{font-family:var(--font-mono); font-size:1.05rem; font-weight:700; text-align:center; width:60px}
+.stbl input{width:64px; padding:.25rem .35rem; text-align:center}
+.stbl tr.occ td:first-child{font-weight:700}
+.stbl tr.occ td:first-child::before{content:"● "; color:var(--accent)}
+.stbl tr.over td.tot{color:var(--accent2)}
+.chartbl{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:10px}
+.char{border:1px solid var(--card-line); border-radius:4px; padding:10px 12px; background:var(--card)}
+.char .cn{font-family:var(--font-mono); font-size:1.05rem}
+.char .cd{font-size:.8rem; color:var(--muted); min-height:2.2em}
+.char .cv{display:flex; align-items:center; gap:.5rem; margin-top:.35rem}
+.char .cv b{font-family:var(--font-mono); font-size:1.6rem; min-width:2.2ch}
+.char select, .char input{padding:.3rem .4rem}
+.skillpick{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px}
+.skillpick label{display:flex; gap:.45rem; align-items:center; padding:.35rem .55rem; border:1px solid var(--card-line); border-radius:4px; background:var(--card); cursor:pointer; font-size:.9rem}
+.skillpick label.sug{border-color:var(--accent)}
+.skillpick label.on{background:var(--sel-bg); border-color:var(--accent); font-weight:700}
+.skillpick input{width:16px; height:16px; accent-color:var(--accent)}
+@media (max-width:920px){ .stbl{font-size:.8rem} .stbl input{width:50px} }
+
+/* ---------- CoC sheet ---------- */
+.csheet{font-family:"Libre Baskerville", Georgia, serif; color:#1d160d}
+.csheet .sh{border:2px solid #1d160d; height:100%; display:flex; flex-direction:column}
+.csheet .top{display:flex; justify-content:space-between; align-items:flex-end; padding:6px 12px 4px; border-bottom:2px solid #1d160d; flex:none}
+.csheet .top .t{font-family:"IM Fell English SC", Georgia, serif; font-size:26px; letter-spacing:.04em}
+.csheet .top .s{font-family:"Special Elite", monospace; font-size:10px; letter-spacing:.2em; color:#555}
+.csheet .lbl{font-family:"Special Elite", monospace; font-size:8.5px; letter-spacing:.12em; color:#555; text-transform:uppercase}
+.csheet .f{font-family:"Courier Prime", monospace; font-size:11px; border-bottom:1px solid #999; min-height:16px; line-height:16px}
+.csheet .id{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:3px 12px; padding:5px 12px 7px; border-bottom:2px solid #1d160d; flex:none}
+.csheet .id .w2{grid-column:span 2}
+.csheet .chars{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px 8px; padding:7px 12px; border-bottom:2px solid #1d160d; flex:none}
+.csheet .ch{display:grid; grid-template-columns:40px 36px 26px; grid-template-rows:auto auto; align-items:center; border:1.3px solid #1d160d; border-radius:3px; padding:3px 6px; justify-content:space-between}
+.csheet .ch .n{font-family:"Special Elite", monospace; font-size:12px; grid-row:span 2}
+.csheet .ch .r{font-family:"Courier Prime", monospace; font-weight:700; font-size:17px; grid-row:span 2; text-align:center}
+.csheet .ch .h{font-family:"Courier Prime", monospace; font-size:9.5px; text-align:center; border-left:1px solid #999}
+.csheet .ch .h:last-child{border-top:1px solid #999}
+.csheet .cpools{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; padding:6px 12px 7px; border-bottom:2px solid #1d160d; flex:none}
+.csheet .cpool{border:1.3px solid #1d160d; border-radius:3px; padding:3px 6px}
+.csheet .cpool b{font-family:"Special Elite", monospace; font-size:11px; font-weight:400; display:flex; justify-content:space-between}
+.csheet .cpool b span{font-family:"Courier Prime", monospace; font-weight:700; font-size:14px}
+.csheet .cpool .cst{font-size:8px; color:#555; font-family:"Special Elite", monospace}
+.csheet .cnotes{flex:1; display:flex; flex-direction:column; padding:6px 14px 8px; border-top:1.5px solid #1d160d; min-height:0}
+.csheet .cnotes .ctx{flex:1; background-image:linear-gradient(to bottom, transparent 21px, #cfcfcf 21px, #cfcfcf 22px); background-size:100% 22px}
+.csheet .sk{flex:none !important; columns:3; column-gap:16px; padding:8px 14px; font-size:11px; flex:1; min-height:0; column-rule:1px solid #ccc}
+.csheet .sk div{display:flex; align-items:center; gap:3px; break-inside:avoid; line-height:25px; border-bottom:1px dotted #ccc}
+.csheet .sk div .nm{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.csheet .sk div .nm.occ{font-weight:700}
+.csheet .sk div .nm.occ::before{content:"● "; font-size:7px; vertical-align:1px}
+.csheet .sk div .v{font-family:"Courier Prime", monospace; font-weight:700; font-size:12.5px; width:24px; text-align:right}
+.csheet .sk div .hf{font-family:"Courier Prime", monospace; font-size:9.5px; color:#555; width:38px; text-align:right}
+.csheet .cbt{display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); border-top:2px solid #1d160d; flex:none}
+.csheet .cbt > div{padding:5px 12px}
+.csheet .cbt > div:first-child{border-right:2px solid #1d160d}
+.csheet table.w{width:100%; border-collapse:collapse; font-size:9.5px}
+.csheet table.w th{font-family:"Special Elite", monospace; font-weight:400; font-size:8px; letter-spacing:.08em; text-align:left; border-bottom:1px solid #1d160d}
+.csheet table.w td{border-bottom:1px solid #ccc; height:15px; font-family:"Courier Prime", monospace}
+.csheet .kv{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:3px 10px; font-size:10px}
+.csheet .kv span b{font-family:"Courier Prime", monospace}
+.csheet h6{margin:0 0 3px; font-family:"Special Elite", monospace; font-weight:400; font-size:11px; letter-spacing:.16em; border-bottom:1.3px solid #1d160d}
+.csheet .bs{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); flex:1; min-height:0}
+.csheet .bs .col{display:flex; flex-direction:column; border-right:2px solid #1d160d; min-height:0}
+.csheet .bs .col:last-child{border-right:0}
+.csheet .bs .blk{padding:6px 12px; border-bottom:1.5px solid #1d160d; display:flex; flex-direction:column; min-height:0}
+.csheet .bs .blk:last-child{border-bottom:0}
+.csheet .bs .txt{font-family:"Courier Prime", monospace; font-size:10.5px; line-height:15px; flex:1}
+.csheet .key{font-family:"Special Elite", monospace; font-size:8px; color:#9b1c1c; letter-spacing:.1em}
+.csheet .foot{height:20px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; border-top:2px solid #1d160d; font-family:"Special Elite", monospace; font-size:8px; letter-spacing:.14em; color:#444; flex:none}
+
+</style>
+</head>
+<body class="coc">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>Call of Cthulhu</h1><p>Investigator dossier · 7th edition · 1920s</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>CASE No. 1926</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Call of Cthulhu is © Chaosium Inc. Rules summarized from the 7th Edition Keeper Rulebook and Investigator Handbook for class use; occupation lists are guides — your Keeper may approve changes.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+let S = null;      // current character state
+let CFG = null;    // system config
+
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
+
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
+        </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
+    };
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
+  });
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
+  });
+}
+
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
+
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
+    }
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
+
+</script>
+<script>
+/* ============ CALL OF CTHULHU 7E — data (summarized for class use) ============ */
+const CHARS = [
+  {id:'STR', n:'Strength', d:'Muscle power.', roll:'3d6'}, {id:'CON', n:'Constitution', d:'Health and toughness.', roll:'3d6'},
+  {id:'SIZ', n:'Size', d:'Height and weight.', roll:'2d6+6'}, {id:'DEX', n:'Dexterity', d:'Agility and speed.', roll:'3d6'},
+  {id:'APP', n:'Appearance', d:'Attractiveness and charisma.', roll:'3d6'}, {id:'INT', n:'Intelligence', d:'Cunning and insight.', roll:'2d6+6'},
+  {id:'POW', n:'Power', d:'Willpower, spirit, and magical aptitude.', roll:'3d6'}, {id:'EDU', n:'Education', d:'Formal knowledge.', roll:'2d6+6'}
+];
+const CHAR_IDS = CHARS.map(c=>c.id);
+const QUICK = [40, 50, 50, 50, 60, 60, 70, 80];
+const SKILLS = [
+  ['Accounting',5],['Anthropology',1],['Appraise',5],['Archaeology',1],['Art/Craft',5,true],['Charm',15],['Climb',20],['Credit Rating',0],
+  ['Cthulhu Mythos',0],['Disguise',5],['Dodge','DEX/2'],['Drive Auto',20],['Electrical Repair',10],['Fast Talk',5],['Fighting (Brawl)',25],
+  ['Firearms (Handgun)',20],['Firearms (Rifle/Shotgun)',25],['First Aid',30],['History',5],['Intimidate',15],['Jump',20],['Language (Other)',1,true],
+  ['Language (Own)','EDU'],['Law',5],['Library Use',20],['Listen',20],['Locksmith',1],['Mechanical Repair',10],['Medicine',1],['Natural World',10],
+  ['Navigate',10],['Occult',5],['Operate Heavy Machinery',1],['Persuade',10],['Pilot',1,true],['Psychoanalysis',1],['Psychology',10],['Ride',5],
+  ['Science',1,true],['Sleight of Hand',10],['Spot Hidden',25],['Stealth',20],['Survival',10,true],['Swim',20],['Throw',20],['Track',10]
+].map(([n,b,spec])=>({n, b, spec:!!spec}));
+const INTERPERSONAL = ['Charm','Fast Talk','Intimidate','Persuade'];
+
+/* formula: [mult EDU, other options] e.g. {edu:4} or {edu:2, or:['DEX','STR']} */
+const OCCS = [
+  ['Antiquarian', {edu:4}, [30,70], 'Appraise, Art/Craft (any), History, Library Use, Language (Other), one interpersonal skill, Spot Hidden, any one other skill.', ['Appraise','History','Library Use','Spot Hidden']],
+  ['Artist', {edu:2, or:['POW','DEX']}, [9,50], 'Art/Craft (any), History or Natural World, one interpersonal skill, Language (Other), Psychology, Spot Hidden, any two other skills.', ['Psychology','Spot Hidden']],
+  ['Athlete', {edu:2, or:['DEX','STR']}, [9,70], 'Climb, Jump, Fighting (Brawl), Ride, one interpersonal skill, Swim, Throw, any one other skill.', ['Climb','Jump','Fighting (Brawl)','Ride','Swim','Throw']],
+  ['Author', {edu:4}, [9,30], 'Art (Literature), History, Library Use, Natural World or Occult, Language (Other), Language (Own), Psychology, any one other skill.', ['History','Library Use','Language (Own)','Psychology']],
+  ['Clergy', {edu:4}, [9,60], 'Accounting, History, Library Use, Listen, Language (Other), one interpersonal skill, Psychology, any one other skill.', ['Accounting','History','Library Use','Listen','Psychology']],
+  ['Criminal', {edu:2, or:['DEX','STR']}, [5,65], 'Art/Craft (Acting) or Disguise, Appraise, one interpersonal skill, Fighting or Firearms, Locksmith or Mechanical Repair, Stealth, Psychology, Spot Hidden.', ['Appraise','Stealth','Psychology','Spot Hidden']],
+  ['Dilettante', {edu:2, or:['APP']}, [50,99], 'Art/Craft (any), Firearms, Language (Other), Ride, one interpersonal skill, any three other skills.', ['Ride']],
+  ['Doctor of Medicine', {edu:4}, [30,80], 'First Aid, Language (Other: Latin), Medicine, Psychology, Science (Biology), Science (Pharmacy), any two other skills.', ['First Aid','Medicine','Psychology']],
+  ['Drifter', {edu:2, or:['APP','DEX','STR']}, [0,5], 'Climb, Jump, Listen, Navigate, one interpersonal skill, Stealth, any two other skills.', ['Climb','Jump','Listen','Navigate','Stealth']],
+  ['Engineer', {edu:4}, [30,60], 'Art/Craft (Technical Drawing), Electrical Repair, Library Use, Mechanical Repair, Operate Heavy Machinery, Science (Engineering), Science (Physics), any one other skill.', ['Electrical Repair','Library Use','Mechanical Repair','Operate Heavy Machinery']],
+  ['Entertainer', {edu:2, or:['APP']}, [9,70], 'Art/Craft (any, e.g. Acting or Singing), Disguise, two interpersonal skills, Listen, Psychology, any two other skills.', ['Disguise','Listen','Psychology']],
+  ['Farmer', {edu:2, or:['DEX','STR']}, [9,30], 'Art/Craft (Farming), Drive Auto, one interpersonal skill, Mechanical Repair, Natural World, Operate Heavy Machinery, Track, any one other skill.', ['Drive Auto','Mechanical Repair','Natural World','Operate Heavy Machinery','Track']],
+  ['Journalist', {edu:4}, [9,30], 'Art/Craft (Photography), History, Library Use, Language (Own), one interpersonal skill, Psychology, any two other skills.', ['History','Library Use','Language (Own)','Psychology']],
+  ['Lawyer', {edu:4}, [30,80], 'Accounting, Law, Library Use, two interpersonal skills, Psychology, any two other skills.', ['Accounting','Law','Library Use','Psychology']],
+  ['Librarian', {edu:4}, [9,35], 'Accounting, Library Use, Language (Other), Language (Own), any four other skills.', ['Accounting','Library Use','Language (Own)']],
+  ['Military Officer', {edu:2, or:['DEX','STR']}, [20,70], 'Accounting, Firearms, Navigate, two interpersonal skills, Psychology, Survival (any), any one other skill.', ['Accounting','Navigate','Psychology']],
+  ['Musician', {edu:2, or:['DEX','POW']}, [9,30], 'Art/Craft (Instrument), one interpersonal skill, Listen, Psychology, any four other skills.', ['Listen','Psychology']],
+  ['Nurse', {edu:4}, [9,30], 'First Aid, Listen, Medicine, one interpersonal skill, Psychology, Science (Biology), Science (Chemistry), Spot Hidden.', ['First Aid','Listen','Medicine','Psychology','Spot Hidden']],
+  ['Parapsychologist', {edu:4}, [9,30], 'Anthropology, Art/Craft (Photography), History, Library Use, Occult, Language (Other), Psychology, any one other skill.', ['Anthropology','History','Library Use','Occult','Psychology']],
+  ['Police Detective', {edu:2, or:['DEX','STR']}, [20,50], 'Art/Craft (Acting) or Disguise, Firearms, Law, Listen, one interpersonal skill, Psychology, Spot Hidden, any one other skill.', ['Law','Listen','Psychology','Spot Hidden']],
+  ['Police Officer', {edu:2, or:['DEX','STR']}, [9,30], 'Fighting (Brawl), Firearms, First Aid, one interpersonal skill, Law, Psychology, Spot Hidden, and Drive Auto or Ride.', ['Fighting (Brawl)','First Aid','Law','Psychology','Spot Hidden']],
+  ['Private Investigator', {edu:2, or:['DEX','STR']}, [9,30], 'Art/Craft (Photography), Disguise, Law, Library Use, one interpersonal skill, Psychology, Spot Hidden, any one other skill.', ['Disguise','Law','Library Use','Psychology','Spot Hidden']],
+  ['Professor', {edu:4}, [20,70], 'Library Use, Language (Other), Language (Own), Psychology, any four other skills (academic specialties).', ['Library Use','Language (Own)','Psychology']],
+  ['Psychologist', {edu:4}, [10,40], 'Accounting, Library Use, Listen, Persuade, Psychoanalysis, Psychology, any two other skills.', ['Accounting','Library Use','Listen','Persuade','Psychoanalysis','Psychology']],
+  ['Alienist', {edu:4}, [10,60], 'Law, Listen, Medicine, Language (Other), Psychoanalysis, Psychology, Science (Biology), Science (Chemistry).', ['Law','Listen','Medicine','Psychoanalysis','Psychology']],
+  ['Soldier / Marine', {edu:2, or:['DEX','STR']}, [9,30], 'Climb or Swim, Dodge, Fighting, Firearms, Stealth, Survival, and two of: First Aid, Mechanical Repair, Language (Other).', ['Dodge','Stealth']]
+].map(([n,f,cr,list,sug])=>({n,f,cr,list,sug}));
+
+const AGES = [
+  {min:15, max:19, n:'15–19', ded:5, among:['STR','SIZ'], app:0, edu:-5, checks:0, mov:0, luck2:true, txt:'Deduct 5 points between STR and SIZ, and 5 from EDU. Roll Luck twice and keep the higher.'},
+  {min:20, max:39, n:'20–39', ded:0, among:[], app:0, edu:0, checks:1, mov:0, txt:'Make one EDU improvement check.'},
+  {min:40, max:49, n:'40–49', ded:5, among:['STR','CON','DEX'], app:5, edu:0, checks:2, mov:1, txt:'Two EDU improvement checks. Deduct 5 points among STR, CON, and DEX. APP −5. MOV −1.'},
+  {min:50, max:59, n:'50–59', ded:10, among:['STR','CON','DEX'], app:10, edu:0, checks:3, mov:2, txt:'Three EDU improvement checks. Deduct 10 among STR, CON, and DEX. APP −10. MOV −2.'},
+  {min:60, max:69, n:'60–69', ded:20, among:['STR','CON','DEX'], app:15, edu:0, checks:4, mov:3, txt:'Four EDU improvement checks. Deduct 20 among STR, CON, and DEX. APP −15. MOV −3.'},
+  {min:70, max:79, n:'70–79', ded:40, among:['STR','CON','DEX'], app:20, edu:0, checks:4, mov:4, txt:'Four EDU improvement checks. Deduct 40 among STR, CON, and DEX. APP −20. MOV −4.'},
+  {min:80, max:89, n:'80–89', ded:80, among:['STR','CON','DEX'], app:25, edu:0, checks:4, mov:5, txt:'Four EDU improvement checks. Deduct 80 among STR, CON, and DEX. APP −25. MOV −5.'}
+];
+const BACKSTORY = [
+  ['desc','Personal description','How others see you at a glance.','e.g. Rumpled tweed suit, ink-stained fingers, a nervous laugh'],
+  ['ideology','Ideology / beliefs','What you believe in — or refuse to.','e.g. Science will explain everything, eventually'],
+  ['people','Significant people','Someone who matters, and why.','e.g. My sister Ruth — she is the only one who believes me'],
+  ['places','Meaningful locations','A place that means something to you.','e.g. The reading room at the Arkham library'],
+  ['possessions','Treasured possessions','Something you would hate to lose.','e.g. My father\'s pocket watch, stopped at 3:17'],
+  ['traits','Traits','How you behave.','e.g. Always counts the exits in a room']
+];
+const fmtPct = v => (v==null || isNaN(v)) ? '' : v;
+
+/* ============ state & derived ============ */
+function fresh(){
+  return {step:0, method:null, base:{STR:null,CON:null,SIZ:null,DEX:null,APP:null,INT:null,POW:null,EDU:null}, quick:{},
+    age:'', ageDed:{STR:0,CON:0,SIZ:0,DEX:0}, eduChecks:[], luck:null, luck2:null,
+    occ:null, customOcc:'', customCR:'', otherStat:null, occSkills:[], specs:[], pts:{}, ipts:{},
+    back:{desc:'', ideology:'', people:'', places:'', possessions:'', traits:''}, key:null, gear:'',
+    name:'', pronouns:'', birthplace:'', residence:''};
+}
+const occ = () => S.occ==null ? null : (S.occ===-1 ? {n:S.customOcc||'Custom occupation', f:{edu:4}, cr:[0,99], list:'Choose eight skills that fit, with your Keeper\'s approval.', sug:[]} : OCCS[S.occ]);
+const ageBand = () => { const a = +S.age; return AGES.find(b=>a>=b.min && a<=b.max) || null; };
+function baseVal(id){ if(S.method==='quick'){ const v = S.quick[id]; return v==null ? null : QUICK[v]; } return S.base[id]; }
+function eduBonus(){ return S.eduChecks.reduce((a,c)=>a+(c.gain||0),0); }
+function charVal(id){
+  let v = baseVal(id); if(v==null) return null; const b = ageBand();
+  if(b){ if(b.among.includes(id)) v -= (S.ageDed[id]||0); if(id==='APP') v -= b.app; if(id==='EDU') v = Math.min(99, v + b.edu + eduBonus()); }
+  return Math.max(0, v);
+}
+const charsDone = () => CHAR_IDS.every(id=>baseVal(id)!=null);
+function dedNeeded(){ const b = ageBand(); return b ? b.ded : 0; }
+function dedUsed(){ const b = ageBand(); return b ? b.among.reduce((a,k)=>a+(+S.ageDed[k]||0),0) : 0; }
+function derived(){
+  const g = id => charVal(id) ?? 0;
+  const ss = g('STR') + g('SIZ');
+  let db = '−2', build = -2;
+  if(ss>=65) { db = '−1'; build = -1; } if(ss>=85){ db = 'None'; build = 0; } if(ss>=125){ db = '+1D4'; build = 1; } if(ss>=165){ db = '+1D6'; build = 2; }
+  if(ss>=205){ const extra = Math.ceil((ss-204)/80); db = `+${1+extra}D6`; build = 2+extra; }
+  let mov = (g('DEX') < g('SIZ') && g('STR') < g('SIZ')) ? 7 : ((g('DEX') > g('SIZ') && g('STR') > g('SIZ')) ? 9 : 8);
+  const b = ageBand(); if(b) mov -= b.mov;
+  return {hp:Math.floor((g('CON')+g('SIZ'))/10), mp:Math.floor(g('POW')/5), san:g('POW'), db, build, mov, ss};
+}
+function luckVal(){ const b = ageBand(); if(S.luck==null) return null; return b && b.luck2 && S.luck2!=null ? Math.max(S.luck, S.luck2) : S.luck; }
+function occPoints(){
+  const o = occ(); if(!o) return 0; const e = charVal('EDU') ?? 0;
+  if(o.f.edu===4) return e*4;
+  const other = (o.f.or.length===1 ? o.f.or[0] : S.otherStat) || null;
+  return e*2 + (other ? (charVal(other)??0)*2 : 0);
+}
+const intPoints = () => (charVal('INT') ?? 0) * 2;
+function skillList(){
+  const list = SKILLS.filter(s=>!s.spec).map(s=>({n:s.n, b:s.b}));
+  S.specs.forEach(sp=>{ const parent = SKILLS.find(x=>x.n===sp.parent); list.push({n:`${sp.parent} (${sp.name})`, b:parent?parent.b:1, spec:true}); });
+  return list.sort((a,b)=>a.n.localeCompare(b.n));
+}
+function base(sk){ if(sk.b==='DEX/2') return Math.floor((charVal('DEX')??0)/2); if(sk.b==='EDU') return charVal('EDU')??0; return sk.b; }
+function total(sk){ return base(sk) + (+S.pts[sk.n]||0) + (+S.ipts[sk.n]||0); }
+const occSpent = () => Object.entries(S.pts).reduce((a,[k,v])=>a+(+v||0),0);
+const intSpent = () => Object.entries(S.ipts).reduce((a,[k,v])=>a+(+v||0),0);
+function cash(){
+  const cr = (+S.pts['Credit Rating']||0) + (+S.ipts['Credit Rating']||0);
+  if(cr===0) return {lvl:'Penniless', cash:'$0.50', assets:'None', spend:'$0.50'};
+  if(cr<=9) return {lvl:'Poor', cash:`$${cr}`, assets:`$${cr*10}`, spend:'$2'};
+  if(cr<=49) return {lvl:'Average', cash:`$${cr*2}`, assets:`$${cr*50}`, spend:'$10'};
+  if(cr<=89) return {lvl:'Wealthy', cash:`$${cr*5}`, assets:`$${(cr*500).toLocaleString()}`, spend:'$50'};
+  if(cr<=98) return {lvl:'Rich', cash:`$${cr*20}`, assets:`$${(cr*2000).toLocaleString()}`, spend:'$250'};
+  return {lvl:'Super rich', cash:'$50,000', assets:'$5 million+', spend:'$5,000'};
+}
+function skillIssues(){
+  const out = []; const o = occ(); if(!o) return out;
+  if(occSpent() > occPoints()) out.push({t:'err', m:`You've spent ${occSpent()} occupation points but only have ${occPoints()}.`});
+  if(intSpent() > intPoints()) out.push({t:'err', m:`You've spent ${intSpent()} personal interest points but only have ${intPoints()}.`});
+  const cr = (+S.pts['Credit Rating']||0) + (+S.ipts['Credit Rating']||0);
+  if(cr < o.cr[0] || cr > o.cr[1]) out.push({t:'err', m:`Credit Rating must be between ${o.cr[0]} and ${o.cr[1]} for a ${o.n} (yours is ${cr}).`});
+  if((+S.pts['Cthulhu Mythos']||0) + (+S.ipts['Cthulhu Mythos']||0)) out.push({t:'err', m:'No points may go into Cthulhu Mythos at character creation.'});
+  skillList().forEach(sk=>{ if(total(sk) > 99) out.push({t:'err', m:`${sk.n} is above 99.`}); });
+  return out;
+}
+
+/* ============ steps ============ */
+function rollChar(id){ const c = CHARS.find(x=>x.id===id); const r = c.roll==='3d6' ? rollDie(6)+rollDie(6)+rollDie(6) : rollDie(6)+rollDie(6)+6; return r*5; }
+const STEPS = [
+  {id:'chars', label:'Characteristics', status:()=> charsDone() ? (S.method==='point' && pointSum()!==460 ? 'warn' : 'done') : (S.method ? 'warn' : 'todo'), render:()=>{
+    const m = S.method;
+    const quickUsed = Object.values(S.quick);
+    let body = '';
+    if(m==='roll') body = `<div class="inline-actions"><button class="btn pink" data-act="rollAllChars">Roll all eight</button><span class="note">STR, CON, DEX, APP, POW: 3d6 × 5 · SIZ, INT, EDU: (2d6+6) × 5</span></div>
+      <div class="chartbl">${CHARS.map(c=>`<div class="char"><div class="cn">${c.id} · ${c.n}</div><div class="cd">${c.d}</div><div class="cv"><div class="die-face" id="face-${c.id}" style="width:56px;height:44px;font-size:1.2rem">${S.base[c.id]??'–'}</div><button class="btn small" data-act="rollChar" data-arg="${c.id}">Roll ${c.roll}×5</button></div></div>`).join('')}</div>`;
+    else if(m==='point') body = `${UI.pool(460-pointSum(), 460, 'points', '<span class="note">Each between 15 and 90.</span>')}
+      <div class="chartbl">${CHARS.map(c=>`<div class="char"><div class="cn">${c.id} · ${c.n}</div><div class="cd">${c.d}</div><div class="cv"><input type="number" min="15" max="90" step="5" data-num="base.${c.id}" value="${S.base[c.id]??''}" aria-label="${c.n}"></div></div>`).join('')}</div>`;
+    else if(m==='quick') body = `<p class="lead">Assign each value once: <b>${QUICK.join(', ')}</b>.</p>
+      <div class="chartbl">${CHARS.map(c=>`<div class="char"><div class="cn">${c.id} · ${c.n}</div><div class="cd">${c.d}</div><div class="cv"><select data-pick="quick.${c.id}" aria-label="${c.n}"><option value="">Choose…</option>${QUICK.map((v,i)=>`<option value="${i}" ${S.quick[c.id]===i?'selected':''} ${quickUsed.includes(i) && S.quick[c.id]!==i?'disabled':''}>${v}</option>`).join('')}</select><b>${S.quick[c.id]!=null?QUICK[S.quick[c.id]]:''}</b></div></div>`).join('')}</div>`;
+    return UI.head('Characteristics', 'Your eight characteristics are percentages — you succeed by rolling equal or under them on d100. Choose how to generate them (your Keeper may prefer one).') + `
+    <div class="choice-grid">
+      <button class="choice ${m==='roll'?'sel':''}" data-act="method" data-arg="roll"><span class="ttl">Roll the dice</span><span class="body">Classic and random: 3d6 × 5 or (2d6+6) × 5.</span></button>
+      <button class="choice ${m==='quick'?'sel':''}" data-act="method" data-arg="quick"><span class="ttl">Quick-fire values</span><span class="body">Assign 40, 50, 50, 50, 60, 60, 70, 80.</span></button>
+      <button class="choice ${m==='point'?'sel':''}" data-act="method" data-arg="point"><span class="ttl">Point buy</span><span class="body">Spend 460 points, each from 15 to 90.</span></button>
+    </div><div style="margin-top:1.2rem">${body}</div>`;
+  }},
+
+  {id:'age', label:'Age', status:()=>{ const b = ageBand(); if(!b) return 'todo'; const ok = dedUsed()===dedNeeded() && S.eduChecks.length>=b.checks; return ok ? 'done' : 'warn'; }, render:()=>{
+    const b = ageBand();
+    return UI.head('Age', 'Choose an age from 15 to 89. Older investigators know more (EDU improvement checks) but lose physical edge.') + `
+    <label class="fl" for="age">AGE</label><input type="number" id="age" min="15" max="89" data-num="age" value="${S.age??''}" style="max-width:120px">
+    ${b ? `<div class="msgs" style="margin-top:1rem"><div class="msg info"><b>Age ${b.n}:</b> ${b.txt}</div></div>
+      ${b.ded ? `<h4>Deduct ${b.ded} points among ${b.among.join(', ')}</h4>${UI.pool(b.ded - dedUsed(), b.ded, 'to deduct')}
+        <div class="chartbl">${b.among.map(k=>`<div class="char"><div class="cn">${k}</div><div class="cd">Base ${baseVal(k)??'—'}</div><div class="cv"><input type="number" min="0" max="${b.ded}" step="5" data-num="ageDed.${k}" value="${S.ageDed[k]||0}" aria-label="Deduct from ${k}"><b>${charVal(k)??''}</b></div></div>`).join('')}</div>` : ''}
+      ${b.checks ? `<h4>EDU improvement checks (${S.eduChecks.length}/${b.checks})</h4><p class="lead">Roll d100: if the result is <b>higher</b> than your current EDU, add 1d10 to EDU (max 99).</p>
+        <div class="inline-actions"><button class="btn pink" data-act="eduCheck" ${S.eduChecks.length>=b.checks||baseVal('EDU')==null?'disabled':''}>Make an EDU check</button><button class="btn small ghost" data-act="resetEdu">Reset checks</button></div>
+        <div class="rows">${S.eduChecks.map((c,i)=>`<div class="row"><div><div class="nm">Check ${i+1}: rolled ${c.roll} vs EDU ${c.vs}</div><div class="ds">${c.gain?`Improved! +${c.gain}`:'No improvement'}</div></div><div></div><div></div></div>`).join('')}</div>` : ''}
+      <p class="lead" style="margin-top:1rem">EDU is now <b>${charVal('EDU')??'—'}</b>${b.app?`, APP <b>${charVal('APP')??'—'}</b>`:''}.</p>` : ''}`;
+  }},
+
+  {id:'derived', label:'Luck & Derived', status:()=> (S.luck!=null && (!ageBand() || !ageBand().luck2 || S.luck2!=null)) ? 'done' : 'todo', render:()=>{
+    const d = derived(); const b = ageBand();
+    return UI.head('Luck & derived attributes', 'Roll Luck (3d6 × 5). The rest are calculated for you.') + `
+    <div class="inline-actions"><div class="die-face" id="face-luck">${S.luck??'–'}</div><button class="btn pink" data-act="rollLuck">${S.luck==null?'Roll Luck':'Reroll Luck'}</button>
+      ${b && b.luck2 ? `<div class="die-face" id="face-luck2">${S.luck2??'–'}</div><button class="btn pink" data-act="rollLuck2">Second roll (age 15–19)</button>` : ''}
+      <label class="note" style="display:flex;gap:.4rem;align-items:center">or enter <input type="number" min="15" max="90" data-num="luck" value="${S.luck??''}" style="width:80px"></label></div>
+    <div class="stats">
+      <div class="stat"><div class="t">Luck</div><div class="n">${luckVal()??'–'}</div><div class="math">${b&&b.luck2?'Best of two rolls':'3d6 × 5'}</div></div>
+      <div class="stat"><div class="t">Hit Points</div><div class="n">${d.hp}</div><div class="math">(CON + SIZ) ÷ 10</div></div>
+      <div class="stat"><div class="t">Magic Points</div><div class="n">${d.mp}</div><div class="math">POW ÷ 5</div></div>
+      <div class="stat"><div class="t">Sanity</div><div class="n">${d.san}</div><div class="math">Starts equal to POW</div></div>
+      <div class="stat"><div class="t">Damage bonus · Build</div><div class="n" style="font-size:2rem">${d.db} · ${d.build}</div><div class="math">STR + SIZ = ${d.ss}</div></div>
+      <div class="stat"><div class="t">Move rate</div><div class="n">${d.mov}</div><div class="math">Compare DEX & STR to SIZ${b&&b.mov?`\n−${b.mov} for age`:''}</div></div>
+    </div>`;
+  }},
+
+  {id:'occupation', label:'Occupation', status:()=> occ() ? ((occ().f.or && occ().f.or.length>1 && !S.otherStat) ? 'warn' : 'done') : 'todo', render:()=>{
+    const o = occ();
+    return UI.head('Choose an occupation', 'Your job before the horror began. It sets your occupation skill points, your Credit Rating range, and which eight skills count as occupation skills.') + `
+    <div class="choice-grid">${OCCS.map((x,i)=>`<button class="choice ${S.occ===i?'sel':''}" data-act="occ" data-arg="${i}"><span class="ttl">${x.n}</span>
+      <span class="chips"><span class="chip c">EDU×${x.f.edu}${x.f.or?' + '+x.f.or.join('/')+'×2':''}</span><span class="chip a">Credit ${x.cr[0]}–${x.cr[1]}</span></span><span class="body" style="font-size:.85rem; margin-top:.4rem">${x.list}</span></button>`).join('')}
+      <button class="choice ${S.occ===-1?'sel':''}" data-act="occ" data-arg="-1"><span class="ttl">Something else</span><span class="body">Agree on a custom occupation with your Keeper (EDU × 4).</span></button></div>
+    ${S.occ===-1 ? `<div class="grid2">${UI.text('customOcc','OCCUPATION NAME',{max:40})}</div>` : ''}
+    ${o && o.f.or && o.f.or.length>1 ? `<h4>Which characteristic adds to your skill points?</h4><div class="inline-actions">${o.f.or.map(k=>`<button class="btn ${S.otherStat===k?'':'ghost'}" data-act="otherStat" data-arg="${k}">${k} (${charVal(k)??'—'})</button>`).join('')}</div>` : ''}
+    ${o ? `<p class="lead" style="margin-top:1rem">Occupation skill points: <b>${occPoints()}</b> · Personal interest points: <b>${intPoints()}</b> (INT × 2)</p>` : ''}`;
+  }},
+
+  {id:'occskills', label:'Occupation Skills', status:()=> S.occSkills.length===8 ? 'done' : (S.occSkills.length ? 'warn' : 'todo'), render:()=>{
+    const o = occ(); if(!o) return UI.head('Occupation skills') + UI.needs('Choose an occupation first.', 'occupation');
+    return UI.head('Pick your eight occupation skills', `Your occupation points can only go into these eight skills (plus Credit Rating). <b>${o.n}:</b> ${o.list}`) + `
+    ${UI.pool(8 - S.occSkills.length, 8, 'skills')}
+    <h4>Need a specialty?</h4><p class="lead" style="margin-top:-.4rem">Skills like Art/Craft, Science, Language (Other), Pilot, and Survival need a specialty. Add them here first.</p>
+    <div class="grid2"><div><label class="fl" for="spP">SKILL</label><select id="spP">${SKILLS.filter(s=>s.spec).map(s=>`<option>${s.n}</option>`).join('')}</select></div><div><label class="fl" for="spN">SPECIALTY</label><input type="text" id="spN" maxlength="30" placeholder="e.g. Photography, Biology, Latin"></div></div>
+    <div class="inline-actions"><button class="btn small" data-act="addSpec">+ Add specialty skill</button>${S.specs.map((s,i)=>`<span class="chip c">${esc(s.parent)} (${esc(s.name)}) <button class="btn small ghost" style="padding:0 .3rem" data-act="delSpec" data-arg="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>
+    <p class="note" style="margin:1rem 0 .4rem">Outlined = named in your occupation. Interpersonal skills: ${INTERPERSONAL.join(', ')}.</p>
+    <div class="skillpick">${skillList().filter(s=>s.n!=='Credit Rating' && s.n!=='Cthulhu Mythos').map(s=>{ const on = S.occSkills.includes(s.n); return `<label class="${on?'on':''} ${o.sug.includes(s.n)?'sug':''}"><input type="checkbox" data-toggle="occSkills" data-id="${esc(s.n)}" data-rerender="1" ${on?'checked':''} ${!on && S.occSkills.length>=8?'disabled':''}>${esc(s.n)}</label>`; }).join('')}</div>`;
+  }},
+
+  {id:'points', label:'Skill Points', status:()=>{ if(!occ()) return 'todo'; if(skillIssues().length) return 'warn'; return (occSpent()===occPoints() && intSpent()===intPoints()) ? 'done' : (occSpent()||intSpent() ? 'warn' : 'todo'); }, render:()=>{
+    const o = occ(); if(!o) return UI.head('Skill points') + UI.needs('Choose an occupation first.', 'occupation');
+    const rows = skillList().filter(s=>s.n!=='Cthulhu Mythos');
+    return UI.head('Spend your skill points', `Add <b>occupation points</b> to your eight occupation skills and <b>Credit Rating</b> (${o.cr[0]}–${o.cr[1]} for a ${o.n}). Add <b>personal interest points</b> to any skills. No skill may go above 99, and Cthulhu Mythos stays at 0.`) +
+      `<div class="grid2"><div>${UI.pool(occPoints()-occSpent(), occPoints(), 'occupation points')}</div><div>${UI.pool(intPoints()-intSpent(), intPoints(), 'personal interest points')}</div></div>` + UI.msgs(skillIssues()) + `
+      <div class="keep-scroll" style="max-height:620px; overflow:auto; border:1px solid var(--card-line); border-radius:4px">
+      <table class="stbl"><thead><tr><th>Skill</th><th>Base</th><th>Occupation</th><th>Personal</th><th>Total</th></tr></thead><tbody>
+      ${rows.map(sk=>{ const isOcc = S.occSkills.includes(sk.n) || sk.n==='Credit Rating'; const t = total(sk); return `<tr class="${isOcc?'occ':''} ${t>99?'over':''}"><td>${esc(sk.n)}</td><td class="n">${base(sk)}</td>
+        <td>${isOcc?`<input type="number" min="0" max="99" data-num="pts.${sk.n}" value="${S.pts[sk.n]||''}" aria-label="Occupation points for ${esc(sk.n)}">`:''}</td>
+        <td><input type="number" min="0" max="99" data-num="ipts.${sk.n}" value="${S.ipts[sk.n]||''}" aria-label="Personal points for ${esc(sk.n)}"></td>
+        <td class="tot" data-total="${esc(sk.n)}">${t}</td></tr>`; }).join('')}</tbody></table></div>
+      <p class="note">Totals update when you leave each box. Credit Rating also sets your money: <b>${cash().lvl}</b>.</p>`;
+  }},
+
+  {id:'backstory', label:'Backstory', status:()=> Object.values(S.back).filter(v=>v.trim()).length>=3 ? (S.key ? 'done' : 'warn') : (Object.values(S.back).some(v=>v.trim()) ? 'warn' : 'todo'), render:()=> UI.head('Backstory', 'Write short, pithy entries — two or three is enough to start, but aim for most. Then pick one as your <b>key connection</b>: the thing that matters most, and that can help you hold on to your sanity.') +
+    BACKSTORY.map(([k,l,d,ph])=>`${UI.text('back.'+k, l.toUpperCase()+' — '+d, {area:true, max:220, rows:2, ph})}`).join('') + `
+    <h4>Key connection</h4><div class="inline-actions">${BACKSTORY.filter(([k])=>k!=='desc' && k!=='traits').map(([k,l])=>`<button class="btn small ${S.key===k?'':'ghost'}" data-act="key" data-arg="${k}" ${S.back[k].trim()?'':'disabled'}>${l}</button>`).join('')}</div>`},
+
+  {id:'gear', label:'Cash & Gear', status:()=> S.gear.trim() ? 'done' : 'todo', render:()=>{ const c = cash(); return UI.head('Cash, assets & gear', 'Your Credit Rating sets your wealth (1920s values). List what you carry — your Keeper will tell you what is reasonable.') + `
+    <div class="stats"><div class="stat"><div class="t">Living standard</div><div class="n" style="font-size:1.8rem">${c.lvl}</div></div><div class="stat"><div class="t">Cash</div><div class="n" style="font-size:1.8rem">${c.cash}</div></div><div class="stat"><div class="t">Assets</div><div class="n" style="font-size:1.8rem">${c.assets}</div></div><div class="stat"><div class="t">Spending level</div><div class="n" style="font-size:1.8rem">${c.spend}</div><div class="math">per day without tracking</div></div></div>
+    ${UI.text('gear', 'GEAR & POSSESSIONS', {area:true, max:400, rows:5, ph:'e.g. Notebook and fountain pen, flashlight, camera, .38 revolver (if your Keeper allows)'})}`; }},
+
+  {id:'identity', label:'Name & Details', status:()=> S.name.trim() ? 'done' : 'todo', render:()=> UI.head('Name & details', 'Finally, who are you?') + `
+    <div class="grid2">${UI.text('name','NAME',{max:40})}${UI.text('pronouns','PRONOUNS',{max:20})}${UI.text('birthplace','BIRTHPLACE',{max:40})}${UI.text('residence','RESIDENCE',{max:40})}</div>`},
+
+  {id:'review', label:'Sheet & Export'}
+];
+function pointSum(){ return CHAR_IDS.reduce((a,k)=>a+(+S.base[k]||0),0); }
+
+/* ============ actions ============ */
+const acts = {
+  method(m){ if(S.method!==m){ S.method = m; S.base = {STR:null,CON:null,SIZ:null,DEX:null,APP:null,INT:null,POW:null,EDU:null}; S.quick = {}; } },
+  rollChar(id){ animateRoll('face-'+id, ()=>rollChar(id), r=>{ S.base[id] = r; render(); }); return false; },
+  rollAllChars(){ CHAR_IDS.forEach(id=>S.base[id] = rollChar(id)); },
+  eduCheck(){ const vs = charVal('EDU'); const roll = rollDie(100); const gain = roll > vs ? Math.min(rollDie(10), 99 - vs) : 0; S.eduChecks.push({roll, vs, gain}); },
+  resetEdu(){ S.eduChecks = []; },
+  rollLuck(){ animateRoll('face-luck', ()=>(rollDie(6)+rollDie(6)+rollDie(6))*5, r=>{ S.luck = r; render(); }); return false; },
+  rollLuck2(){ animateRoll('face-luck2', ()=>(rollDie(6)+rollDie(6)+rollDie(6))*5, r=>{ S.luck2 = r; render(); }); return false; },
+  occ(i){ i = +i; if(S.occ!==i){ S.occ = i; S.otherStat = null; const o = occ(); S.occSkills = o.sug.slice(0,8); S.pts = {}; } },
+  otherStat(k){ S.otherStat = k; },
+  addSpec(){ const p = $('#spP').value, n = $('#spN').value.trim(); if(!n){ toast('Type a specialty first.'); return false; } if(!S.specs.some(s=>s.parent===p && s.name.toLowerCase()===n.toLowerCase())) S.specs.push({parent:p, name:n}); },
+  delSpec(i){ const s = S.specs[+i]; const nm = `${s.parent} (${s.name})`; S.specs.splice(+i,1); S.occSkills = S.occSkills.filter(x=>x!==nm); delete S.pts[nm]; delete S.ipts[nm]; },
+  key(k){ S.key = k; }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  const d = derived();
+  return `<span class="who">${esc(S.name.trim() || 'Unnamed investigator')}</span>
+    <span><span class="k">OCC</span> <span class="v">${occ()?esc(occ().n):'—'}</span></span>
+    <span><span class="k">AGE</span> <span class="v">${S.age||'—'}</span></span>
+    <span class="sep"></span>
+    ${charsDone() ? CHAR_IDS.map(k=>`<span><span class="k">${k}</span> <span class="v">${charVal(k)}</span></span>`).join('') + `<span><span class="k">HP</span> <span class="v">${d.hp}</span></span><span><span class="k">SAN</span> <span class="v">${d.san}</span></span>` : ''}`;
+}
+
+/* ============ sheet (2 pages) ============ */
+function sheet(){
+  const d = derived(), o = occ(), c = cash();
+  const hf = v => v==null ? '' : `${Math.floor(v/2)}/${Math.floor(v/5)}`;
+  const skills = skillList().map(sk=>({n:sk.n, v:total(sk), occ:S.occSkills.includes(sk.n)}));
+  const brawl = skills.find(s=>s.n==='Fighting (Brawl)');
+  const dodge = skills.find(s=>s.n==='Dodge');
+  const page1 = `<div class="sheet csheet"><div class="sh">
+    <div class="top"><div class="t">Investigator</div><div class="s">CALL OF CTHULHU · 7TH EDITION · 1920s</div></div>
+    <div class="id">
+      <div class="w2"><div class="lbl">Name</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div><div><div class="lbl">Age</div><div class="f">${esc(S.age)}</div></div>
+      <div class="w2"><div class="lbl">Occupation</div><div class="f one">${o?esc(o.n):''}</div></div>
+      <div><div class="lbl">Birthplace</div><div class="f one">${esc(S.birthplace)}</div></div><div><div class="lbl">Residence</div><div class="f one">${esc(S.residence)}</div></div>
+    </div>
+    <div class="chars">${CHAR_IDS.map(k=>{ const v = charVal(k); return `<div class="ch"><span class="n">${k}</span><span class="r">${fmtPct(v)}</span><span class="h">${v==null?'':Math.floor(v/2)}</span><span class="h">${v==null?'':Math.floor(v/5)}</span></div>`; }).join('')}</div>
+    <div class="cpools">
+      <div class="cpool"><b>HIT POINTS <span>${charsDone()?d.hp:''}</span></b><div class="cst">Major wound □ · Dying □ · Unconscious □</div></div>
+      <div class="cpool"><b>SANITY <span>${charsDone()?d.san:''}</span></b><div class="cst">Max 99 · Temp. insane □ · Indef. □</div></div>
+      <div class="cpool"><b>LUCK <span>${luckVal()??''}</span></b><div class="cst">Out of Luck □</div></div>
+      <div class="cpool"><b>MAGIC POINTS <span>${charsDone()?d.mp:''}</span></b><div class="cst">Regain 1 per hour</div></div>
+    </div>
+    <div class="sk">${skills.map(s=>`<div><span class="nm ${s.occ?'occ':''}">${esc(s.n)}</span><span class="v">${s.v}</span><span class="hf">${hf(s.v)}</span></div>`).join('')}</div>
+    <div class="cnotes"><h6>NOTES &amp; FELLOW INVESTIGATORS</h6><div class="ctx lined"></div></div>
+    <div class="cbt">
+      <div><h6>WEAPONS</h6><table class="w"><tr><th>Weapon</th><th>Regular</th><th>Hard</th><th>Extreme</th><th>Damage</th><th>Range</th><th>Attacks</th></tr>
+        <tr><td>Unarmed (Brawl)</td><td>${brawl?brawl.v:''}</td><td>${brawl?Math.floor(brawl.v/2):''}</td><td>${brawl?Math.floor(brawl.v/5):''}</td><td>1D3+DB</td><td>—</td><td>1</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table></div>
+      <div><h6>COMBAT</h6><div class="kv"><span>Damage bonus: <b>${charsDone()?d.db:''}</b></span><span>Build: <b>${charsDone()?d.build:''}</b></span><span>Dodge: <b>${dodge?dodge.v+' ('+hf(dodge.v)+')':''}</b></span><span>Move: <b>${charsDone()?d.mov:''}</b></span></div></div>
+    </div>
+    <div class="foot"><span>CALL OF CTHULHU © CHAOSIUM INC.</span><span>● OCCUPATION SKILL · RECREATED FOR CLASS USE · PAGE 1</span></div>
+  </div></div>`;
+  const B = k => esc(S.back[k]||'');
+  const blk = (k, l) => `<div class="blk" style="height:155px"><h6>${l.toUpperCase()} ${S.key===k?'<span class="key">★ KEY CONNECTION</span>':''}</h6><div class="txt fit lined">${B(k)}</div></div>`;
+  const page2 = `<div class="sheet csheet"><div class="sh">
+    <div class="top"><div class="t">Backstory</div><div class="s">${esc(S.name)}</div></div>
+    <div class="bs">
+      <div class="col">${blk('desc','Personal description')}${blk('ideology','Ideology / beliefs')}${blk('people','Significant people')}${blk('places','Meaningful locations')}${blk('possessions','Treasured possessions')}
+        <div class="blk" style="flex:1"><h6>TRAITS</h6><div class="txt fit lined">${B('traits')}</div></div></div>
+      <div class="col">
+        <div class="blk" style="height:120px"><h6>INJURIES &amp; SCARS</h6><div class="txt lined"></div></div>
+        <div class="blk" style="height:120px"><h6>PHOBIAS &amp; MANIAS</h6><div class="txt lined"></div></div>
+        <div class="blk" style="height:120px"><h6>ARCANE TOMES, SPELLS &amp; ARTIFACTS</h6><div class="txt lined"></div></div>
+        <div class="blk" style="height:120px"><h6>ENCOUNTERS WITH STRANGE ENTITIES</h6><div class="txt lined"></div></div>
+        <div class="blk" style="flex:1"><h6>GEAR &amp; POSSESSIONS</h6><div class="txt fit lined">${esc(S.gear)}</div></div>
+        <div class="blk"><h6>CASH &amp; ASSETS · ${c.lvl.toUpperCase()}</h6><div class="kv"><span>Spending level: <b>${c.spend}</b></span><span>Cash: <b>${c.cash}</b></span><span style="grid-column:span 2">Assets: <b>${c.assets}</b></span></div></div>
+      </div>
+    </div>
+    <div class="foot"><span>CALL OF CTHULHU © CHAOSIUM INC.</span><span>RECREATED FOR CLASS USE · PAGE 2</span></div>
+  </div></div>`;
+  return [page1, page2];
+}
+
+Creator.init({
+  id:'call-of-cthulhu', title:'Call of Cthulhu', storeKey:'coc-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{},
+  onNum:(path)=>{ if(path.startsWith('pts.') || path.startsWith('ipts.')){ const nm = path.slice(path.indexOf('.')+1); const sk = skillList().find(s=>s.n===nm); const cell = document.querySelector(`[data-total="${CSS.escape(nm)}"]`); if(sk && cell) cell.textContent = total(sk); } },
+  reviewTitle:'Your investigator', doneText:'Every step is complete. Mind your Sanity.',
+  reviewLead:'Your investigator sheet has two pages: characteristics and skills, then backstory and possessions. Download it as a PDF, print it, or save a file to keep editing later.'
+});
+
+</script>
+</body>
+</html>
