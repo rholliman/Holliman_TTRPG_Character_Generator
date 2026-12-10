@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daggerheart · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Daggerheart character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncial-antiqua@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
+
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
+
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
+
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
+
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
+
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
+
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
+
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
+
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
+
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
+
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
+
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
+
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
+
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
+
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Daggerheart ===== */
+:root{
+  --bg:#120a26; --panel:rgba(28,18,48,.9); --line:rgba(201,162,76,.4);
+  --accent:#f0c86a; --accent2:#b38cff; --accent3:#f0c86a;
+  --text:#fff4dc; --muted:#b8a9cf; --soft:#e5d9c3; --ok:#9be3a8;
+  --btn-text:#2a1a05; --input-bg:rgba(0,0,0,.3); --card:rgba(255,240,210,.04); --card-line:rgba(240,200,106,.22);
+  --sel-bg:rgba(240,200,106,.1); --opt-bg:#21143d;
+  --font-head:"Cinzel", Georgia, serif; --font-body:"Lora", Georgia, serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:none; --head-spacing:.03em; --head-glow:0 0 18px rgba(255,210,120,.45); --head-color:#fff4d6;
+  --brand-color:#fff4d6; --brand-spacing:.03em; --brand-glow:0 0 18px rgba(255,210,120,.55); --radius-panel:16px; --topbar:rgba(18,10,38,.8);
+}
+.brand h1, .panel h2{font-family:"Uncial Antiqua", serif; font-weight:400}
+.panel h2{font-size:1.75rem}
+.bgfx{background:
+  radial-gradient(circle at 12% 15%, rgba(255,214,120,.32), transparent 38%),
+  radial-gradient(circle at 88% 90%, rgba(130,70,230,.42), transparent 45%),
+  linear-gradient(135deg, #3a2a10 0%, #2c1a4d 55%, #120a26 100%)}
+.bgfx::after{content:""; position:absolute; inset:0; background-image:radial-gradient(1px 1px at 20% 30%, rgba(255,240,200,.5), transparent), radial-gradient(1px 1px at 70% 20%, rgba(200,170,255,.5), transparent), radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,240,200,.4), transparent), radial-gradient(1px 1px at 85% 60%, rgba(200,170,255,.45), transparent); background-size:300px 300px}
+.choice.sel::after{content:"✧ CHOSEN"}
+.choice .ttl{font-size:1.05rem}
+.feat{font-size:.88rem; color:var(--soft); margin-top:.45rem}
+.feat p{margin:.2rem 0}
+.feat ul{margin:.2rem 0; padding-left:1.1rem}
+.feat b i, .feat i b{color:var(--accent)}
+.traitrow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 14px; border:1px solid var(--card-line); border-radius:12px; background:var(--card)}
+.traitrow .nm{font-family:var(--font-head); font-weight:700; font-size:1.05rem}
+.traitrow .ds{font-size:.88rem; color:var(--soft)}
+.vals{display:flex; gap:6px; flex-wrap:wrap}
+.val{min-width:46px; height:40px; border-radius:10px; border:1.5px solid var(--card-line); background:transparent; color:var(--text); font-family:var(--font-mono); font-size:1.15rem; cursor:pointer}
+.val:hover{border-color:var(--accent)}
+.val.sel{background:var(--accent); color:var(--btn-text); border-color:var(--accent)}
+.val.used{opacity:.4}
+.dcard{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); text-align:left; color:inherit; cursor:pointer; width:100%}
+.dcard:hover{border-color:var(--accent)}
+.dcard.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 20px rgba(240,200,106,.2)}
+.dcard .dh{display:flex; justify-content:space-between; gap:.5rem; align-items:baseline}
+.dcard .dh b{font-family:var(--font-head); font-size:1.05rem}
+.dcard .dh span{font-family:var(--font-mono); font-size:.78rem; color:var(--accent2)}
+.wtable tr.pick{cursor:pointer}
+.wtable tr.pick:hover td{background:rgba(240,200,106,.06)}
+.wtable tr.on td{background:rgba(240,200,106,.16)}
+.wtable tr.off td{opacity:.35}
+.wtable td:first-child{font-weight:600}
+@media (max-width:920px){ .traitrow{grid-template-columns:1fr} .wtable{font-size:.72rem} }
+
+/* ---------- Daggerheart sheet ---------- */
+.dsheet{font-family:"Lora", Georgia, serif; color:#1d1630}
+.dsheet .sh{border:2px solid #1d1630; border-radius:10px; height:100%; display:flex; flex-direction:column; overflow:hidden}
+.dsheet .top{display:grid; grid-template-columns:1fr auto; align-items:stretch; border-bottom:2px solid #1d1630; flex:none}
+.dsheet .ttl{padding:6px 12px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:3px 12px}
+.dsheet .cls{background:#1d1630; color:#f6e7bf; padding:6px 14px; display:flex; flex-direction:column; justify-content:center; align-items:flex-end; min-width:180px}
+.dsheet .cls b{font-family:"Uncial Antiqua", serif; font-weight:400; font-size:24px; line-height:1.1}
+.dsheet .cls span{font-family:"Cinzel", serif; font-size:10px; letter-spacing:.2em}
+.dsheet .lbl{font-family:"Cinzel", serif; font-weight:700; font-size:8px; letter-spacing:.2em; color:#6b5a8c; text-transform:uppercase}
+.dsheet .f{font-family:"Courier Prime", monospace; font-size:11.5px; border-bottom:1px solid #a99bc2; min-height:17px; line-height:17px}
+.dsheet .w2{grid-column:span 2}
+.dsheet .band{display:grid; grid-template-columns:150px minmax(0,1fr); border-bottom:2px solid #1d1630; flex:none}
+.dsheet .ea{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:8px; border-right:2px solid #1d1630}
+.dsheet .big{border:2px solid #1d1630; border-radius:50% 50% 12px 12px; text-align:center; padding:4px 2px}
+.dsheet .big b{display:block; font-family:"Cinzel", serif; font-size:26px; line-height:1}
+.dsheet .big span{font-family:"Cinzel", serif; font-size:8px; letter-spacing:.15em}
+.dsheet .traits{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; padding:8px}
+.dsheet .tr{border:1.5px solid #1d1630; border-radius:10px; text-align:center; padding:3px 2px}
+.dsheet .tr .tn{font-family:"Cinzel", serif; font-weight:700; font-size:10px; letter-spacing:.06em}
+.dsheet .tr .tv{font-family:"Cinzel", serif; font-size:24px; line-height:1.05; color:#6a3fb5}
+.dsheet .tr .tx{font-size:7.5px; color:#555; line-height:1.15}
+.dsheet .cols{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); flex:1; min-height:0}
+.dsheet .col{display:flex; flex-direction:column; border-right:2px solid #1d1630; min-height:0}
+.dsheet .col:last-child{border-right:0}
+.dsheet .sec{padding:6px 10px 7px; border-bottom:1.5px solid #1d1630}
+.dsheet .sec:last-child{border-bottom:0}
+.dsheet h6{margin:0 0 4px; font-family:"Cinzel", serif; font-size:11px; letter-spacing:.18em; display:flex; justify-content:space-between}
+.dsheet h6 span{font-size:8.5px; color:#6b5a8c; letter-spacing:.1em}
+.dsheet .thr{display:flex; align-items:center; gap:4px; font-family:"Cinzel", serif; font-size:9px}
+.dsheet .thr .tb{border:1.5px solid #1d1630; border-radius:6px; min-width:30px; text-align:center; font-size:14px; font-weight:700; padding:1px 4px}
+.dsheet .slots{display:flex; gap:3px; flex-wrap:wrap; align-items:center; font-size:9px; font-family:"Cinzel", serif}
+.dsheet .slots i{width:14px; height:14px; border:1.4px solid #1d1630; border-radius:3px; display:inline-block}
+.dsheet .slots i.off{background:#cfc6de; border-color:#a99bc2}
+.dsheet .slots i.d{transform:rotate(45deg); width:12px; height:12px; margin:0 3px; border-radius:2px}
+.dsheet .slots i.d.on{background:#c79a2e}
+.dsheet .txt{font-family:"Courier Prime", monospace; font-size:10.5px; line-height:15px}
+.dsheet .wpn{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr); gap:2px 8px; font-size:10px}
+.dsheet .wpn .h{font-family:"Cinzel", serif; font-size:8px; letter-spacing:.12em; color:#6b5a8c}
+.dsheet .wpn .v{font-family:"Courier Prime", monospace; font-size:10.5px; border-bottom:1px solid #ccc; white-space:nowrap; overflow:hidden}
+.dsheet .note{font-size:9px; color:#444; font-style:italic}
+.dsheet .foot{display:flex; justify-content:space-between; padding:3px 12px; font-family:"Cinzel", serif; font-size:7.5px; letter-spacing:.14em; color:#555; border-top:2px solid #1d1630; flex:none}
+.dsheet .fx{font-size:9.6px; line-height:1.3}
+.dsheet .fx p{margin:0 0 2px}
+.dsheet .fx ul{margin:0 0 2px; padding-left:12px}
+.dsheet .fx .fh{font-family:"Cinzel", serif; font-weight:700; font-size:10.5px; margin-top:4px; border-bottom:1px solid #d6cde6}
+.dsheet .cards2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.dsheet .card{border:1.5px solid #1d1630; border-radius:10px; padding:6px 8px; font-size:9.4px; line-height:1.3}
+.dsheet .card b.cn{font-family:"Cinzel", serif; font-size:12px; display:block}
+.dsheet .card .cm{font-family:"Cinzel", serif; font-size:8px; color:#6b5a8c; letter-spacing:.1em}
+.dsheet .card p{margin:2px 0}
+
+</style>
+</head>
+<body class="daggerheart">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>Daggerheart</h1><p>Hope & Fear · a hero's beginning</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>✧ THE PATH ✦</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">This page includes materials from the Daggerheart System Reference Document 1.0, © Critical Role, LLC, under the terms of the Darrington Press Community Gaming (DPCGL) License. Daggerheart and all related marks are trademarks of Critical Role, LLC; this page is not affiliated with or endorsed by Critical Role or Darrington Press.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+let S = null;      // current character state
+let CFG = null;    // system config
+
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
+
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
+        </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
+    };
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
+  });
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
+  });
+}
+
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
+
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
+    }
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
+
+</script>
+<script>
+const SRD = {"classes": [{"n": "Bard", "desc": "Bards are the most charismatic people in all the realms. Members of this class are masters of captivation and specialize in a variety of performance types, including singing, playing musical instruments, weaving tales, or telling jokes. Whether performing for an audience or speaking to an individual, bards thrive in social situations. Members of this profession bond and train at schools or guilds, but a current of egotism runs through those of the bardic persuasion. While they may be the most likely class to bring people together, a bard of ill temper can just as easily tear a party apart.", "domains": ["Grace", "Codex"], "evasion": 10, "hp": 5, "items": "A romance novel or a letter never opened", "traits": [0, -1, 1, 0, 2, 1], "sp": "Rapier", "ss": "Small Dagger", "sa": "Gambeson Armor", "hope": [{"n": "Make a Scene", "d": "<p><b>Spend 3 Hope</b> to temporarily <i>Distract</i> a target within Close range, giving them a -2 penalty to their Difficulty.</p>"}], "features": [{"n": "Rally", "d": "<p>Once per session, describe how you rally the party and give yourself and each of your allies a Rally Die. At level 1, your Rally Die is a <b>d6</b>. A PC can spend their Rally Die to roll it, adding the result to their action roll, reaction roll, damage roll, or to clear a number of Stress equal to the result. At the end of each session, clear all unspent Rally Dice. At level 5, your Rally Die increases to a <b>d8</b>.</p>"}], "subs": ["Troubadour", "Wordsmith"], "bq": ["Who from your community taught you to have such confidence in yourself?", "You were in love once. Who did you adore, and how did they hurt you?", "You've always looked up to another bard. Who are they, and why do you idolize them?"], "conn": ["What made you realize we were going to be such good friends?", "What do I do that annoys you?", "Why do you grab my hand at night?"]}, {"n": "Druid", "desc": "Becoming a druid is more than an occupation; it’s a calling for those who wish to learn from and protect the magic of the wilderness. While one might underestimate a gentle druid who practices the often-quiet work of cultivating flora, druids who channel the untamed forces of nature are terrifying to behold. Druids cultivate their abilities in small groups, often connected by a specific ethos or locale, but some choose to work alone. Through years of study and dedication, druids can learn to transform into beasts and shape nature itself.", "domains": ["Sage", "Arcana"], "evasion": 10, "hp": 6, "items": "A small bag of rocks and bones or a strange pendant found in the dirt", "traits": [1, 0, 1, 2, -1, 0], "sp": "Shortstaff", "ss": "Round Shield", "sa": "Leather Armor", "hope": [{"n": "Evolution", "d": "<p><b>Spend 3 Hope</b> to transform into a Beastform without marking a Stress. When you do, choose one trait to raise by +1 until you drop out of that Beastform.</p>"}], "features": [{"n": "Beastform", "d": "<p>Mark a Stress to magically transform into a creature of your tier or lower from the Beastform list. You can drop out of this form at any time. While transformed, you can't use weapons or cast spells from domain cards, but you can still use other features or abilities you have access to. Spells you cast before you transform stay active and last for their normal duration, and you can talk and communicate as normal. Additionally, you gain the Beastform's features, add their Evasion bonus to your Evasion, and use the trait specified in their statistics for your attack. While you're in a Beastform, your armor becomes part of your body and you mark Armor Slots as usual; when you drop out of a Beastform, those marked Armor Slots remain marked. If you mark your last Hit Point, you automatically drop out of this form.</p>"}, {"n": "Wildtouch", "d": "<p>You can perform harmless, subtle effects that involve nature—such as causing a flower to rapidly grow, summoning a slight gust of wind, or starting a campfire at will.</p>"}], "subs": ["Warden of the Elements", "Warden of Renewal"], "bq": ["Why was the community you grew up in so reliant on nature and its creatures?", "Who was the first wild animal you bonded with? Why did your bond end?", "Who has been trying to hunt you down? What do they want from you?"], "conn": ["What did you confide in me that makes me leap into danger for you every time?", "What animal do I say you remind me of?", "What affectionate nickname have you given me?"]}, {"n": "Guardian", "desc": "The title of guardian represents an array of martial professions, speaking more to their moral compass and unshakeable fortitude than the means by which they fight. While many guardians join groups of militants for either a country or cause, they’re more likely to follow those few they truly care for, majority be damned. Guardians are known for fighting with remarkable ferocity even against overwhelming odds, defending their cohort above all else. Woe betide those who harm the ally of a guardian, as the guardian will answer this injury in kind.", "domains": ["Valor", "Blade"], "evasion": 9, "hp": 7, "items": "A totem from your mentor or a secret key", "traits": [1, 2, -1, 0, 1, 0], "sp": "Battleaxe", "ss": "", "sa": "Chainmail Armor", "hope": [{"n": "Frontline Tank", "d": "<p><b>Spend 3 Hope</b> to clear 2 Armor Slots.</p>"}], "features": [{"n": "Unstoppable", "d": "<p>Once per long rest, you can become <i>Unstoppable.</i> You gain an Unstoppable Die. At level 1, your Unstoppable Die is a <b>d4.</b> Place it on your character sheet in the space provided, starting with the 1 value facing up. After you make a damage roll that deals 1 or more Hit Points to a target, increase the Unstoppable Die value by one. When the die's value would exceed its maximum value or when the scene ends, remove the die and drop out of <i>Unstoppable</i>. At level 5, your Unstoppable Die increases to a <b>d6.</b></p><p>While <i>Unstoppable</i>, you gain the following benefits:</p><ul><li>You reduce the severity of physical damage by one threshold (Severe to Major, Major to Minor, Minor to None).</li><li>You add the current value of the Unstoppable Die to your damage roll.</li><li>You can't be <i>Restrained</i> or <i>Vulnerable</i>.</li></ul><p>&gt; <i><b>Tip:</b> If your Unstoppable Die is a d4 and the 4 is currently facing up, you remove the die the next time you would increase it. However, if your Unstoppable Die has increased to a d6 and the 4 is currently facing up, you'll turn it to 5 the next time you would increase it. In this case, you'll remove the die after you would need to increase it higher than 6.</i></p>"}], "subs": ["Stalwart", "Vengeance"], "bq": ["Who from your community did you fail to protect, and why do you still think of them?", "You've been tasked with protecting something important and delivering it somewhere dangerous. What is it, and where does it need to go?", "You consider an aspect of yourself to be a weakness. What is it, and how has it affected you?"], "conn": ["How did I save your life the first time we met?", "What small gift did you give me that you notice I always carry with me?", "What lie have you told me about yourself that I absolutely believe?"]}, {"n": "Ranger", "desc": "Rangers are highly skilled hunters who, despite their martial abilities, rarely lend their skills to an army. Through mastery of the body and a deep understanding of the wilderness, rangers become sly tacticians, pursuing their quarry with cunning and patience. Many rangers track and fight alongside an animal companion with whom they’ve forged a powerful spiritual bond. By honing their skills in the wild, rangers become expert trackers, as likely to ensnare their foes in a trap as they are to assail them head-on.", "domains": ["Bone", "Sage"], "evasion": 12, "hp": 6, "items": "A trophy from your first kill or a seemingly broken compass", "traits": [2, 0, 1, 1, -1, 0], "sp": "Shortbow", "ss": "", "sa": "Leather Armor", "hope": [{"n": "Hold Them Off", "d": "<p><b>Spend 3 Hope</b> when you succeed on an attack with a weapon to use that same roll against two additional adversaries within range of the attack.</p>"}], "features": [{"n": "Ranger's Focus", "d": "<p><b>Spend a Hope</b> and make an attack against a target. On a success, deal your attack's normal damage and temporarily make the attack's target your <i>Focus</i>. Until this feature ends or you make a different creature your <i>Focus</i>, you gain the following benefits against your <i>Focus:</i></p><ul><li>You know precisely what direction they are in.</li><li>When you deal damage to them, they must mark a Stress.</li><li>When you fail an attack against them, you can end your Ranger's Focus feature to reroll your Duality Dice.</li></ul>"}], "subs": ["Beastbound", "Wayfinder"], "bq": ["A terrible creature hurt your community, and you've vowed to hunt them down. What are they, and what unique trail or sign do they leave behind?", "Your first kill almost killed you, too. What was it, and what part of you was never the same after that event?", "You've traveled many dangerous lands, but what is the one place you refuse to go?"], "conn": ["What friendly competition do we have?", "Why do you act differently when we're alone than when others are around?", "What threat have you asked me to watch for, and why are you worried about it?"]}, {"n": "Rogue", "desc": "Rogues are scoundrels, often in both attitude and practice. Broadly known as liars and thieves, the best among this class move through the world anonymously. Utilizing their sharp wits and blades, rogues trick their foes through social manipulation as easily as breaking locks, climbing through windows, or dealing underhanded blows. These masters of magical craft manipulate shadow and movement, adding an array of useful and deadly tools to their repertoire. Rogues frequently establish guilds to meet future accomplices, hire out jobs, and hone secret skills, proving that there’s honor among thieves for those who know where to look.", "domains": ["Midnight", "Grace"], "evasion": 12, "hp": 6, "items": "A set of forgery tools or a grappling hook", "traits": [1, -1, 2, 0, 1, 0], "sp": "Dagger", "ss": "Small Dagger", "sa": "Gambeson Armor", "hope": [{"n": "Rogue's Dodge", "d": "<p><b>Spend 3 Hope</b> to gain a +2 bonus to your Evasion until the next time an attack succeeds against you. Otherwise, this bonus lasts until your next rest.</p>"}], "features": [{"n": "Cloaked", "d": "<p>Any time you would be <i>Hidden,</i> you are instead <i>Cloaked.</i> In addition to the benefits of the <i>Hidden</i> condition, while <i>Cloaked</i> you remain unseen if you are stationary when an adversary moves to where they would normally see you. After you make an attack or end a move within line of sight of an adversary, you are no longer <i>Cloaked</i>.</p>"}, {"n": "Sneak Attack", "d": "<p>When you succeed on an attack while <i>Cloaked</i> or while an ally is within Melee range of your target, add a number of <b>d6s</b> equal to your tier to your damage roll.</p><ul><li>Level 1 → Tier 1</li><li>Levels 2-4 → Tier 2</li><li>Levels 5-7 → Tier 3</li><li>Levels 8-10 → Tier 4</li></ul>"}], "subs": ["Nightwalker", "Syndicate"], "bq": ["What did you get caught doing that got you exiled from your home community?", "You used to have a different life, but you've tried to leave it behind. Who from your past is still chasing you?", "Who from your past were you most sad to say goodbye to?"], "conn": ["What did I recently convince you to do that got us both in trouble?", "What have I discovered about your past that I hold secret from the others?", "Who do you know from my past, and how have they influenced your feelings about me?"]}, {"n": "Seraph", "desc": "Seraphs are divine fighters and healers imbued with sacred purpose. A wide array of deities exist within the realms, and thus numerous kinds of seraphs are appointed by these gods. Their ethos traditionally aligns with the domain or goals of their god, such as defending the weak, exacting vengeance, protecting a land or artifact, or upholding a particular faith. Some seraphs ally themselves with an army or locale, much to the satisfaction of their rulers, but other crusaders fight in opposition to the follies of the Mortal Realm. It is better to be a seraph’s ally than their enemy, as they are terrifying foes to those who defy their purpose.", "domains": ["Splendor", "Valor"], "evasion": 9, "hp": 7, "items": "A bundle of offerings or a sigil of your god", "traits": [0, 2, 0, 1, 1, -1], "sp": "Hallowed Axe", "ss": "Round Shield", "sa": "Chainmail Armor", "hope": [{"n": "Life Support", "d": "<p><b>Spend 3 Hope</b> to clear a Hit Point on an ally within Close range.</p>"}], "features": [{"n": "Prayer Dice", "d": "<p>At the beginning of each session, roll a number of <b>d4s</b> equal to your subclass's Spellcast trait and place them on your character sheet in the space provided. These are your Prayer Dice. You can spend any number of Prayer Dice to aid yourself or an ally within Far range. You can use a spent die's value to reduce incoming damage, add to a roll's result after the roll is made, or gain Hope equal to the result. At the end of each session, clear all unspent Prayer Dice.</p>"}], "subs": ["Divine Wielder", "Winged Sentinel"], "bq": ["Which god did you devote yourself to? What incredible feat did they perform for you in a moment of desperation?", "How did your appearance change after taking your oath?", "In what strange or unique way do you communicate with your god?"], "conn": ["What promise did you make me agree to, should you die on the battlefield?", "Why do you ask me so many questions about my god?", "You've told me to protect one member of our party above all others, even yourself. Who are they and why?"]}, {"n": "Sorcerer", "desc": "Not all innate magic users choose to hone their craft, but those who do can become powerful sorcerers. The gifts of these wielders are passed down through families, even if the family is unaware of or reluctant to practice them. A sorcerer’s abilities can range from the elemental to the illusionary and beyond, and many practitioners band together into collectives based on their talents. The act of becoming a formidable sorcerer is not the practice of acquiring power, but learning to cultivate and control the power one already possesses. The magic of a misguided or undisciplined sorcerer is a dangerous force indeed.", "domains": ["Arcana", "Midnight"], "evasion": 10, "hp": 6, "items": "A whispering orb or a family heirloom", "traits": [0, -1, 1, 2, 1, 0], "sp": "Dualstaff", "ss": "", "sa": "Gambeson Armor", "hope": [{"n": "Volatile Magic", "d": "<p><b>Spend 3 Hope</b> to reroll any number of your damage dice on an attack that deals magic damage.</p>"}], "features": [{"n": "Arcane Sense", "d": "<p>You can sense the presence of magical people and objects within Close range.</p>"}, {"n": "Minor Illusion", "d": "<p>Make a <b>Spellcast Roll (10).</b> On a success, you create a minor visual illusion no larger than yourself within Close range. This illusion is convincing to anyone at Close range or farther.</p>"}, {"n": "Channel Raw Power", "d": "<p>Once per long rest, you can place a domain card from your loadout into your vault and choose to either:</p><ul><li>Gain Hope equal to the level of the card.</li><li>Enhance a spell that deals damage, gaining a bonus to your damage roll equal to twice the level of the card.</li></ul>"}], "subs": ["Elemental Origin", "Primal Origin"], "bq": ["What did you do that made the people in your community wary of you?", "What mentor taught you to control your untamed magic, and why are they no longer able to guide you?", "You have a deep fear you hide from everyone. What is it, and why does it scare you?"], "conn": ["Why do you trust me so deeply?", "What did I do that makes you cautious around me?", "Why do we keep our shared past a secret?"]}, {"n": "Warrior", "desc": "Becoming a warrior requires years, often a lifetime, of training and dedication to the mastery of weapons and violence. While many who seek to fight hone only their strength, warriors understand the importance of an agile body and mind, making them some of the most sought-after fighters across the realms. Frequently, warriors find employment within an army, a band of mercenaries, or even a royal guard, but their potential is wasted in any position where they cannot continue to improve and expand their skills. Warriors are known to have a favored weapon; to come between them and their blade would be a grievous mistake.", "domains": ["Blade", "Bone"], "evasion": 11, "hp": 6, "items": "The drawing of a lover or a sharpening stone", "traits": [2, 1, 0, 1, -1, 0], "sp": "Longsword", "ss": "", "sa": "Chainmail Armor", "hope": [{"n": "No Mercy", "d": "<p><b>Spend 3 Hope</b> to gain a +1 bonus to your attack rolls until your next rest.</p>"}], "features": [{"n": "Attack of Opportunity", "d": "<p>If an adversary within Melee range attempts to leave that range, make a reaction roll using a trait of your choice against their Difficulty. Choose one effect on a success, or two if you critically succeed:</p><ul><li>They can't move from where they are.</li><li>You deal damage to them equal to your primary weapon's damage.</li><li>You move with them.</li></ul>"}, {"n": "Combat Training", "d": "<p>You ignore burden when equipping weapons. When you deal physical damage, you gain a bonus to your damage roll equal to your level.</p>"}], "subs": ["Call of the Brave", "Call of the Slayer"], "bq": ["Who taught you to fight, and why did they stay behind when you left home?", "Somebody defeated you in battle years ago and left you to die. Who was it, and how did they betray you?", "What legendary place have you always wanted to visit, and why is it so special?"], "conn": ["We knew each other long before this party came together. How?", "What mundane task do you usually help me with off the battlefield?", "What fear am I helping you overcome?"]}, {"n": "Wizard", "desc": "Whether through an institution or individual study, those known as wizards acquire and hone immense magical power over years of learning using a variety of tools, including books, stones, potions, and herbs. Some wizards dedicate their lives to mastering a particular school of magic, while others learn from a wide variety of disciplines. Many wizards become wise and powerful figures in their communities, advising rulers, providing medicines and healing, and even leading war councils. While these mages all work toward the common goal of collecting magical knowledge, wizards often have the most conflict within their own ranks, as the acquisition, keeping, and sharing of powerful secrets is a topic of intense debate that has resulted in innumerable deaths.", "domains": ["Codex", "Splendor"], "evasion": 11, "hp": 5, "items": "A book you’re trying to translate or a tiny, harmless elemental pet", "traits": [1, 0, 0, 1, 1, 2], "sp": "Greatstaff", "ss": "", "sa": "Leather Armor", "hope": [{"n": "Not This Time", "d": "<p><b>Spend 3 Hope</b> to force an adversary within Far range to reroll an attack or damage roll.</p>"}], "features": [{"n": "Prestidigitation", "d": "<p>You can perform harmless, subtle magical effects at will. For example, you can change an object's color, create a smell, light a candle, cause a tiny object to float, illuminate a room, or repair a small object.</p>"}, {"n": "Strange Patterns", "d": "<p>Choose a number between 1 and 12. When you roll that number on a Duality Die, gain a Hope or clear a Stress.</p><p>You can change this number when you take a long rest.</p>"}], "subs": ["School of Knowledge", "School of War"], "bq": ["What responsibilities did your community once count on you for? How did you let them down?", "You've spent your life searching for a book or object of great significance. What is it, and why is it so important to you?", "You have a powerful rival. Who are they, and why are you so determined to defeat them?"], "conn": ["What favor have I asked of you that you're not sure you can fulfill?", "What weird hobby or strange fascination do we both share?", "What secret about yourself have you entrusted only to me?"]}], "subclasses": {"Beastbound": {"n": "Beastbound", "tag": "Play the Beastbound if you want to form a deep bond with an animal ally.", "spell": "Agility", "foundation": [{"n": "Companion", "d": "<p>You have an animal companion of your choice (at the GM's discretion). They stay by your side unless you tell them otherwise.</p><p>Take the Ranger Companion sheet. When you level up your character, choose a level-up option for your companion from this sheet as well.</p>"}]}, "Call of the Brave": {"n": "Call of the Brave", "tag": "Play the Call of the Brave if you want to use the might of your enemies to fuel your own power.", "spell": null, "foundation": [{"n": "Courage", "d": "<p>When you fail a roll with Fear, you gain a Hope.</p>"}, {"n": "Battle Ritual", "d": "<p>Once per long rest, before you attempt something incredibly dangerous or face off against a foe who clearly outmatches you, describe what ritual you perform or preparations you make. When you do, clear 2 Stress and gain 2 Hope.</p>"}]}, "Call of the Slayer": {"n": "Call of the Slayer", "tag": "Play the Call of the Slayer if you want to strike down adversaries with immense force.", "spell": null, "foundation": [{"n": "Slayer", "d": "<p>You gain a pool of dice called Slayer Dice. On a roll with Hope, you can place a <b>d6</b> on this card instead of gaining a Hope, adding the die to the pool. You can store a number of Slayer Dice equal to your Proficiency. When you make an attack roll or damage roll, you can spend any number of these Slayer Dice, rolling them and adding their result to the roll. At the end of each session, clear any unspent Slayer Dice on this card and gain a Hope per die cleared.</p>"}]}, "Divine Wielder": {"n": "Divine Wielder", "tag": "Play the Divine Wielder if you want to dominate the battlefield with a legendary weapon.", "spell": "Strength", "foundation": [{"n": "Spirit Weapon", "d": "<p>When you have an equipped weapon with a range of Melee or Very Close, it can fly from your hand to attack an adversary within Close range and then return to you. You can <b>mark a Stress</b> to target an additional adversary within range with the same attack roll.</p>"}, {"n": "Sparing Touch", "d": "<p>Once per long rest, touch a creature and clear 2 Hit Points or 2 Stress from them.</p>"}]}, "Elemental Origin": {"n": "Elemental Origin", "tag": "Play the Elemental Origin if you want to channel raw magic to take the shape of a particular element.", "spell": "Instinct", "foundation": [{"n": "Elementalist", "d": "<p>Choose one of the following elements at character creation: air, earth, fire, lightning, water.</p><p>You can shape this element into harmless effects. Additionally, <b>spend a Hope</b> and describe how your control over this element helps an action roll you're about to make, then either gain a +2 bonus to the roll or a +3 bonus to the roll's damage.</p>"}]}, "Nightwalker": {"n": "Nightwalker", "tag": "Play the Nightwalker if you want to manipulate shadows to maneuver through the environment.", "spell": "Finesse", "foundation": [{"n": "Shadow Stepper", "d": "<p>You can move from shadow to shadow. When you move into an area of darkness or a shadow cast by another creature or object, you can <b>mark a Stress</b> to disappear from where you are and reappear inside another shadow within Far range. When you reappear, you are <i>Cloaked.</i></p>"}]}, "Primal Origin": {"n": "Primal Origin", "tag": "Play the Primal Origin if you want to extend the versatility of your spells in powerful ways.", "spell": "Instinct", "foundation": [{"n": "Manipulate Magic", "d": "<p>Your primal origin allows you to modify the essence of magic itself. After you cast a spell or make an attack using a weapon that deals magic damage, you can <b>mark a Stress</b> to do one of the following:</p><ul><li>Extend the spell or attack's reach by one range</li><li>Gain a +2 bonus to the action roll's result</li><li>Double a damage die of your choice</li><li>Hit an additional target within range</li></ul>"}]}, "School of Knowledge": {"n": "School of Knowledge", "tag": "Play the School of Knowledge if you want a keen understanding of the world around you.", "spell": "Knowledge", "foundation": [{"n": "Prepared", "d": "<p>Take an additional domain card of your level or lower from a domain you have access to.</p>"}, {"n": "Adept", "d": "<p>When you Utilize an Experience, you can <b>mark a Stress</b> instead of spending a Hope. If you do, double your Experience modifier for that roll.</p>"}]}, "School of War": {"n": "School of War", "tag": "Play the School of War if you want to utilize trained magic for violence.", "spell": "Knowledge", "foundation": [{"n": "Battlemage", "d": "<p>You've focused your studies on becoming an unconquerable force on the battlefield. Gain an additional Hit Point slot.</p>"}, {"n": "Face Your Fear", "d": "<p>When you succeed with Fear on an attack roll, you deal an extra <b>1d10</b> magic damage.</p>"}]}, "Stalwart": {"n": "Stalwart", "tag": "Play the Stalwart if you want to take heavy blows and keep fighting.", "spell": null, "foundation": [{"n": "Unwavering", "d": "<p>Gain a permanent +1 bonus to your damage thresholds.</p>"}, {"n": "Iron Will", "d": "<p>When you take physical damage, you can <b>mark an additional Armor Slot</b> to reduce the severity.</p>"}]}, "Syndicate": {"n": "Syndicate", "tag": "Play the Syndicate if you want to have a web of contacts everywhere you go.", "spell": "Finesse", "foundation": [{"n": "Well-Connected", "d": "<p>When you arrive in a prominent town or environment, you know somebody who calls this place home. Give them a name, note how you think they could be useful, and choose one fact from the following list:</p><ul><li>They owe me a favor, but they'll be hard to find.</li><li>They're going to ask for something in exchange.</li><li>They're always in a great deal of trouble.</li><li>We used to be together. It's a long story.</li><li>We didn't part on great terms.</li></ul>"}]}, "Troubadour": {"n": "Troubadour", "tag": "Play the Troubadour if you want to play music to bolster your allies.", "spell": "Presence", "foundation": [{"n": "Gifted Performer", "d": "<p>You can play three different types of songs, once each per long rest; describe how you perform for others to gain the listed benefit:</p><ul><li><i>Relaxing Song:</i> You and all allies within Close range clear a Hit Point.</li><li><i>Epic Song:</i> Make a target within Close range temporarily <i>Vulnerable.</i></li><li><i>Heartbreaking Song:</i> You and all allies within Close range gain a Hope.</li></ul>"}]}, "Vengeance": {"n": "Vengeance", "tag": "Play the Vengeance if you want to strike down enemies who harm you or your allies.", "spell": null, "foundation": [{"n": "At Ease", "d": "<p>Gain an additional Stress slot.</p>"}, {"n": "Revenge", "d": "<p>When an adversary within Melee range succeeds on an attack against you, you can <b>mark 2 Stress</b> to force the attacker to mark a Hit Point.</p>"}]}, "Warden of Renewal": {"n": "Warden of Renewal", "tag": "<i>Play the Warden of Renewal if you want to use powerful magic to heal your party.</i>", "spell": "Instinct", "foundation": [{"n": "Clarity of Nature", "d": "<p>Once per long rest, you can create a space of natural serenity within Close range. When you spend a few minutes resting within the space, clear Stress equal to your Instinct, distributed as you choose between you and your allies.</p>"}, {"n": "Regeneration", "d": "<p>Touch a creature and <b>spend 3 Hope.</b> That creature clears <b>1d4</b> Hit Points.</p>"}]}, "Warden of the Elements": {"n": "Warden of the Elements", "tag": "Play the Warden of the Elements if you want to embody the natural elements of the wild.", "spell": "Instinct", "foundation": [{"n": "Elemental Incarnation", "d": "<p><b>Mark a Stress</b> to <i>Channel</i> one of the following elements until you take Severe damage or until your next rest:</p><ul><li><i>Fire:</i> When an adversary within Melee range deals damage to you, they take <b>1d10</b> magic damage.</li><li><i>Earth:</i> Gain a bonus to your damage thresholds equal to your Proficiency.</li><li><i>Water:</i> When you deal damage to an adversary within Melee range, all other adversaries within Very Close range must mark a Stress.</li><li><i>Air:</i> You can hover, gaining advantage on Agility Rolls.</li></ul>"}]}, "Wayfinder": {"n": "Wayfinder", "tag": "Play the Wayfinder if you want to hunt your prey and strike with deadly force.", "spell": "Agility", "foundation": [{"n": "Ruthless Predator", "d": "<p>When you make a damage roll, you can <b>mark a Stress</b> to gain a +1 bonus to your Proficiency. Additionally, when you deal Severe damage to an adversary, they must mark a Stress.</p>"}, {"n": "Path Forward", "d": "<p>When you're traveling to a place you've previously visited or you carry an object that has been at the location before, you can identify the shortest, most direct path to your destination.</p>"}]}, "Winged Sentinel": {"n": "Winged Sentinel", "tag": "Play the Winged Sentinel if you want to take flight and strike crushing blows from the sky.", "spell": "Strength", "foundation": [{"n": "Wings of Light", "d": "<p>You can fly. While flying, you can do the following:</p><ul><li><b>Mark a Stress</b> to pick up and carry another willing creature approximately your size or smaller.</li><li><b>Spend a Hope</b> to deal an extra <b>1d8</b> damage on a successful attack.</li></ul>"}]}, "Wordsmith": {"n": "Wordsmith", "tag": "Play the Wordsmith if you want to use clever wordplay and captivate crowds.", "spell": "Presence", "foundation": [{"n": "Rousing Speech", "d": "<p>Once per long rest, you can give a heartfelt, inspiring speech. All allies within Far range clear 2 Stress.</p>"}, {"n": "Heart of a Poet", "d": "<p>After you make an action roll to impress, persuade, or offend someone, you can <b>spend a Hope</b> to add a <b>d4</b> to the roll.</p>"}]}}, "ancestries": [{"n": "Clank", "desc": "Clanks are sentient mechanical beings built from a variety of materials, including metal, wood, and stone. They can resemble humanoids, animals, or even inanimate objects. Like organic beings, their bodies come in a wide array of sizes. Because of their bespoke construction, many clanks have highly specialized physical configurations. Examples include clawed hands for grasping, wheels for movement, or built-in weaponry.", "features": [{"n": "Purposeful Design", "d": "<p>Decide who made you and for what purpose. At character creation, choose one of your Experiences that best aligns with this purpose and gain a permanent +1 bonus to it.</p>"}, {"n": "Efficient", "d": "<p>When you take a short rest, you can choose a long rest move instead of a short rest move.</p>"}]}, {"n": "Drakona", "desc": "Drakona resemble wingless dragons in humanoid form and possess a powerful elemental breath. All drakona have thick scales that provide excellent natural armor against both attacks and the forces of nature. They are large in size, ranging from 5 feet to 7 feet on average, with long sharp teeth. New teeth grow throughout a Drakona's approximately 350-year lifespan, so they are never in danger of permanently losing an incisor. Unlike their dragon ancestors, drakona don't have wings and can't fly without magical aid. Members of this ancestry pass down the element of their breath through generations, though in rare cases, a drakona's elemental power will differ from the rest of their family's.", "features": [{"n": "Scales", "d": "<p>Your scales act as natural protection. When you would take Severe damage, you can <b>mark a Stress</b> to mark 1 fewer Hit Points.</p>"}, {"n": "Elemental Breath", "d": "<p>Choose an element for your breath (such as electricity, fire, or ice). You can use this breath against a target or group of targets within Very Close range, treating it as an Instinct weapon that deals <b>d8</b> magic damage using your Proficiency.</p>"}]}, {"n": "Dwarf", "desc": "Dwarves are most easily recognized as short humanoids with square frames, dense musculature, and thick hair. Their average height ranges from 4 to 5 ½ feet, and they are often broad in proportion to their stature. Their skin and nails contain a high amount of keratin, making them naturally resilient. This allows dwarves to embed gemstones into their bodies and decorate themselves with tattoos or piercings. Their hair grows thickly—usually on their heads, but some dwarves have thick hair across their bodies as well. Dwarves of all genders can grow facial hair, which they often style in elaborate arrangements. Typically, dwarves live up to 250 years of age, maintaining their muscle mass well into later life.", "features": [{"n": "Thick Skin", "d": "<p>When you take Minor damage, you can <b>mark 2 Stress</b> instead of marking a Hit Point.</p>"}, {"n": "Increased Fortitude", "d": "<p><b>Spend 3 Hope</b> to halve incoming physical damage.</p>"}]}, {"n": "Elf", "desc": "Elves are typically tall humanoids with pointed ears and acutely attuned senses. Their ears vary in size and pointed shape, and as they age, the tips begin to droop. While elves come in a wide range of body types, they are all fairly tall, with heights ranging from about 6 to 6 ½ feet. All elves have the ability to drop into a celestial trance, rather than sleep. This allows them to rest effectively in a short amount of time.", "features": [{"n": "Quick Reactions", "d": "<p><b>Mark a Stress</b> to gain advantage on a reaction roll.</p>"}, {"n": "Celestial Trance", "d": "<p>During a rest, you can drop into a trance to choose an additional downtime move.</p>"}]}, {"n": "Faerie", "desc": "Faeries are winged humanoid creatures with insectile features. These characteristics cover a broad spectrum from humanoid to insectoid—some possess additional arms, compound eyes, lantern organs, chitinous exoskeletons, or stingers. Because of their close ties to the natural world, they also frequently possess attributes that allow them to blend in with various plants. The average height of a faerie ranges from about 2 feet to 5 feet, but some faeries grow up to 7 feet tall. All faeries possess membranous wings and they each go through a process of metamorphosis. The process and changes differ from faerie to faerie, but during this transformation each individual manifests the unique appearance they will carry throughout the rest of their approximately 50-year lifespan.", "features": [{"n": "Luckbender", "d": "<p>Once per session, after you or a willing ally within Close range makes an action roll, you can <b>spend 3 Hope</b> to reroll the Duality Dice.</p>"}, {"n": "Wings", "d": "<p>You can fly. While flying, you can <b>mark a Stress</b> after an adversary makes an attack against you to gain a +2 bonus to your Evasion against that attack.</p>"}]}, {"n": "Faun", "desc": "Fauns resemble humanoid goats with curving horns, square pupils, and cloven hooves. Though their appearances may vary, most fauns have a humanoid torso and a goatlike lower body covered in dense fur. Faun faces can be more caprine or more humanlike, and they have a wide variety of ear and horn shapes. Faun horns range from short with minimal curvature to much larger with a distinct curl. The average faun ranges from 4 feet to 6 ½ feet tall, but their height can change dramatically from one moment to the next based on their stance. The majority of fauns have proportionately long limbs, no matter their size or shape, and are known for their ability to deliver powerful blows with their split hooves. Fauns live for roughly 225 years, and as they age, their appearance can become increasingly goatlike.", "features": [{"n": "Caprine Leap", "d": "<p>You can leap anywhere within Close range as though you were using normal movement, allowing you to vault obstacles, jump across gaps, or scale barriers with ease.</p>"}, {"n": "Kick", "d": "<p>When you succeed on an attack against a target within Melee range, you can <b>mark a Stress</b> to kick yourself off them, dealing an extra <b>2d6</b> damage and knocking back either yourself or the target to Very Close range.</p>"}]}, {"n": "Firbolg", "desc": "Firbolgs are bovine humanoids typically recognized by their broad noses and long, drooping ears. Some have faces that are a blend of humanoid and bison, ox, cow, or other bovine creatures. Others, often referred to as minotaurs, have heads that entirely resemble cattle. They are tall and muscular creatures, with heights ranging from around 5 feet to 7 feet, and possess remarkable strength no matter their age. Some firbolgs are known to use this strength to charge their adversaries, an action that is particuarly effective for those who have one of the many varieties of horn styles commonly found in this ancestry. Though their unique characteristics can vary, all firbolgs are covered in fur, which can be muted and earth-toned in color, or come in a variety of pastels, such as soft pinks and blues. On average, firbolgs live for about 150 years.", "features": [{"n": "Charge", "d": "<p>When you succeed on an Agility Roll to move from Far or Very Far range into Melee range with one or more targets, you can <b>mark a Stress</b> to deal <b>1d12</b> physical damage to all targets within Melee range.</p>"}, {"n": "Unshakable", "d": "<p>When you would mark a Stress, roll a <b>d6.</b> On a result of 6, don't mark it.</p>"}]}, {"n": "Fungril", "desc": "Fungril resemble humanoid mushrooms. They can be either more humanoid or more fungal in appearance, and they come in an assortment of colors, from earth tones to bright reds, yellows, purples, and blues. Fungril display an incredible variety of bodies, faces, and limbs, as there's no single common shape among them. Even their heights range from a tiny 2 feet tall to a staggering 7 feet tall. While the common lifespan of a fungril is about 300 years, some have been reported to live much longer. They can communicate nonverbally, and many members of this ancestry use a mycelial array to chemically exchange information with other fungril across long distances.", "features": [{"n": "Fungril Network", "d": "<p>Make an <b>Instinct Roll (12)</b> to use your mycelial array to speak with others of your ancestry. On a success, you can communicate across any distance.</p>"}, {"n": "Death Connection", "d": "<p>While touching a corpse that died recently, you can <b>mark a Stress</b> to extract one memory from the corpse related to a specific emotion or sensation of your choice.</p>"}]}, {"n": "Galapa", "desc": "Galapa resemble anthropomorphic turtles with large, domed shells into which they can retract. On average, they range from 4 feet to 6 feet in height, and their head and body shapes can resemble any type of turtle. Galapa come in a variety of earth tones—most often shades of green and brown— and possess unique patterns on their shells. Members of this ancestry can draw their head, arms, and legs into their shell for protection to use it as a natural shield when defensive measures are needed. Some supplement their shell's strength or appearance by attaching armor or carving unique designs, but the process is exceedingly painful. Most galapa move slowly no matter their age, and they can live approximately 150 years.", "features": [{"n": "Shell", "d": "<p>Gain a bonus to your damage thresholds equal to your Proficiency.</p>"}, {"n": "Retract", "d": "<p><b>Mark a Stress</b> to retract into your shell. While in your shell, you have resistance to physical damage, you have disadvantage on action rolls, and you can't move.</p>"}]}, {"n": "Giant", "desc": "Giants are towering humanoids with broad shoulders, long arms, and one to three eyes. Adult giants range from 6 ½ to 8 ½ feet tall and are naturally muscular, regardless of body type. They are easily recognized by their wide frames and elongated arms and necks. Though they can have up to three eyes, all giants are born with none and remain sightless for their first year of life. Until a giant reaches the age of 10 and their features fully develop, the formation of their eyes may fluctuate. Those with a single eye are commonly known as cyclops. The average giant lifespan is about 75 years.", "features": [{"n": "Endurance", "d": "<p>Gain an additional Hit Point slot at character creation.</p>"}, {"n": "Reach", "d": "<p>Treat any weapon, ability, spell, or other feature that has a Melee range as though it has a Very Close range instead.</p>"}]}, {"n": "Goblin", "desc": "Goblins are small humanoids easily recognizable by their large eyes and massive membranous ears. With keen hearing and sharp eyesight, they perceive details both at great distances and in darkness, allowing them to move through less-optimal environments with ease. Their skin and eye colors are incredibly varied, with no one hue, either vibrant or subdued, more dominant than another. A typical goblin stands between 3 feet and 4 feet tall, and each of their ears is about the size of their head. Goblins are known to use ear positions to very specific effect when communicating nonverbally. A goblin's lifespan is roughly 100 years, and many maintain their keen hearing and sight well into advanced age.", "features": [{"n": "Surefooted", "d": "<p>You ignore disadvantage on Agility Rolls.</p>"}, {"n": "Danger Sense", "d": "<p>Once per rest, <b>mark a Stress</b> to force an adversary to reroll an attack against you or an ally within Very Close range.</p>"}]}, {"n": "Halfling", "desc": "Halflings are small humanoids with large hairy feet and prominent rounded ears. On average, halflings are 3 to 4 feet in height, and their ears, nose, and feet are larger in proportion to the rest of their body. Members of this ancestry live for around 150 years, and a halfling's appearance is likely to remain youthful even as they progress from adulthood into old age. Halflings are naturally attuned to the magnetic fields of the Mortal Realm, granting them a strong internal compass. They also possess acute senses of hearing and smell, and can often detect those who are familiar to them by the sound of their movements.", "features": [{"n": "Luckbringer", "d": "<p>At the start of each session, everyone in your party gains a Hope.</p>"}, {"n": "Internal Compass", "d": "<p>When you roll a 1 on your Hope Die, you can reroll it.</p>"}]}, {"n": "Human", "desc": "Humans are most easily recognized by their dexterous hands, rounded ears, and bodies built for endurance. Their average height ranges from just under 5 feet to about 6 ½ feet. They have a wide variety of builds, with some being quite broad, others lithe, and many inhabiting the spectrum in between. Humans are physically adaptable and adjust to harsh climates with relative ease. In general, humans live to an age of about 100, with their bodies changing dramatically between their youngest and oldest years.", "features": [{"n": "High Stamina", "d": "<p>Gain an additional Stress slot at character creation.</p>"}, {"n": "Adaptability", "d": "<p>When you fail a roll that utilized one of your Experiences, you can <b>mark a Stress</b> to reroll.</p>"}]}, {"n": "Infernis", "desc": "Infernis are humanoids who possess sharp canine teeth, pointed ears, and horns. They are the descendants of demons from the Circles Below. On average, infernis range in height from 5 feet to 7 feet and are known to have long fingers and pointed nails. Some have long, thin, and smooth tails that end in points, forks, or arrowheads. It's common for infernis to have two or four horns—though some have crowns of many horns, or only one. These horns can also grow asymmetrically, forming unique, often curving, shapes that infernis enhance with carving and ornamentation. Their skin, hair, and horns come in an assortment of colors that can include soft pastels, stark tones, or vibrant hues, such as rosy scarlet, deep purple, and pitch black.", "features": [{"n": "Fearless", "d": "<p>When you roll with Fear, you can <b>mark 2 Stress</b> to change it into a roll with Hope instead.</p>"}, {"n": "Dread Visage", "d": "<p>You have advantage on rolls to intimidate hostile creatures.</p>"}]}, {"n": "Katari", "desc": "Katari are feline humanoids with retractable claws, vertically slit pupils, and high, triangular ears. They can also have small, pointed canine teeth, soft fur, and long whiskers that assist their perception and navigation. Their ears can swivel nearly 180 degrees to detect sound, adding to their heightened senses. Katari may look more or less feline or humanoid, with catlike attributes in the form of hair, whiskers, and a muzzle. About half of the katari population have tails. Their skin and fur come in a wide range of hues and patterns, including solid colors, calico tones, tabby stripes, and an array of spots, patches, marbling, or bands. Their height ranges from about 3 feet to 6 ½ feet, and they live to around 150 years.", "features": [{"n": "Feline Instincts", "d": "<p>When you make an Agility Roll, you can <b>spend 2 Hope</b> to reroll your Hope Die.</p>"}, {"n": "Retracting Claws", "d": "<p>Make an <b>Agility Roll</b> to scratch a target within Melee range. On a success, they become temporarily <i>Vulnerable.</i></p>"}]}, {"n": "Orc", "desc": "Orcs are humanoids most easily recognized by their square features and boar-like tusks that protrude from their lower jaw. Tusks come in various sizes, and though they extend from the mouth, they aren't used for consuming food. Instead, many orcs choose to decorate their tusks with significant ornamentation. Orcs typically live for 125 years, and unless altered, their tusks continue to grow throughout the course of their lives. Their ears are pointed, and their hair and skin typically have green, blue, pink, or gray tones. Orcs tend toward a muscular build, and their average height ranges from 5 feet to 6 ½ feet.", "features": [{"n": "Sturdy", "d": "<p>When you have 1 Hit Point remaining, attacks against you have disadvantage.</p>"}, {"n": "Tusks", "d": "<p>When you succeed on an attack against a target within Melee range, you can <b>spend a Hope</b> to gore the target with your tusks, dealing an extra <b>1d6</b> damage.</p>"}]}, {"n": "Ribbet", "desc": "Ribbets resemble anthropomorphic frogs with protruding eyes and webbed hands and feet. They have smooth (though sometimes warty) moist skin and eyes positioned on either side of their head. Some ribbets have hind legs more than twice the length of their torso, while others have short limbs. No matter their size (which ranges from about 3 feet to 4 ½ feet), ribbets primarily move by hopping. All ribbets have webbed appendages, allowing them to swim with ease. Some ribbets possess a natural green-and-brown camouflage, while others are vibrantly colored with bold patterns. No matter their appearance, all ribbets are born from eggs laid in the water, hatch into tadpoles, and after about 6 to 7 years, grow into amphibians that can move around on land. Ribbets live for approximately 100 years.", "features": [{"n": "Amphibious", "d": "<p>You can breathe and move naturally underwater.</p>"}, {"n": "Long Tongue", "d": "<p>You can use your long tongue to grab onto things within Close range. <b>Mark a Stress</b> to use your tongue as a Finesse Close weapon that deals <b>d12</b> physical damage using your Proficiency.</p>"}]}, {"n": "Simiah", "desc": "Simiah resemble anthropomorphic monkeys and apes with long limbs and prehensile feet. While their appearance reflects all simian creatures, from the largest gorilla to the smallest marmoset, their size does not align with their animal counterparts, and they can be anywhere from 2 to 6 feet tall. All simiah can use their dexterous feet for nonverbal communication, work, and combat. Additionally, some also have prehensile tails that can grasp objects or help with balance during dicult maneuvers. These traits grant members of this ancestry unique agility that aids them in a variety of physical tasks. In particular, simiah are skilled climbers and can easily transition from bipedal movement to knuckle-walking and climbing, and back again. On average, simiah live for about 100 years.", "features": [{"n": "Natural Climber", "d": "<p>You have advantage on Agility Rolls that involve balancing and climbing.</p>"}, {"n": "Nimble", "d": "<p>Gain a permanent +1 bonus to your Evasion at character creation.</p>"}]}], "communities": [{"n": "Highborne", "desc": "Being part of a highborne community means you're accustomed to a life of elegance, opulence, and prestige within the upper echelons of society.", "adj": "<i>Highborne are often amiable, candid, conniving, enterprising, ostentatious, and unflappable.</i>", "features": [{"n": "Privilege", "d": "<p>You have advantage on rolls to consort with nobles, negotiate prices, or leverage your reputation to get what you want.</p>"}]}, {"n": "Loreborne", "desc": "Being part of a loreborne community means you're from a society that favors strong academic or political prowess.", "adj": "<i>Loreborne are often direct, eloquent, inquisitive, patient, rhapsodic, and witty.</i>", "features": [{"n": "Well-Read", "d": "<p>You have advantage on rolls that involve the history, culture, or politics of a prominent person or place.</p>"}]}, {"n": "Orderborne", "desc": "Being part of an orderborne community means you're from a collective that focuses on discipline or faith, and you uphold a set of principles that reflect your experience there.", "adj": "<i>Orderborne are often ambitious, benevolent, pensive, prudent, sardonic, and stoic.</i>", "features": [{"n": "Dedicated", "d": "<p>Record three sayings or values your upbringing instilled in you. Once per rest, when you describe how you're embodying one of these principles through your current action, you can roll a <b>d20</b> as your Hope Die.</p>"}]}, {"n": "Ridgeborne", "desc": "Being part of a ridgeborne community means you've called the rocky peaks and sharp cliffs of the mountainside home.", "adj": "<i>Ridgeborne are often bold, hardy, indomitable, loyal, reserved, and stubborn.</i>", "features": [{"n": "Steady", "d": "<p>You have advantage on rolls to traverse dangerous cliffs and ledges, navigate harsh environments, and use your survival knowledge.</p>"}]}, {"n": "Seaborne", "desc": "Being part of a seaborne community means you lived on or near a large body of water.", "adj": "<i>Seaborne are often candid, cooperative, exuberant, fierce, resolute, and weathered.</i>", "features": [{"n": "Know the Tide", "d": "<p>You can sense the ebb and flow of life. When you roll with Fear, place a token on your community card. You can hold a number of tokens equal to your level. Before you make an action roll, you can spend any number of these tokens to gain a +1 bonus to the roll for each token spent. At the end of each session, clear all unspent tokens.</p>"}]}, {"n": "Slyborne", "desc": "Being part of a slyborne community means you come from a group that operates outside the law, including all manner of criminals, grifters, and con artists.", "adj": "<i>Slyborne are often calculating, clever, formidable, perceptive, shrewd, and tenacious.</i>", "features": [{"n": "Scoundrel", "d": "<p>You have advantage on rolls to negotiate with criminals, detect lies, or find a safe place to hide.</p>"}]}, {"n": "Underborne", "desc": "Being part of an underborne community means you're from a subterranean society.", "adj": "<i>Underborne are often composed, elusive, indomitable, innovative, resourceful, and unpretentious.</i>", "features": [{"n": "Low-Light Living", "d": "<p>When you're in an area with low light or heavy shadow, you have advantage on rolls to hide, investigate, or perceive details within that area.</p>"}]}, {"n": "Wanderborne", "desc": "Being part of a wanderborne community means you've lived as a nomad, forgoing a permanent home and experiencing a wide variety of cultures.", "adj": "<i>Wanderborne are often inscrutable, magnanimous, mirthful, reliable, savvy, and unorthodox.</i>", "features": [{"n": "Nomadic Pack", "d": "<p>Add a Nomadic Pack to your inventory. Once per session, you can <b>spend a Hope</b> to reach into this pack and pull out a mundane item that's useful to your situation. Work with the GM to figure out what item you take out.</p>"}]}, {"n": "Wildborne", "desc": "Being part of a wildborne community means you lived deep within the forest.", "adj": "<i>Wildborne are often hardy, loyal, nurturing, reclusive, sagacious, and vibrant.</i>", "features": [{"n": "Lightfoot", "d": "<p>Your movement is naturally silent. You have advantage on rolls to move without being heard.</p>"}]}], "domains": {"Arcana": {"desc": "Arcana is the domain of <b>innate and instinctual</b> magic. Those who choose this path tap into the raw, enigmatic forces of the realms to manipulate both their own energy and the elements. Arcana oﬀers wielders a volatile power, but it is incredibly potent when correctly channeled. The Arcana domain can be accessed by the <b>Druid</b> and <b>Sorcerer</b> classes.", "cards": [{"n": "Rune Ward", "type": "Spell", "recall": 0, "d": "<p>You have a deeply personal trinket that can be infused with protective magic and held as a ward by you or an ally. Describe what it is and why it's important to you. The ward's holder can spend a Hope to reduce incoming damage by <b>1d8</b>.</p><p>If the Ward Die result is 8, the ward's power ends after it reduces damage this turn. It can be recharged for free on your next rest.</p>"}, {"n": "Unleash Chaos", "type": "Spell", "recall": 1, "d": "<p>At the beginning of a session, place a number of tokens equal to your Spellcast trait on this card.</p><p>Make a <b>Spellcast Roll</b> against a target within Far range and spend any number of tokens to channel raw energy from within yourself to unleash against them. On a success, roll a number of <b>d10s</b> equal to the tokens you spent and deal that much magic damage to the target. <b>Mark a Stress</b> to replenish this card with tokens (up to your Spellcast trait).</p><p>At the end of each session, clear all unspent tokens.</p>"}, {"n": "Wall Walk", "type": "Spell", "recall": 1, "d": "<p><b>Spend a Hope</b> to allow a creature you can touch to climb on walls and ceilings as easily as walking on the ground. This lasts until the end of the scene or you cast Wall Walk again</p>"}]}, "Blade": {"desc": "Blade is the domain of <b>weapon mastery.</b> Whether by steel, bow, or perhaps a more specialized arm, those who follow this path have the skill to cut short the lives of others. Wielders of Blade dedicate themselves to achieving inexorable power over death. The Blade domain can be accessed by the <b>Guardian</b> and <b>Warrior</b> classes.", "cards": [{"n": "Get Back Up", "type": "Ability", "recall": 1, "d": "<p>When you take Severe damage, you can <b>mark a Stress</b> to reduce the severity by one threshold.</p>"}, {"n": "Not Good Enough", "type": "Ability", "recall": 1, "d": "<p>When you roll your damage dice, you can reroll any 1s or 2s.</p>"}, {"n": "Whirlwind", "type": "Ability", "recall": 0, "d": "<p>When you make a successful attack against a target within Very Close range, you can <b>spend a Hope</b> to use the attack against all other targets within Very Close range. All additional adversaries you succeed against with this ability take half damage.</p>"}]}, "Bone": {"desc": "Bone is the domain of <b>tactics and the body.</b> Practitioners of this domain have an uncanny control over their own physical abilities and an eye for predicting the behaviors of others in combat. Adherents to Bone gain an unparalleled understanding of bodies and their movements. The Bone domain can be accessed by the <b>Ranger</b> &amp; <b>Warrior</b> classes.", "cards": [{"n": "Deft Maneuvers", "type": "Ability", "recall": 0, "d": "<p>Once per rest, <b>mark a Stress</b> to sprint anywhere within Far range without making an Agility Roll to get there.</p><p>If you end this movement within Melee range of an adversary and immediately make an attack against them, gain a +1 bonus to the attack roll.</p>"}, {"n": "I See It Coming", "type": "Ability", "recall": 1, "d": "<p>When you're targeted by an attack made from beyond Melee range, you can <b>mark a Stress</b> to roll a <b>d4</b> and gain a bonus to your Evasion equal to the result against the attack.</p>"}, {"n": "Untouchable", "type": "Ability", "recall": 1, "d": "<p>Gain a bonus to your Evasion equal to half your Agility.</p>"}]}, "Codex": {"desc": "Codex is the domain of <b>intensive magical study.</b> Those who seek magical knowledge turn to the equations of power recorded in books, written on scrolls, etched into walls, or tattooed on bodies. Codex offers a commanding and versatile understanding of magic to devotees who pursue knowledge beyond the boundaries of common wisdom. The Codex domain can be accessed by the <b>Bard</b> and <b>Wizard</b> classes.", "cards": [{"n": "Book of Ava", "type": "Grimoire", "recall": 2, "d": "<p><i>Power Push:</i> Make a <b>Spellcast Roll</b> against a target within Melee range. On a success, they're knocked back to Far range and take <b>d10+2</b> magic damage using your Proficiency.</p><p><i>Tava's Armor:</i> <b>Spend a Hope</b> to give a target you can touch a +1 bonus to their Armor Score until their next rest or you cast Tava's Armor again.</p><p><i>Ice Spike:</i> Make a <b>Spellcast Roll (12)</b> to summon a large ice spike within Far range. If you use it as a weapon, make the Spellcast Roll against the target's Difficulty instead. On a success, deal <b>d6</b> physical damage using your Proficiency.</p>"}, {"n": "Book of Illiat", "type": "Grimoire", "recall": 2, "d": "<p><i>Slumber:</i> Make a <b>Spellcast Roll</b> against a target within Very Close range. On a success, they're <i>Asleep</i> until they take damage or the GM spends a Fear on their turn to clear this condition.</p><p><i>Arcane Barrage:</i> Once per rest, <b>spend any number of Hope</b> and shoot magical projectiles that strike a target of your choice within Close range. Roll a number of <b>d6s</b> equal to the Hope spent and deal that much magic damage to the target.</p><p><i>Telepathy:</i> <b>Spend a Hope</b> to open a line of mental communication with one target you can see. This connection lasts until your next rest or you cast Telepathy again.</p>"}, {"n": "Book of Tyfar", "type": "Grimoire", "recall": 2, "d": "<p><i>Wild Flame:</i> Make a <b>Spellcast Roll</b> against up to three adversaries within Melee range. Targets you succeed against take <b>2d6</b> magic damage and must mark a Stress as flames erupt from your hand.</p><p><i>Magic Hand:</i> You conjure a magical hand with the same size and strength as your own within Far range.</p><p><i>Mysterious Mist:</i> Make a <b>Spellcast Roll (13)</b> to cast a temporary thick fog that gathers in a stationary area within Very Close range. The fog heavily obscures this area and everything in it.</p>"}]}, "Grace": {"desc": "Grace is the domain of <b>charisma.</b> Through rapturous storytelling, charming spells, or a shroud of lies, those who channel this power define the realities of their adversaries, bending perception to their will. Grace offers its wielders raw magnetism and mastery over language. The Grace domain can be accessed by the <b>Bard</b> and <b>Rogue</b> classes", "cards": [{"n": "Deft Deceiver", "type": "Ability", "recall": 0, "d": "<p><b>Spend a Hope</b> to gain advantage on a roll to deceive or trick someone into believing a lie you tell them.</p>"}, {"n": "Enrapture", "type": "Spell", "recall": 0, "d": "<p>Make a <b>Spellcast Roll</b> against a target within Close range. On a success, they become temporarily <i>Enraptured</i>. While <i>Enraptured</i>, a target's attention is fixed on you, narrowing their field of view and drowning out any sound but your voice. Once per rest on a success, you can <b>mark a Stress</b> to force the <i>Enraptured</i> target to mark a Stress as well.</p>"}, {"n": "Inspirational Words", "type": "Ability", "recall": 1, "d": "<p>Your speech is imbued with power. After a long rest, place a number of tokens on this card equal to your Presence. When you speak with an ally, you can spend a token from this card to give them one benefit from the following options:</p><ul><li>Your ally clears a Stress.</li><li>Your ally clears a Hit Point.</li><li>Your ally gains a Hope.</li></ul><p>When you take a long rest, clear all unspent tokens.</p>"}]}, "Midnight": {"desc": "Midnight is the domain of <b>shadows and secrecy.</b> Whether by clever tricks, deft magic, or the cloak of night, those who channel these forces practice the art of obscurity and can uncover sequestered treasures. Midnight offers practitioners the power to control and create enigmas. The Midnight domain can be accessed by the <b>Rogue</b> and <b>Sorcerer</b> classes.", "cards": [{"n": "Pick and Pull", "type": "Ability", "recall": 0, "d": "<p>You have advantage on action rolls to pick nonmagical locks, disarm nonmagical traps, or steal items from a target (either through stealth or by force).</p>"}, {"n": "Rain of Blades", "type": "Spell", "recall": 1, "d": "<p><b>Spend a Hope</b> to make a <b>Spellcast Roll</b> and conjure throwing blades that strike out at all targets within Very Close range. Targets you succeed against take <b>d8+2</b> magic damage using your Proficiency.</p><p>If a target you hit is <i>Vulnerable</i>, they take an extra <b>1d8</b> damage.</p>"}, {"n": "Uncanny Disguise", "type": "Spell", "recall": 0, "d": "<p>When you have a few minutes to prepare, you can <b>mark a Stress</b> to don the facade of any humanoid you can picture clearly in your mind. While disguised, you have advantage on Presence Rolls to avoid scrutiny.</p><p>Place a number of tokens equal to your Spellcast trait on this card. When you take an action while disguised, spend a token from this card. After the action that spends the last token is resolved, the disguise drops.</p>"}]}, "Sage": {"desc": "Sage is the domain <b>of the natural world.</b> Those who walk this path tap into the unfettered power of the earth and its creatures to unleash raw magic. Sage grants its adherents the vitality of a blooming flower and the ferocity of a ravenous predator. The Sage domain can be accessed by the <b>Druid</b> and <b>Ranger</b> classes.", "cards": [{"n": "Gifted Tracker", "type": "Ability", "recall": 0, "d": "<p>When you're tracking a specific creature or group of creatures based on signs of their passage, you can <b>spend any number of Hope</b> and ask the GM that many questions from the following list.</p><ul><li>What direction did they go?</li><li>How long ago did they pass through?</li><li>What were they doing in this location?</li><li>How many of them were here?</li></ul><p>When you encounter creatures you've tracked in this way, gain a +1 bonus to your Evasion against them.</p>"}, {"n": "Nature's Tongue", "type": "Ability", "recall": 0, "d": "<p>You can speak the language of the natural world. When you want to speak to the plants and animals around you, make an <b>Instinct Roll (12)</b>. On a success, they'll give you the information they know. On a roll with Fear, their knowledge might be limited or come at a cost.</p><p>Additionally, before you make a Spellcast Roll while within a natural environment, you can <b>spend a Hope</b> to gain a +2 bonus to the roll.</p>"}, {"n": "Vicious Entangle", "type": "Spell", "recall": 1, "d": "<p>Make a <b>Spellcast Roll</b> against a target within Far range. On a success, roots and vines reach out from the ground, dealing <b>1d8+1</b> physical damage and temporarily <i>Restraining</i> the target.</p><p>Additionally on a success, you can <b>spend a Hope</b> to temporarily <i>Restrain</i> another adversary within Very Close range of your target.</p>"}]}, "Splendor": {"desc": "Splendor is the domain of <b>life.</b> Through this magic, followers gain the ability to heal and, to an extent, control death. Splendor offers its disciples the magnificent ability to both give and end life. The Splendor domain can be accessed by the <b>Seraph</b> and <b>Wizard</b> classes.", "cards": [{"n": "Bolt Beacon", "type": "Spell", "recall": 1, "d": "<p>Make a <b>Spellcast Roll</b> against a target within Far range. On a success, <b>spend a Hope</b> to send a bolt of shimmering light toward them, dealing <b>d8+2</b> magic damage using your Proficiency. The target becomes temporarily <i>Vulnerable</i> and glows brightly until this condition is cleared.</p>"}, {"n": "Mending Touch", "type": "Spell", "recall": 1, "d": "<p>You lay your hands upon a creature and channel healing magic to close their wounds. When you can take a few minutes to focus on the target you're helping, you can <b>spend 2 Hope</b> to clear a Hit Point or a Stress on them.</p><p>Once per long rest, when you spend this healing time learning something new about them or revealing something about yourself, you can clear 2 Hit Points or 2 Stress on them instead.</p>"}, {"n": "Reassurance", "type": "Ability", "recall": 0, "d": "<p>Once per rest, after an ally attempts an action roll but before the consequences take place, you can offer assistance or words of support. When you do, your ally can reroll their dice.</p>"}]}, "Valor": {"desc": "Valor is the domain of <b>protection</b>. Whether through attack or defense, those who choose this discipline channel formidable strength to protect their allies in battle. Valor oﬀers great power to those who raise their shields in defense of others. The Valor domain can be accessed by the <b>Guardian</b> and <b>Seraph</b> classes.", "cards": [{"n": "Bare Bones", "type": "Ability", "recall": 0, "d": "<p>When you choose not to equip armor, you have a base Armor Score of 3 + your Strength and use the following as your base damage thresholds:</p><ul><li><i>Tier 1</i>: 9/19</li><li><i>Tier 2</i>: 11/24</li><li><i>Tier 3</i>: 13/31</li><li><i>Tier 4</i>: 15/38</li></ul>"}, {"n": "Forceful Push", "type": "Ability", "recall": 0, "d": "<p>Make an attack with your primary weapon against a target within Melee range. On a success, you deal damage and knock them back to Close range. On a success with Hope, add a <b>d6</b> to your damage roll.</p><p>Additionally, you can <b>spend a Hope</b> to make them temporarily <i>Vulnerable</i>.</p>"}, {"n": "I Am Your Shield", "type": "Ability", "recall": 1, "d": "<p>When an ally within Very Close range would take damage, you can <b>mark a Stress</b> to stand in the way and make yourself the target of the attack instead. When you take damage from this attack, you can mark any number of Armor Slots.</p>"}]}}, "weapons": [{"n": "Arcane Gauntlets", "slot": "Primary", "magic": true, "trait": "Strength", "range": "Melee", "dmg": "d10+3 mag", "burden": "Two-Handed", "feat": null}, {"n": "Battleaxe", "slot": "Primary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d10+3 phy", "burden": "Two-Handed", "feat": null}, {"n": "Broadsword", "slot": "Primary", "magic": false, "trait": "Agility", "range": "Melee", "dmg": "d8 phy", "burden": "One-Handed", "feat": {"n": "Reliable", "d": "<p>+1 to attack rolls</p>"}}, {"n": "Crossbow", "slot": "Primary", "magic": false, "trait": "Finesse", "range": "Far", "dmg": "d6+1 phy", "burden": "One-Handed", "feat": null}, {"n": "Cutlass", "slot": "Primary", "magic": false, "trait": "Presence", "range": "Melee", "dmg": "d8+1 phy", "burden": "One-Handed", "feat": null}, {"n": "Dagger", "slot": "Primary", "magic": false, "trait": "Finesse", "range": "Melee", "dmg": "d8+1 phy", "burden": "One-Handed", "feat": null}, {"n": "Dualstaff", "slot": "Primary", "magic": true, "trait": "Instinct", "range": "Far", "dmg": "d6+3 mag", "burden": "Two-Handed", "feat": null}, {"n": "Glowing Rings", "slot": "Primary", "magic": true, "trait": "Agility", "range": "Very Close", "dmg": "d10+2 mag", "burden": "Two-Handed", "feat": null}, {"n": "Grappler", "slot": "Secondary", "magic": false, "trait": "Finesse", "range": "Close", "dmg": "d6 phy", "burden": "One-Handed", "feat": {"n": "Hooked", "d": "<p>On a successful attack, you can pull the target into Melee range.</p>"}}, {"n": "Greatstaff", "slot": "Primary", "magic": true, "trait": "Knowledge", "range": "Very Far", "dmg": "d6 mag", "burden": "Two-Handed", "feat": {"n": "Powerful", "d": "<p>On a successful attack, roll an additional damage die and discard the lowest result.</p>"}}, {"n": "Greatsword", "slot": "Primary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d10+3 phy", "burden": "Two-Handed", "feat": {"n": "Massive", "d": "<p>-1 to Evasion; on a successful attack, roll an additional damage die and discard the lowest result.</p>"}}, {"n": "Halberd", "slot": "Primary", "magic": false, "trait": "Strength", "range": "Very Close", "dmg": "d10+2 phy", "burden": "Two-Handed", "feat": {"n": "Cumbersome", "d": "<p>-1 to Finesse</p>"}}, {"n": "Hallowed Axe", "slot": "Primary", "magic": true, "trait": "Strength", "range": "Melee", "dmg": "d8+1 mag", "burden": "One-Handed", "feat": null}, {"n": "Hand Crossbow", "slot": "Secondary", "magic": false, "trait": "Finesse", "range": "Far", "dmg": "d6+1 phy", "burden": "One-Handed", "feat": null}, {"n": "Hand Runes", "slot": "Primary", "magic": true, "trait": "Instinct", "range": "Very Close", "dmg": "d10 mag", "burden": "One-Handed", "feat": null}, {"n": "Longbow", "slot": "Primary", "magic": false, "trait": "Agility", "range": "Very Far", "dmg": "d8+3 phy", "burden": "Two-Handed", "feat": {"n": "Cumbersome", "d": "<p>-1 to Finesse</p>"}}, {"n": "Longsword", "slot": "Primary", "magic": false, "trait": "Agility", "range": "Melee", "dmg": "d10+3 phy", "burden": "Two-Handed", "feat": null}, {"n": "Mace", "slot": "Primary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d8+1 phy", "burden": "One-Handed", "feat": null}, {"n": "Quarterstaff", "slot": "Primary", "magic": false, "trait": "Instinct", "range": "Melee", "dmg": "d10+3 phy", "burden": "Two-Handed", "feat": null}, {"n": "Rapier", "slot": "Primary", "magic": false, "trait": "Presence", "range": "Melee", "dmg": "d8 phy", "burden": "One-Handed", "feat": {"n": "Quick", "d": "<p>When you make an attack, you can mark a Stress to target another creature within range.</p>"}}, {"n": "Returning Blade", "slot": "Primary", "magic": true, "trait": "Finesse", "range": "Close", "dmg": "d8 mag", "burden": "One-Handed", "feat": {"n": "Returning", "d": "<p>When this weapon is thrown within its range, it appears in your hand immediately after the attack.</p>"}}, {"n": "Round Shield", "slot": "Secondary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d4 phy", "burden": "One-Handed", "feat": {"n": "Protective", "d": "<p>+1 to Armor Score</p>"}}, {"n": "Scepter", "slot": "Primary", "magic": true, "trait": "Presence", "range": "Far", "dmg": "d6 mag", "burden": "Two-Handed", "feat": {"n": "Versatile", "d": "<p>This weapon can also be used with these statistics—Presence, Melee, d8.</p>"}}, {"n": "Shortbow", "slot": "Primary", "magic": false, "trait": "Agility", "range": "Far", "dmg": "d6+3 phy", "burden": "Two-Handed", "feat": null}, {"n": "Shortstaff", "slot": "Primary", "magic": true, "trait": "Instinct", "range": "Close", "dmg": "d8+1 mag", "burden": "One-Handed", "feat": null}, {"n": "Shortsword", "slot": "Secondary", "magic": false, "trait": "Agility", "range": "Melee", "dmg": "d8 phy", "burden": "One-Handed", "feat": {"n": "Paired", "d": "<p>+2 to primary weapon damage to targets within Melee range</p>"}}, {"n": "Small Dagger", "slot": "Secondary", "magic": false, "trait": "Finesse", "range": "Melee", "dmg": "d8 phy", "burden": "One-Handed", "feat": {"n": "Paired", "d": "<p>+2 to primary weapon damage to targets within Melee range</p>"}}, {"n": "Spear", "slot": "Primary", "magic": false, "trait": "Finesse", "range": "Very Close", "dmg": "d8+3 phy", "burden": "Two-Handed", "feat": null}, {"n": "Tower Shield", "slot": "Secondary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d6 phy", "burden": "One-Handed", "feat": {"n": "Barrier", "d": "<p>+2 to Armor Score; -1 to Evasion</p>"}}, {"n": "Wand", "slot": "Primary", "magic": true, "trait": "Knowledge", "range": "Far", "dmg": "d6+1 mag", "burden": "One-Handed", "feat": null}, {"n": "Warhammer", "slot": "Primary", "magic": false, "trait": "Strength", "range": "Melee", "dmg": "d12+3 phy", "burden": "Two-Handed", "feat": {"n": "Heavy", "d": "<p>-1 to Evasion</p>"}}, {"n": "Whip", "slot": "Secondary", "magic": false, "trait": "Presence", "range": "Very Close", "dmg": "d6 phy", "burden": "One-Handed", "feat": {"n": "Startling", "d": "<p>Mark a Stress to crack the whip and force all adversaries within Melee range back to Close range.</p>"}}], "armor": [{"n": "Chainmail Armor", "th": [7, 15], "score": 4, "feat": {"n": "Heavy", "d": "<p>-1 to Evasion</p>"}}, {"n": "Full Plate Armor", "th": [8, 17], "score": 4, "feat": {"n": "Very Heavy", "d": "<p>-2 to Evasion; -1 to Agility</p>"}}, {"n": "Gambeson Armor", "th": [5, 11], "score": 3, "feat": {"n": "Flexible", "d": "<p>+1 to Evasion</p>"}}, {"n": "Leather Armor", "th": [6, 13], "score": 3, "feat": null}]};
+/* ============ DAGGERHEART — data from the SRD (const SRD injected at build) ============ */
+const TRAITS = [
+  {id:'agility', n:'Agility', v:'Sprint · Leap · Maneuver'},
+  {id:'strength', n:'Strength', v:'Lift · Smash · Grapple'},
+  {id:'finesse', n:'Finesse', v:'Control · Hide · Tinker'},
+  {id:'instinct', n:'Instinct', v:'Perceive · Sense · Navigate'},
+  {id:'presence', n:'Presence', v:'Charm · Perform · Deceive'},
+  {id:'knowledge', n:'Knowledge', v:'Recall · Analyze · Comprehend'}
+];
+const POOL = [2, 1, 1, 0, 0, -1];
+const VALS = [2, 1, 0, -1];
+const EXP_EXAMPLES = ['Field Medic','Former Pirate','Silver Tongue','Bookworm','Tracker','Royal Chef','Circus Performer','Navigator','Survivor','Master of Disguise','Hold the Line','No One Left Behind','Animal Whisperer','Quick Hands','Magical Historian','Sellsword'];
+const fmt = n => (n>0?'+':(n<0?'−':'')) + Math.abs(n);
+
+/* ============ state & derived ============ */
+const cls = () => SRD.classes.find(c=>c.n===S.cls) || null;
+const sub = () => S.sub ? SRD.subclasses[S.sub] : null;
+const anc = n => SRD.ancestries.find(a=>a.n===n) || null;
+const comm = () => SRD.communities.find(c=>c.n===S.community) || null;
+const weapon = n => SRD.weapons.find(w=>w.n===n) || null;
+const armorOf = () => SRD.armor.find(a=>a.n===S.armor) || null;
+function fresh(){
+  return {step:0, cls:null, sub:null, ancestry:null, mixed:false, mixA:null, mixB:null, community:null,
+    traits:{agility:null, strength:null, finesse:null, instinct:null, presence:null, knowledge:null},
+    primary:null, secondary:null, armor:null, potion:null, classItem:null, extraItems:'', spellItem:'',
+    exp:[{n:'', note:''},{n:'', note:''}], purposeExp:null, cards:[], bq:['','',''], featNotes:'',
+    name:'', pronouns:'', clothes:'', eyes:'', body:'', skin:'', attitude:'', description:''};
+}
+function ancestryFeatures(){
+  if(S.mixed){ const a = anc(S.mixA), b = anc(S.mixB); return [a?a.features[0]:null, b?b.features[1]:null].filter(Boolean); }
+  const a = anc(S.ancestry); return a ? a.features : [];
+}
+const hasFeat = n => ancestryFeatures().some(f=>f.n===n);
+const heritageName = () => S.mixed ? [S.mixA, S.mixB].filter(Boolean).join(' / ') : (S.ancestry||'');
+function equipMods(){
+  const mods = {evasion:0, armor:0}; TRAITS.forEach(t=>mods[t.id]=0); const notes = [];
+  const items = [weapon(S.primary), weapon(S.secondary), armorOf()].filter(Boolean);
+  items.forEach(it=>{ const d = it.feat ? it.feat.d.replace(/<[^>]+>/g,'') : '';
+    (d.match(/[+\-−]\d+ to [A-Za-z ]+?(?=;|$|\.)/g) || []).forEach(m=>{ const mm = m.match(/([+\-−])(\d+) to (.+)/); const v = (mm[1]==='+'?1:-1) * +mm[2]; const k = mm[3].trim().toLowerCase();
+      if(k==='evasion'){ mods.evasion += v; notes.push(`${fmt(v)} Evasion (${it.n})`); }
+      else if(k==='armor score'){ mods.armor += v; notes.push(`${fmt(v)} Armor Score (${it.n})`); }
+      else if(mods[k]!=null){ mods[k] += v; notes.push(`${fmt(v)} ${cap(k)} (${it.n})`); } });
+  });
+  return {mods, notes};
+}
+function stats(){
+  const c = cls(); if(!c) return null;
+  const {mods} = equipMods(); const a = armorOf();
+  return {
+    evasion: c.evasion + (hasFeat('Nimble')?1:0) + mods.evasion,
+    hp: c.hp + (hasFeat('Endurance')?1:0),
+    stress: 6 + (hasFeat('High Stamina')?1:0),
+    hope: 2, prof: 1,
+    armor: (a ? a.score : 0) + mods.armor,
+    minor: a ? a.th[0] + 1 + (hasFeat('Shell')?1:0) : null,
+    major: a ? a.th[1] + 1 + (hasFeat('Shell')?1:0) : null
+  };
+}
+const traitsDone = () => TRAITS.every(t=>S.traits[t.id]!=null);
+const canMagic = () => !!(sub() && sub().spell);
+const isTwoHanded = w => w && /Two-Handed/i.test(w.burden);
+function itemsOf(c){ return c ? c.items.split(/\s+or\s+/i).map(x=>cap(x.trim())) : []; }
+
+/* ============ steps ============ */
+const featHtml = list => `<div class="feat">${list.map(f=>`<p><b><i>${esc(f.n)}:</i></b></p>${f.d}`).join('')}</div>`;
+const STEPS = [
+  {id:'class', label:'Class', status:()=> S.cls ? 'done' : 'todo', render:()=> UI.head('Choose a class', 'Your class is your role in the party. It sets your two <b>domains</b> (where your ability cards come from), your starting Evasion and Hit Points, and your class features.') + `
+    <div class="choice-grid two">${SRD.classes.map(c=>`<button class="choice ${S.cls===c.n?'sel':''}" data-act="cls" data-arg="${c.n}">
+      <span class="ttl">${c.n}</span><span class="sub">${c.domains.join(' & ')}</span><span class="body">${c.desc.split('. ')[0]}.</span>
+      <span class="chips"><span class="chip a">Evasion ${c.evasion}</span><span class="chip a">HP ${c.hp}</span>${c.features.map(f=>`<span class="chip c">${esc(f.n)}</span>`).join('')}</span></button>`).join('')}</div>`},
+
+  {id:'subclass', label:'Subclass', status:()=> S.sub ? 'done' : 'todo', render:()=>{
+    const c = cls(); if(!c) return UI.head('Choose a subclass') + UI.needs('Choose a class first.', 'class');
+    return UI.head('Choose a subclass', `Each class has two subclasses. At level 1 you get its <b>Foundation</b> feature. If it lists a <b>Spellcast trait</b>, you can cast spells and use magic weapons.`) + `
+    <div class="msgs"><div class="msg info"><b>${c.n} class features:</b> ${c.features.map(f=>f.n).join(', ')} · <b>Hope feature:</b> ${c.hope.map(f=>f.n).join(', ')}</div></div>
+    <div class="choice-grid two">${c.subs.map(n=>{ const s = SRD.subclasses[n]; return `<button class="choice ${S.sub===n?'sel':''}" data-act="sub" data-arg="${esc(n)}"><span class="ttl">${n}</span><span class="sub">${s.spell?'Spellcast trait: '+s.spell:'No spellcasting'}</span><span class="body">${s.tag}</span>${featHtml(s.foundation)}</button>`; }).join('')}</div>
+    <details class="cat" open><summary>Your ${c.n} features</summary><div class="items">${featHtml([...c.features, ...c.hope.map(h=>({n:h.n+' (Hope feature)', d:h.d}))])}</div></details>
+    ${UI.text('featNotes', 'ANY CHOICES YOUR CLASS FEATURES ASK FOR (e.g. a Wizard\'s Strange Patterns number)', {max:120})}`;
+  }},
+
+  {id:'ancestry', label:'Ancestry', status:()=> (S.mixed ? (S.mixA && S.mixB) : S.ancestry) ? 'done' : 'todo', render:()=> UI.head('Choose your ancestry', 'Your ancestry is your lineage. It shapes how you look and gives you two ancestry features. For a <b>mixed ancestry</b>, take the first feature from one ancestry and the second from another.') + `
+    <div class="inline-actions"><label class="tile ${S.mixed?'sel':''}" style="display:inline-flex"><input type="checkbox" data-check="mixed" data-rerender="1" ${S.mixed?'checked':''} style="width:auto"> Mixed ancestry</label></div>
+    ${S.mixed ? `<div class="grid2"><div><label class="fl" for="ma">FIRST FEATURE FROM…</label><select id="ma" data-sel="mixA"><option value="">Choose…</option>${SRD.ancestries.map(a=>`<option value="${a.n}" ${S.mixA===a.n?'selected':''}>${a.n} — ${a.features[0].n}</option>`).join('')}</select></div>
+      <div><label class="fl" for="mb">SECOND FEATURE FROM…</label><select id="mb" data-sel="mixB"><option value="">Choose…</option>${SRD.ancestries.map(a=>`<option value="${a.n}" ${S.mixB===a.n?'selected':''}>${a.n} — ${a.features[1].n}</option>`).join('')}</select></div></div>
+      ${ancestryFeatures().length ? featHtml(ancestryFeatures()) : ''}` : ''}
+    <div class="choice-grid two" style="margin-top:1rem">${SRD.ancestries.map(a=>`<button class="choice ${!S.mixed && S.ancestry===a.n?'sel':''} ${S.mixed?'dim':''}" data-act="ancestry" data-arg="${a.n}"><span class="ttl">${a.n}</span><span class="body">${a.desc.split('. ')[0]}.</span>${featHtml(a.features)}</button>`).join('')}</div>`},
+
+  {id:'community', label:'Community', status:()=> S.community ? 'done' : 'todo', render:()=> UI.head('Choose your community', 'Your community is the culture or place that raised you. It grants one community feature.') + `
+    <div class="choice-grid two">${SRD.communities.map(c=>`<button class="choice ${S.community===c.n?'sel':''}" data-act="community" data-arg="${c.n}"><span class="ttl">${c.n}</span><span class="body">${c.desc}</span>${c.adj?`<span class="sub" style="margin-top:.4rem">${c.adj}</span>`:''}${featHtml(c.features)}</button>`).join('')}</div>`},
+
+  {id:'traits', label:'Traits', status:()=> traitsDone() ? 'done' : (Object.values(S.traits).some(v=>v!=null) ? 'warn' : 'todo'), render:()=>{
+    const left = POOL.slice(); Object.values(S.traits).forEach(v=>{ if(v!=null){ const i = left.indexOf(v); if(i>=0) left.splice(i,1); } });
+    return UI.head('Assign your traits', 'Give your six traits these modifiers in any order: <b>+2, +1, +1, +0, +0, −1</b>. When you roll with a trait, you add its modifier.') + `
+    <div class="pool"><span class="of">Still to place:</span> ${left.length ? left.map(v=>`<span class="chip c">${fmt(v)}</span>`).join('') : '<span class="chip">all placed ✓</span>'} ${cls() && cls().traits.length?`<button class="btn small" data-act="suggested">Use ${cls().n} suggestion</button>`:''}<button class="btn small ghost" data-act="clearTraits">Clear</button></div>
+    <div class="rows">${TRAITS.map(t=>`<div class="traitrow"><div><div class="nm">${t.n}${sub() && sub().spell===t.n?' <span class="chip p">Spellcast</span>':''}</div><div class="ds">${t.v}</div></div>
+      <div class="vals">${VALS.map(v=>`<button class="val ${S.traits[t.id]===v?'sel':''} ${S.traits[t.id]!==v && !left.includes(v)?'used':''}" data-act="trait" data-arg="${t.id}:${v}" aria-pressed="${S.traits[t.id]===v}">${fmt(v)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }},
+
+  {id:'stats', label:'Core Stats', status:()=> cls() ? 'done' : 'todo', render:()=>{
+    const s = stats(); if(!s) return UI.head('Core stats') + UI.needs('Choose a class first.', 'class');
+    const bits = [];
+    if(hasFeat('Nimble')) bits.push('+1 Evasion from Nimble'); if(hasFeat('Endurance')) bits.push('+1 Hit Point from Endurance'); if(hasFeat('High Stamina')) bits.push('+1 Stress from High Stamina');
+    return UI.head('Your core stats', 'These come from your class (and a few ancestry features). Everyone starts at <b>Level 1</b> with <b>Proficiency 1</b>, <b>6 Stress</b> slots, and <b>2 Hope</b>.') + `
+    <div class="stats">
+      <div class="stat"><div class="t">Evasion</div><div class="n">${s.evasion}</div><div class="math">${cls().n} ${cls().evasion}${hasFeat('Nimble')?' + 1 Nimble':''}${equipMods().mods.evasion?` ${fmt(equipMods().mods.evasion)} gear`:''}</div></div>
+      <div class="stat"><div class="t">Hit Points</div><div class="n">${s.hp}</div><div class="math">${cls().n} ${cls().hp}${hasFeat('Endurance')?' + 1 Endurance':''}</div></div>
+      <div class="stat"><div class="t">Stress</div><div class="n">${s.stress}</div><div class="math">6${hasFeat('High Stamina')?' + 1 High Stamina':''}</div></div>
+      <div class="stat"><div class="t">Hope</div><div class="n">2</div><div class="math">of 6 maximum</div></div>
+      <div class="stat"><div class="t">Proficiency</div><div class="n">1</div><div class="math">damage dice rolled</div></div>
+    </div>${bits.length?`<p class="note">${bits.join(' · ')}</p>`:''}<p class="lead">Your Armor Score and damage thresholds come from the armor you choose in a later step.</p>`;
+  }},
+
+  {id:'weapons', label:'Weapons', status:()=>{ const p = weapon(S.primary); if(!p) return 'todo'; if(p.magic && !canMagic()) return 'warn'; return 'done'; }, render:()=>{
+    const c = cls(); const p = weapon(S.primary); const warrior = c && c.n==='Warrior';
+    const row = w => { const blocked = (w.magic && !canMagic()) || (w.slot==='Secondary' && (!p || (isTwoHanded(p) && !warrior))); const on = S.primary===w.n || S.secondary===w.n;
+      return `<tr class="pick ${on?'on':''} ${blocked && !on?'off':''}" data-act="${w.slot==='Primary'?'primary':'secondary'}" data-arg="${esc(w.n)}" tabindex="0"><td>${w.n}${c&&(c.sp===w.n||c.ss===w.n)?' ★':''}</td><td>${w.trait}</td><td>${w.range}</td><td>${w.dmg}</td><td>${w.burden}</td><td>${w.feat?`<b>${w.feat.n}:</b> ${w.feat.d.replace(/<\/?p>/g,'')}`:''}</td></tr>`; };
+    const tbl = list => `<table class="wtable"><thead><tr><th>Weapon</th><th>Trait</th><th>Range</th><th>Damage</th><th>Burden</th><th>Feature</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
+    const prim = SRD.weapons.filter(w=>w.slot==='Primary'), sec = SRD.weapons.filter(w=>w.slot==='Secondary');
+    return UI.head('Choose your weapons', `Take either one <b>two-handed</b> primary weapon, or a <b>one-handed</b> primary plus a one-handed secondary. Your damage roll is your Proficiency (1) in damage dice plus the bonus.${c?` ★ marks the ${c.n} suggestion.`:''}`) +
+      UI.msgs([!canMagic() ? {t:'info', m:'Your subclass has no Spellcast trait, so magic weapons are unavailable.'} : null, warrior ? {t:'info', m:'Warriors ignore burden: you may pair a two-handed primary with a secondary.'} : null, p && p.magic && !canMagic() ? {t:'err', m:`${p.n} is a magic weapon, but your subclass can't cast spells. Pick a physical weapon.`} : null].filter(Boolean)) + `
+      <h4>Primary — physical</h4>${tbl(prim.filter(w=>!w.magic))}
+      <h4>Primary — magic</h4>${tbl(prim.filter(w=>w.magic))}
+      <h4>Secondary</h4>${tbl(sec)}
+      ${S.secondary?'<div class="inline-actions"><button class="btn small ghost" data-act="secondary" data-arg="">Remove secondary</button></div>':''}`;
+  }},
+
+  {id:'armor', label:'Armor', status:()=> S.armor ? 'done' : 'todo', render:()=>{
+    const c = cls();
+    return UI.head('Choose your armor', 'Add your level (1) to the armor\'s base thresholds. Damage below your Minor threshold marks 1 HP, from Minor up to Major marks 2, and Severe or more marks 3. Your Armor Score is how many armor slots you can mark to reduce damage.') + `
+    <div class="choice-grid">${SRD.armor.map(a=>`<button class="choice ${S.armor===a.n?'sel':''}" data-act="armor" data-arg="${esc(a.n)}"><span class="ttl">${a.n}${c&&c.sa===a.n?' ★':''}</span>
+      <span class="chips"><span class="chip a">Thresholds ${a.th[0]+1} / ${a.th[1]+1}</span><span class="chip c">Armor Score ${a.score}</span></span>${a.feat?`<div class="feat"><b><i>${a.feat.n}:</i></b> ${a.feat.d}</div>`:''}</button>`).join('')}</div>
+    ${hasFeat('Shell')?'<p class="note">Your Shell feature adds +1 (your Proficiency) to both thresholds.</p>':''}`;
+  }},
+
+  {id:'inventory', label:'Inventory', status:()=> (S.potion && S.classItem) ? 'done' : ((S.potion||S.classItem) ? 'warn' : 'todo'), render:()=>{
+    const c = cls();
+    return UI.head('Pack your inventory', 'Everyone starts with <b>a torch, 50 feet of rope, basic supplies, and a handful of gold</b>. Then choose a potion and one of your class items.') + `
+    <h4>Potion</h4><div class="choice-grid two">
+      <button class="choice ${S.potion==='health'?'sel':''}" data-act="potion" data-arg="health"><span class="ttl">Minor Health Potion</span><span class="body">Clear 1d4 Hit Points.</span></button>
+      <button class="choice ${S.potion==='stamina'?'sel':''}" data-act="potion" data-arg="stamina"><span class="ttl">Minor Stamina Potion</span><span class="body">Clear 1d4 Stress.</span></button></div>
+    <h4>Class item</h4>${c ? `<div class="choice-grid two">${itemsOf(c).map(it=>`<button class="choice ${S.classItem===it?'sel':''}" data-act="classItem" data-arg="${esc(it)}"><span class="ttl" style="text-transform:none">${esc(it)}</span></button>`).join('')}</div>` : UI.needs('Choose a class first.', 'class')}
+    ${canMagic() ? UI.text('spellItem', 'SPELL FOCUS — what do you carry your magic in? (optional)', {max:60, ph:'e.g. A carved bone wand, a well-worn hymnal'}) : ''}
+    ${UI.text('extraItems', 'OTHER ITEMS (with your GM\'s OK)', {max:120})}`;
+  }},
+
+  {id:'experiences', label:'Experiences', status:()=>{ const n = S.exp.filter(e=>e.n.trim()).length; const clankOk = !hasFeat('Purposeful Design') || S.purposeExp!=null; return n===2 && clankOk ? 'done' : (n ? 'warn' : 'todo'); }, render:()=> UI.head('Create two experiences', 'An Experience is a word or phrase for something your character is good at or has lived through. Each starts at <b>+2</b>; spend a Hope to add it to a relevant roll. Keep them specific — "Lucky" is too broad, "Former Pirate" is just right.') + `
+    <div class="inline-actions">${EXP_EXAMPLES.map(e=>`<button class="btn small ghost" data-act="expIdea" data-arg="${esc(e)}">${e}</button>`).join('')}</div>
+    ${S.exp.map((e,i)=>`<div class="grid2">${UI.text(`exp.${i}.n`, `EXPERIENCE ${i+1} (+2${hasFeat('Purposeful Design') && S.purposeExp===i ? ', +1 Purposeful Design' : ''})`, {max:40})}${UI.text(`exp.${i}.note`, 'HOW DID YOU GET IT? (optional)', {max:80})}</div>`).join('')}
+    ${hasFeat('Purposeful Design') ? `<h4>Purposeful Design</h4><p class="lead">As a Clank, choose the Experience that best fits the purpose you were built for. It gets a permanent +1.</p><div class="inline-actions">${S.exp.map((e,i)=>`<button class="btn small ${S.purposeExp===i?'':'ghost'}" data-act="purpose" data-arg="${i}">${esc(e.n.trim() || 'Experience '+(i+1))}</button>`).join('')}</div>` : ''}`},
+
+  {id:'cards', label:'Domain Cards', status:()=> S.cards.length===2 ? 'done' : (S.cards.length ? 'warn' : 'todo'), render:()=>{
+    const c = cls(); if(!c) return UI.head('Choose domain cards') + UI.needs('Choose a class first.', 'class');
+    return UI.head('Choose two domain cards', `Pick two level-1 cards from your domains, <b>${c.domains.join('</b> and <b>')}</b>. Take one from each, or both from one.`) + UI.pool(2 - S.cards.length, 2, 'picks') +
+      c.domains.map(d=>`<h4>${d}</h4><p class="note" style="margin-top:-.4rem">${SRD.domains[d].desc}</p><div class="spec-grid">${SRD.domains[d].cards.map(cd=>`<button class="dcard ${S.cards.includes(cd.n)?'sel':''}" data-act="card" data-arg="${esc(cd.n)}"><span class="dh"><b>${cd.n}</b><span>${d} ${cd.type} · Recall ${cd.recall}</span></span><div class="feat">${cd.d}</div></button>`).join('')}</div>`).join('');
+  }},
+
+  {id:'background', label:'Background', status:()=> S.bq.some(x=>x.trim()) ? 'done' : 'todo', render:()=>{
+    const c = cls(); if(!c) return UI.head('Background') + UI.needs('Choose a class first.', 'class');
+    return UI.head('Create your background', 'Answer any of these questions (or rewrite them). Your background has no mechanical effect, but it tells your GM who you are. You can leave some mystery for play.') +
+      c.bq.map((q,i)=>UI.text(`bq.${i}`, q.replace(/<[^>]+>/g,''), {area:true, max:300, rows:3})).join('');
+  }},
+
+  {id:'identity', label:'Name & Look', status:()=> S.name.trim() ? 'done' : 'todo', render:()=>{
+    const c = cls();
+    return UI.head('Name, pronouns & description', 'Describe what others notice about you. When the group gathers, you\'ll also build <b>connections</b> with the other characters.') +
+      `<div class="grid2">${UI.text('name','NAME',{max:40})}${UI.text('pronouns','PRONOUNS',{max:20})}</div>
+      <div class="grid2">${UI.text('clothes','CLOTHES',{max:50, ph:'e.g. Flowing robes'})}${UI.text('eyes','EYES',{max:50, ph:'e.g. Like a clear sky'})}${UI.text('body','BODY',{max:50, ph:'e.g. Broad-shouldered'})}${UI.text('skin','SKIN / FUR / SCALES',{max:50})}${UI.text('attitude','ATTITUDE',{max:50, ph:'e.g. Like a cat on a sunny windowsill'})}</div>` +
+      UI.text('description', 'ANYTHING ELSE?', {area:true, max:240, rows:3}) +
+      (c ? `<h4>Connection questions to bring to the table</h4><ul class="lead">${c.conn.map(q=>`<li>${q}</li>`).join('')}</ul>` : '');
+  }},
+
+  {id:'review', label:'Sheet & Export'}
+];
+
+/* ============ actions ============ */
+const acts = {
+  cls(n){ if(S.cls!==n){ S.cls = n; S.sub = null; S.cards = []; S.classItem = null; } },
+  sub(n){ S.sub = n; const p = weapon(S.primary); if(p && p.magic && !canMagic()) S.primary = null; const s = weapon(S.secondary); if(s && s.magic && !canMagic()) S.secondary = null; },
+  ancestry(n){ S.mixed = false; S.ancestry = n; S.purposeExp = hasFeat('Purposeful Design') ? S.purposeExp : null; },
+  community(n){ S.community = n; },
+  trait(a){ const [id, vs] = a.split(':'); const v = +vs; if(S.traits[id]===v){ S.traits[id] = null; return; }
+    const left = POOL.slice(); TRAITS.forEach(t=>{ if(t.id!==id && S.traits[t.id]!=null){ const i = left.indexOf(S.traits[t.id]); if(i>=0) left.splice(i,1); } });
+    if(!left.includes(v)){ const other = TRAITS.find(t=>t.id!==id && S.traits[t.id]===v); if(other) S.traits[other.id] = S.traits[id]; }
+    S.traits[id] = v; },
+  suggested(){ const c = cls(); TRAITS.forEach((t,i)=>S.traits[t.id] = c.traits[i]); },
+  clearTraits(){ TRAITS.forEach(t=>S.traits[t.id] = null); },
+  primary(n){ const w = weapon(n); if(w.magic && !canMagic()){ toast('Your subclass can\'t use magic weapons.'); return false; } S.primary = S.primary===n ? null : n; if(isTwoHanded(weapon(S.primary)) && !(cls() && cls().n==='Warrior')) S.secondary = null; },
+  secondary(n){ if(!n){ S.secondary = null; return; } const p = weapon(S.primary); if(!p){ toast('Choose a primary weapon first.'); return false; } if(isTwoHanded(p) && !(cls() && cls().n==='Warrior')){ toast('Your primary weapon is two-handed, so no secondary.'); return false; } S.secondary = S.secondary===n ? null : n; },
+  armor(n){ S.armor = n; }, potion(p){ S.potion = p; }, classItem(i){ S.classItem = i; },
+  expIdea(e){ const i = S.exp.findIndex(x=>!x.n.trim()); if(i>=0) S.exp[i].n = e; else toast('Both experiences are filled — clear one to use this idea.'); },
+  purpose(i){ S.purposeExp = +i; },
+  card(n){ if(S.cards.includes(n)) S.cards = S.cards.filter(x=>x!==n); else if(S.cards.length < 2) S.cards.push(n); else { toast('You already have two cards — tap one to remove it.'); return false; } }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  const s = stats();
+  return `<span class="who">${esc(S.name.trim() || 'A hero yet unnamed')}</span>
+    <span><span class="k">CLASS</span> <span class="v">${S.cls||'—'}${S.sub?' · '+S.sub:''}</span></span>
+    <span><span class="k">HERITAGE</span> <span class="v">${heritageName()||'—'}${S.community?' · '+S.community:''}</span></span>
+    <span class="sep"></span>
+    ${s ? `<span><span class="k">EVA</span> <span class="v">${s.evasion}</span></span><span><span class="k">HP</span> <span class="v">${s.hp}</span></span><span><span class="k">STRESS</span> <span class="v">${s.stress}</span></span>${S.armor?`<span><span class="k">ARMOR</span> <span class="v">${s.armor}</span></span>`:''}` : ''}`;
+}
+
+/* ============ sheet (2 pages) ============ */
+function sheet(){
+  const c = cls(), s = stats() || {}, a = armorOf(), p = weapon(S.primary), sc = weapon(S.secondary);
+  const {mods, notes} = equipMods();
+  const slotsRow = (n, max, cls2) => Array.from({length:max}).map((_,i)=>`<i class="${i<n?'':'off'} ${cls2||''}"></i>`).join('');
+  const dmg = w => w ? '1' + w.dmg : '';
+  const wRow = (w, label) => `<div class="h">${label}</div><div class="h">TRAIT · RANGE</div><div class="h">DAMAGE</div>
+    <div class="v">${w?esc(w.n):''}</div><div class="v">${w?w.trait+' · '+w.range:''}</div><div class="v">${w?dmg(w):''}</div>
+    <div class="v" style="grid-column:span 3; font-size:9.5px">${w&&w.feat?`<b>${w.feat.n}:</b> ${w.feat.d.replace(/<[^>]+>/g,'')}`:''}${w&&w.burden?` (${w.burden})`:''}</div>`;
+  const inv = ['Torch','50 feet of rope','Basic supplies', S.potion==='health'?'Minor Health Potion (clear 1d4 HP)':(S.potion==='stamina'?'Minor Stamina Potion (clear 1d4 Stress)':''), S.classItem||'', S.spellItem.trim(), S.extraItems.trim()].filter(Boolean);
+  const exps = S.exp.map((e,i)=>e.n.trim() ? `${e.n.trim()} ${fmt(2 + (hasFeat('Purposeful Design') && S.purposeExp===i ? 1 : 0))}` : '').filter(Boolean);
+  const desc = [['Clothes',S.clothes],['Eyes',S.eyes],['Body',S.body],['Skin',S.skin],['Attitude',S.attitude]].filter(x=>x[1].trim()).map(x=>`${x[0]}: ${x[1].trim()}`).join(' · ') + (S.description.trim()?(' — '+S.description.trim()):'');
+  const page1 = `<div class="sheet dsheet"><div class="sh">
+    <div class="top"><div class="ttl">
+        <div class="w2"><div class="lbl">Name</div><div class="f one">${esc(S.name)}</div></div>
+        <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div>
+        <div><div class="lbl">Level</div><div class="f">1</div></div>
+        <div class="w2"><div class="lbl">Heritage</div><div class="f one">${esc(heritageName())}${S.community?' · '+S.community:''}</div></div>
+        <div class="w2"><div class="lbl">Subclass</div><div class="f one">${esc(S.sub||'')}${sub()&&sub().spell?' · Spellcast: '+sub().spell:''}</div></div>
+      </div><div class="cls"><b>${c?c.n:'Class'}</b><span>${c?c.domains.join(' & ').toUpperCase():''}</span></div></div>
+    <div class="band">
+      <div class="ea"><div class="big"><b>${s.evasion??''}</b><span>EVASION</span></div><div class="big"><b>${S.armor?s.armor:''}</b><span>ARMOR</span></div></div>
+      <div class="traits">${TRAITS.map(t=>{ const base = S.traits[t.id]; const m = mods[t.id]||0; return `<div class="tr"><div class="tn">${t.n.toUpperCase()}</div><div class="tv">${base==null?'':fmt(base + m)}</div><div class="tx">${t.v}${m?`<br><b>${fmt(m)} gear</b>`:''}</div></div>`; }).join('')}</div>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="sec"><h6>DAMAGE &amp; HEALTH <span>ADD LEVEL TO ARMOR THRESHOLDS</span></h6>
+          <div class="thr">MINOR · MARK 1 HP <span class="tb">${s.minor??''}</span> MAJOR · MARK 2 HP <span class="tb">${s.major??''}</span> SEVERE · MARK 3 HP</div></div>
+        <div class="sec"><h6>HP <span>${s.hp??''} SLOTS</span></h6><div class="slots">${slotsRow(s.hp||0, 12)}</div>
+          <h6 style="margin-top:6px">STRESS <span>${s.stress??''} SLOTS</span></h6><div class="slots">${slotsRow(s.stress||0, 12)}</div>
+          <h6 style="margin-top:6px">ARMOR SLOTS <span>${S.armor?s.armor:''}</span></h6><div class="slots">${slotsRow(S.armor?s.armor:0, 12)}</div></div>
+        <div class="sec"><h6>HOPE <span>START WITH 2 · MAX 6</span></h6><div class="slots">${Array.from({length:6}).map((_,i)=>`<i class="d ${i<2?'on':''}"></i>`).join('')}</div>
+          ${c?`<div class="fx" style="margin-top:4px"><b>${c.hope[0].n}:</b> ${c.hope[0].d.replace(/<\/?p>/g,'')}</div>`:''}</div>
+        <div class="sec"><h6>EXPERIENCE</h6><div class="txt">${exps.map(esc).join('<br>')}</div></div>
+        <div class="sec"><h6>GOLD</h6><div class="slots">HANDFULS ${'<i></i>'.repeat(9).replace('<i></i>','<i style="background:#1d1630"></i>')} &nbsp;BAGS ${'<i></i>'.repeat(9)} &nbsp;CHEST <i></i></div></div>
+        <div class="sec" style="flex:1"><h6>CLASS FEATURE${c&&c.features.length>1?'S':''}</h6><div class="fx fit" style="height:${c&&c.n==='Druid'?150:200}px">${c?c.features.map(f=>`<div class="fh">${f.n}</div>${f.d}`).join(''):''}</div></div>
+      </div>
+      <div class="col">
+        <div class="sec"><h6>ACTIVE WEAPONS <span>PROFICIENCY 1</span></h6><div class="wpn">${wRow(p,'PRIMARY')}${wRow(sc,'SECONDARY')}</div></div>
+        <div class="sec"><h6>ACTIVE ARMOR</h6><div class="wpn"><div class="h">NAME</div><div class="h">BASE THRESHOLDS</div><div class="h">BASE SCORE</div>
+          <div class="v">${a?a.n:''}</div><div class="v">${a?a.th.join(' / '):''}</div><div class="v">${a?a.score:''}</div>
+          <div class="v" style="grid-column:span 3; font-size:9.5px">${a&&a.feat?`<b>${a.feat.n}:</b> ${a.feat.d.replace(/<[^>]+>/g,'')}`:''}</div></div>
+          ${notes.length?`<div class="note" style="margin-top:3px">Gear adjustments: ${esc(notes.join('; '))}</div>`:''}</div>
+        <div class="sec" style="flex:1"><h6>INVENTORY</h6><div class="txt fit lined" style="height:250px">${esc(inv.join('\n'))}</div></div>
+        <div class="sec"><h6>DOMAIN CARDS (LOADOUT)</h6><div class="txt">${S.cards.map(n=>{ const d = c && c.domains.find(dd=>SRD.domains[dd].cards.some(x=>x.n===n)); const cd = d && SRD.domains[d].cards.find(x=>x.n===n); return `${esc(n)} — ${d||''} ${cd?cd.type:''} · Recall ${cd?cd.recall:''}`; }).join('<br>')}</div></div>
+        <div class="sec"><h6>DESCRIPTION</h6><div class="txt fit" style="height:70px">${esc(desc)}</div></div>
+      </div>
+    </div>
+    <div class="foot"><span>DAGGERHEART SRD 1.0 © CRITICAL ROLL, LLC · DPCGL</span><span>RECREATED FOR CLASS USE · PAGE 1</span></div>
+  </div></div>`;
+  const cardsFull = S.cards.map(n=>{ const d = c && c.domains.find(dd=>SRD.domains[dd].cards.some(x=>x.n===n)); const cd = d && SRD.domains[d].cards.find(x=>x.n===n); return cd ? `<div class="card"><b class="cn">${cd.n}</b><span class="cm">LEVEL 1 · ${d.toUpperCase()} ${cd.type.toUpperCase()} · RECALL ${cd.recall}</span>${cd.d}</div>` : ''; }).join('');
+  const page2 = `<div class="sheet dsheet"><div class="sh">
+    <div class="top"><div class="ttl" style="grid-template-columns:1fr"><div><div class="lbl">Character</div><div class="f one">${esc(S.name)}${c?' · '+c.n:''}${S.sub?' ('+S.sub+')':''}</div></div></div><div class="cls"><b>Features</b><span>&amp; CARDS</span></div></div>
+    <div class="cols" style="grid-template-columns:repeat(2, minmax(0,1fr))">
+      <div class="col">
+        <div class="sec"><h6>SUBCLASS FOUNDATION · ${esc(S.sub||'')}</h6><div class="fx fit" style="height:170px">${sub()?sub().foundation.map(f=>`<div class="fh">${f.n}</div>${f.d}`).join(''):''}</div></div>
+        <div class="sec"><h6>ANCESTRY · ${esc(heritageName())}</h6><div class="fx fit" style="height:150px">${ancestryFeatures().map(f=>`<div class="fh">${f.n}</div>${f.d}`).join('')}</div></div>
+        <div class="sec"><h6>COMMUNITY · ${esc(S.community||'')}</h6><div class="fx fit" style="height:70px">${comm()?comm().features.map(f=>`<div class="fh">${f.n}</div>${f.d}`).join(''):''}</div></div>
+        <div class="sec" style="flex:1"><h6>NOTES ON CLASS CHOICES</h6><div class="txt">${esc(S.featNotes)}</div></div>
+      </div>
+      <div class="col">
+        <div class="sec"><h6>DOMAIN CARDS</h6><div class="cards2 fit" style="height:300px">${cardsFull}</div></div>
+        <div class="sec" style="flex:1"><h6>BACKGROUND</h6><div class="fx fit" style="height:400px">${c?c.bq.map((q,i)=>S.bq[i]&&S.bq[i].trim()?`<div class="fh" style="font-size:9.5px">${q}</div><p style="font-family:'Courier Prime',monospace">${esc(S.bq[i].trim())}</p>`:'').join(''):''}</div></div>
+      </div>
+    </div>
+    <div class="foot"><span>DAGGERHEART SRD 1.0 © CRITICAL ROLE, LLC · DPCGL</span><span>RECREATED FOR CLASS USE · PAGE 2</span></div>
+  </div></div>`;
+  return [page1.replace('CRITICAL ROLL','CRITICAL ROLE'), page2];
+}
+
+Creator.init({
+  id:'daggerheart', title:'Daggerheart', storeKey:'dh-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{},
+  reviewTitle:'Your hero', doneText:'Every step is complete. May your Hope outshine your Fear.',
+  reviewLead:'Your sheet has two pages: stats and gear on the first, full feature and card text on the second. Download it as a PDF, print it, or save a file to keep editing later.'
+});
+
+</script>
+</body>
+</html>
