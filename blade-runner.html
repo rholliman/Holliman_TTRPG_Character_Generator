@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blade Runner · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Blade Runner RPG character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+
+<!-- Fonts (Fontsource via jsDelivr) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/syncopate@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/syncopate@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+
+<style>
+/* =========================================================
+   THEME
+   ========================================================= */
+:root{
+  --bg:#06040d;
+  --panel:rgba(13,9,26,.86);
+  --line:rgba(0,229,255,.22);
+  --cyan:#00e5ff;
+  --pink:#ff2fa0;
+  --amber:#ffb347;
+  --text:#d9f4ff;
+  --muted:#8ea6b8;
+  --ok:#3dffb0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh;
+  background:var(--bg); color:var(--text);
+  font-family:"Exo 2", system-ui, sans-serif; font-size:16px; line-height:1.55;
+}
+a{color:var(--cyan)}
+button{font:inherit}
+
+/* city + rain backdrop */
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse at 85% -10%, rgba(0,229,255,.18), transparent 55%),
+    radial-gradient(ellipse at 5% 110%, rgba(255,47,160,.22), transparent 55%),
+    var(--bg);}
+.bgfx::before{content:""; position:absolute; left:0; right:0; bottom:0; height:220px; opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='110'%3E%3Cg fill='%2310071d'%3E%3Crect x='0' y='60' width='34' height='50'/%3E%3Crect x='30' y='30' width='26' height='80'/%3E%3Crect x='58' y='70' width='40' height='40'/%3E%3Crect x='96' y='10' width='22' height='100'/%3E%3Crect x='120' y='50' width='36' height='60'/%3E%3Crect x='158' y='36' width='18' height='74'/%3E%3Crect x='178' y='64' width='44' height='46'/%3E%3Crect x='224' y='22' width='30' height='88'/%3E%3Crect x='256' y='56' width='40' height='54'/%3E%3Crect x='298' y='4' width='20' height='106'/%3E%3Crect x='320' y='44' width='38' height='66'/%3E%3Crect x='360' y='70' width='40' height='40'/%3E%3C/g%3E%3Cg fill='%23ffcf6b' opacity='.7'%3E%3Crect x='100' y='22' width='3' height='3'/%3E%3Crect x='108' y='40' width='3' height='3'/%3E%3Crect x='228' y='34' width='3' height='3'/%3E%3Crect x='302' y='18' width='3' height='3'/%3E%3Crect x='36' y='44' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E") bottom left / 800px 220px repeat-x;}
+.bgfx::after{content:""; position:absolute; inset:0; opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='80'%3E%3Cg stroke='rgba(180,220,255,0.28)' stroke-width='1'%3E%3Cline x1='10' y1='0' x2='7' y2='18'/%3E%3Cline x1='35' y1='30' x2='32' y2='48'/%3E%3Cline x1='52' y1='55' x2='49' y2='73'/%3E%3Cline x1='22' y1='58' x2='19' y2='76'/%3E%3C/g%3E%3C/svg%3E");
+  animation:rain .8s linear infinite;}
+@keyframes rain{from{background-position:0 0} to{background-position:0 80px}}
+
+/* =========================================================
+   TOP BAR
+   ========================================================= */
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap;
+  padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:rgba(6,4,13,.7); backdrop-filter:blur(6px);}
+.back{font-family:"Share Tech Mono", monospace; text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--cyan)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:"Syncopate", sans-serif; font-weight:700; font-size:1.35rem; letter-spacing:.16em;
+  color:#c7f8ff; text-shadow:0 0 10px var(--cyan), 0 0 26px rgba(255,47,160,.55)}
+.brand p{margin:0; font-family:"Share Tech Mono", monospace; font-size:.8rem; color:var(--pink); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
+
+/* =========================================================
+   BUTTONS & INPUTS
+   ========================================================= */
+.btn{font-family:"Share Tech Mono", monospace; font-size:.9rem; letter-spacing:.03em;
+  border:1px solid var(--cyan); background:transparent; color:var(--cyan);
+  padding:.5rem .95rem; border-radius:8px; cursor:pointer; transition:background .2s, box-shadow .2s, color .2s;}
+.btn:hover{background:rgba(0,229,255,.12); box-shadow:0 0 14px rgba(0,229,255,.3)}
+.btn.primary{background:var(--cyan); color:#03121a; font-weight:700}
+.btn.primary:hover{background:#6ff2ff}
+.btn.pink{border-color:var(--pink); color:var(--pink)}
+.btn.pink:hover{background:rgba(255,47,160,.12); box-shadow:0 0 14px rgba(255,47,160,.3)}
+.btn.ghost{border-color:rgba(255,255,255,.25); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible{outline:2px solid #fff; outline-offset:2px}
+
+input[type=text], input[type=number], textarea, select{
+  width:100%; font:inherit; color:var(--text);
+  background:rgba(0,0,0,.4); border:1px solid rgba(0,229,255,.3); border-radius:8px; padding:.65rem .8rem;}
+textarea{min-height:110px; resize:vertical}
+select{cursor:pointer}
+select option{background:#0c0918}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+label.fl{display:block; font-family:"Share Tech Mono", monospace; font-size:.82rem; color:var(--cyan); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px;
+  max-width:1260px; margin:0 auto; padding:24px 20px 60px;}
+
+.rail{position:sticky; top:16px; align-self:start;}
+.rail h3{font-family:"Share Tech Mono", monospace; font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left;
+  background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer;}
+.rail button:hover{background:rgba(255,255,255,.04); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:rgba(0,229,255,.08); color:#fff}
+.rail .n{font-family:"Share Tech Mono", monospace; font-size:.8rem; color:var(--pink); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid rgba(255,255,255,.2); color:transparent}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--amber); border-color:var(--amber); color:#1a0d00}
+
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; align-items:center;
+  font-family:"Share Tech Mono", monospace; font-size:.85rem;
+  padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:rgba(0,0,0,.45);}
+.dossier .who{font-family:"Syncopate", sans-serif; font-weight:700; font-size:.8rem; letter-spacing:.12em; color:#fff}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--cyan)}
+.dossier .sep{flex:1}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:28px 30px 30px; backdrop-filter:blur(6px);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.eyebrow{font-family:"Share Tech Mono", monospace; color:var(--pink); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:"Syncopate", sans-serif; font-weight:700; font-size:1.35rem; letter-spacing:.12em; text-transform:uppercase;
+  color:#dffbff; text-shadow:0 0 12px rgba(0,229,255,.55)}
+.lead{color:#b8cfdc; max-width:70ch; margin:.2rem 0 1rem}
+.panel h4{font-family:"Syncopate", sans-serif; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--amber); margin:1.6rem 0 .7rem}
+
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
+
+/* messages */
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--amber); background:rgba(255,179,71,.09); color:#ffe0b3}
+.msg.err{border-color:var(--pink); background:rgba(255,47,160,.1); color:#ffc4e4}
+.msg.ok{border-color:var(--ok); background:rgba(61,255,176,.08); color:#c9ffe9}
+.msg.info{border-color:var(--cyan); background:rgba(0,229,255,.07); color:#c9f6ff}
+
+/* choice cards */
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:16px 16px 14px;
+  transition:border-color .2s, box-shadow .2s, background .2s, transform .2s;}
+.choice:hover{border-color:rgba(0,229,255,.6); transform:translateY(-2px)}
+.choice.sel{border-color:var(--cyan); background:rgba(0,229,255,.07); box-shadow:0 0 0 1px var(--cyan), 0 0 26px rgba(0,229,255,.22)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:"Share Tech Mono", monospace; font-size:.72rem; color:var(--cyan)}
+.choice .ttl{display:block; font-family:"Syncopate", sans-serif; font-weight:700; font-size:.95rem; letter-spacing:.08em; text-transform:uppercase; color:#fff; margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:"Share Tech Mono", monospace; font-size:.8rem; color:var(--pink); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:#c2d6e2}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:#a9c3d3}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:"Share Tech Mono", monospace; font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid rgba(255,255,255,.2); color:#cfe6f2}
+.chip.c{border-color:rgba(0,229,255,.5); color:var(--cyan)}
+.chip.p{border-color:rgba(255,47,160,.5); color:#ff8acb}
+.chip.a{border-color:rgba(255,179,71,.55); color:var(--amber)}
+
+/* point pools */
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed rgba(0,229,255,.35); border-radius:10px; margin:.4rem 0 1rem; background:rgba(0,0,0,.3)}
+.pool .big{font-family:"Share Tech Mono", monospace; font-size:1.8rem; color:var(--cyan); line-height:1}
+.pool .big.over{color:var(--pink)}
+.pool .of{font-family:"Share Tech Mono", monospace; color:var(--muted); font-size:.9rem}
+
+/* stepper rows */
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center;
+  padding:12px 14px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.025)}
+.row.key{border-color:rgba(255,179,71,.5); background:rgba(255,179,71,.05)}
+.row .nm{font-weight:600; color:#fff}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:"Share Tech Mono", monospace}
+.row .ds{font-size:.88rem; color:#a7bfcd; margin-top:.1rem}
+.row .rollhint{font-family:"Share Tech Mono", monospace; font-size:.78rem; color:var(--cyan); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:"Share Tech Mono", monospace}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:#fff}
+.grade span{font-size:.82rem; color:var(--cyan)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:"Syncopate", sans-serif; font-size:.75rem; letter-spacing:.16em; color:var(--amber); text-transform:uppercase; margin:1.2rem 0 .5rem}
+.group-h:first-child{margin-top:0}
+
+/* stat callouts */
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:rgba(0,0,0,.35)}
+.stat .t{font-family:"Syncopate", sans-serif; font-size:.78rem; letter-spacing:.16em; color:var(--amber)}
+.stat .n{font-family:"Share Tech Mono", monospace; font-size:3rem; line-height:1.1; color:#fff; text-shadow:0 0 14px rgba(0,229,255,.6)}
+.stat .math{font-family:"Share Tech Mono", monospace; font-size:.85rem; color:#a9c7d6; white-space:pre-line}
+
+/* dice slots */
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:14px; background:rgba(255,255,255,.025); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:rgba(0,229,255,.45)}
+.slot-head{display:flex; justify-content:space-between; font-family:"Syncopate", sans-serif; font-size:.72rem; letter-spacing:.16em; color:var(--amber)}
+.slot-head .dt{font-family:"Share Tech Mono", monospace; color:var(--pink); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:64px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--cyan); display:grid; place-items:center;
+  font-family:"Share Tech Mono", monospace; font-size:1.45rem; color:#fff; background:rgba(0,229,255,.08); box-shadow:inset 0 0 12px rgba(0,229,255,.25)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--pink); box-shadow:0 0 16px rgba(255,47,160,.5)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem; color:#e9f8ff}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slots.four{grid-template-columns:repeat(2, minmax(0,1fr))}
+main{min-width:0}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
+
+/* tiles */
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text);
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:.55rem .7rem;}
+.tile:hover{border-color:rgba(0,229,255,.6)}
+.tile.sel{border-color:var(--cyan); background:rgba(0,229,255,.09); box-shadow:0 0 0 1px var(--cyan)}
+.tile .no{font-family:"Share Tech Mono", monospace; color:var(--pink); font-size:.8rem; width:1.4rem}
+
+/* specialties */
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; text-align:left; color:inherit; cursor:pointer; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px 14px; background:rgba(255,255,255,.025)}
+.spec:hover{border-color:rgba(0,229,255,.6)}
+.spec.sel{border-color:var(--cyan); background:rgba(0,229,255,.08); box-shadow:0 0 0 1px var(--cyan)}
+.spec .sn{font-weight:700; color:#fff; display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:#a9c2d1; margin-top:.25rem}
+.spec .sug{font-family:"Share Tech Mono", monospace; font-size:.7rem; color:var(--amber); border:1px solid rgba(255,179,71,.5); border-radius:20px; padding:0 .45rem}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:"Share Tech Mono", monospace}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
+
+/* gear */
+.wtable{width:100%; border-collapse:collapse; font-family:"Share Tech Mono", monospace; font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid rgba(255,255,255,.15)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid rgba(255,255,255,.06); color:#dff6ff}
+.issue{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:10px}
+.issue .it{border:1px solid rgba(61,255,176,.35); border-radius:10px; padding:12px 14px; background:rgba(61,255,176,.04)}
+.issue .it b{color:#fff; display:block}
+.issue .it span{font-size:.86rem; color:#a9c2d1}
+details.cat{border:1px solid rgba(255,255,255,.12); border-radius:10px; margin:.6rem 0; background:rgba(255,255,255,.02)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:"Syncopate", sans-serif; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:var(--amber)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid rgba(255,255,255,.08); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:rgba(0,229,255,.5)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--cyan)}
+.xitem .xn{font-weight:600; color:#fff}
+.xitem .xd{font-size:.85rem; color:#a9c2d1}
+.xitem .xs{font-family:"Share Tech Mono", monospace; font-size:.78rem; color:var(--cyan)}
+.xitem .xa{font-family:"Share Tech Mono", monospace; font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+.example{border-left:3px solid var(--pink); padding:.6rem .9rem; margin:.8rem 0; background:rgba(255,47,160,.06); color:#f0d5e6; font-style:italic; font-size:.93rem}
+.counter{font-family:"Share Tech Mono", monospace; font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0 .2rem}
+
+/* review */
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px rgba(0,229,255,.3), 0 20px 60px rgba(0,0,0,.6)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50;
+  background:#0d0a1d; border:1px solid var(--cyan); color:#fff; padding:.7rem 1.1rem; border-radius:10px; font-family:"Share Tech Mono", monospace; font-size:.9rem;
+  box-shadow:0 0 24px rgba(0,229,255,.35); transition:opacity .3s, transform .3s; pointer-events:none}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .slots.four{grid-template-columns:1fr}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 18px}
+  .row{grid-template-columns:1fr auto; }
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+}
+
+/* =========================================================
+   CHARACTER SHEET (letter size, printer friendly)
+   ========================================================= */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sh{border:1.5px solid #2b2b2b; height:100%; display:flex; flex-direction:column}
+.sh-top{display:flex; justify-content:space-between; align-items:center; height:30px; padding:0 10px 0 12px; border-bottom:1.5px solid #2b2b2b; flex:none}
+.sh-cs{font-family:"Barlow Condensed", Arial, sans-serif; font-weight:600; letter-spacing:.34em; font-size:11px}
+.sh-brand{font-family:"Barlow Condensed", Arial, sans-serif; font-weight:700; font-style:italic; font-size:20px; letter-spacing:.12em; color:#1c1c1c}
+.sh-brand small{font-size:11px; letter-spacing:.2em; font-style:normal; font-weight:600; margin-left:4px}
+.sh-id{display:grid; grid-template-columns:1fr 340px 82px 92px; height:60px; border-bottom:1.5px solid #2b2b2b; flex:none}
+.sh-lapd{display:flex; align-items:center; gap:14px; padding-left:12px; border-right:1.5px solid #2b2b2b}
+.sh-lapd .l{font-family:"Barlow Condensed", Arial, sans-serif; font-weight:300; font-size:42px; letter-spacing:.06em; color:#9a9a9a; line-height:1}
+.sh-lapd .p{font-family:"Barlow", Arial, sans-serif; font-weight:600; font-size:12px; letter-spacing:.04em; color:#555; padding-top:14px}
+.sh-ng{display:grid; grid-template-columns:72px 1fr; border-right:1.5px solid #2b2b2b}
+.sh-ng .k{font-weight:700; font-size:11px; display:flex; align-items:center; padding-left:8px}
+.sh-ng .k:first-of-type{border-bottom:1px dotted #777}
+.sh-ng .f{display:flex; align-items:center; padding:3px 8px 3px 4px}
+.sh-ng .f div{width:100%; height:22px; border:1px solid #8a8a8a; font-family:"Courier Prime", monospace; font-weight:700; font-size:12.5px; line-height:20px; padding:0 6px; white-space:nowrap; overflow:hidden}
+.sh-chk{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-right:1.5px solid #2b2b2b; font-family:"Barlow Condensed", Arial, sans-serif; font-size:10px; letter-spacing:.24em; font-weight:600}
+.sh-chk:last-child{border-right:0}
+.sh-chk i{width:20px; height:20px; border:1px solid #7a7a7a; font-style:normal; font-family:"Courier Prime", monospace; font-weight:700; font-size:16px; line-height:18px; text-align:center}
+
+.sh-row{display:grid; border-bottom:1.5px solid #2b2b2b; flex:none}
+.sh-row.two{grid-template-columns:1fr 1fr}
+.sh-row.two > .sec:first-child,.sh-row.two > .col:first-child{border-right:1.5px solid #2b2b2b}
+.sec{display:flex; flex-direction:column; min-height:0}
+.bar{background:#d3d3d3; height:22px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 8px;
+  font-family:"Barlow Condensed", Arial, sans-serif; font-weight:600; font-size:11px; letter-spacing:.3em; color:#222}
+.bar .r{letter-spacing:.2em; font-size:9.5px}
+.box{border:1px solid #8a8a8a; margin:5px 6px; background:#fff; font-family:"Courier Prime", monospace; font-size:11.5px; line-height:18px; overflow:hidden; padding:2px 6px 0; color:#111; white-space:pre-wrap; word-wrap:break-word}
+.lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px; background-repeat:repeat}
+.grow{flex:1}
+.yrs{display:flex; align-items:center; justify-content:space-between; background:#d3d3d3; height:26px; padding:0 6px 0 8px; border-top:1.5px solid #2b2b2b;
+  font-family:"Barlow Condensed", Arial, sans-serif; font-weight:600; font-size:11px; letter-spacing:.3em}
+.yrs .yb{width:44px; height:19px; background:#fff; border:1px solid #8a8a8a; font-family:"Courier Prime", monospace; font-weight:700; letter-spacing:0; font-size:12px; text-align:center; line-height:17px}
+.yrs .cat{letter-spacing:.12em; font-size:9.5px; color:#444; margin-left:auto; margin-right:8px}
+
+/* attributes & skills */
+.sh-attr{display:grid; grid-template-columns:repeat(4, 1fr); border-bottom:1.5px solid #2b2b2b; flex:none}
+.ac{display:grid; grid-template-columns:1fr 28px 28px; gap:4px; align-items:center; height:23px; padding:0 7px 0 8px; font-size:11.5px; border-right:1px solid #9a9a9a}
+.ac.c4{border-right:0}
+.ac.hd{height:18px; font-family:"Barlow Condensed", Arial, sans-serif; font-size:7.5px; font-weight:700; letter-spacing:.12em; color:#444; text-align:center; align-items:end; padding-bottom:1px}
+.ac.hd span:first-child{text-align:left}
+.ac.attrrow{font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.02em; border-top:1px solid #9a9a9a; border-bottom:1px solid #9a9a9a}
+.ac.sk{background:#ededed; border-bottom:1px dotted #9a9a9a}
+.ac.sk.last{border-bottom:0}
+.ac .m{height:18px; background:#fff; border:1px solid #8a8a8a; text-align:center; font-family:"Courier Prime", monospace; font-weight:700; font-size:12px; line-height:16px}
+.ac.title{grid-column:span 3; display:flex; background:#d3d3d3; font-family:"Barlow Condensed", Arial, sans-serif; font-weight:600; font-size:11px; letter-spacing:.3em; border-right:1px solid #9a9a9a; height:22px}
+.ac.drv{background:#ededed}
+.ac.blank{background:#fff}
+
+/* middle block */
+.sh-mid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-bottom:1.5px solid #2b2b2b; flex:1; min-height:0}
+.sh-mid > .col{display:flex; flex-direction:column; border-right:1.5px solid #2b2b2b; min-height:0}
+.sh-mid > .col:last-child{border-right:0}
+.armor{display:grid; grid-template-columns:minmax(0,1fr) 46px; gap:4px; padding:5px 6px; flex:none}
+.armor div{height:22px; border:1px solid #8a8a8a; font-family:"Courier Prime", monospace; font-weight:700; font-size:11px; line-height:20px; padding:0 5px; overflow:hidden; white-space:nowrap}
+.armor div:last-child{text-align:center}
+.sig{height:24px; margin:5px 6px; border:1px solid #8a8a8a; font-family:"Courier Prime", monospace; font-size:11px; line-height:22px; padding:0 6px; white-space:nowrap; overflow:hidden; flex:none}
+.maxrow{display:flex; justify-content:space-between; align-items:center; background:#ececec; height:30px; padding:0 6px 0 8px; font-weight:700; font-size:11.5px; flex:none}
+.maxrow .mv{width:40px; height:22px; background:#fff; border:1px solid #8a8a8a; text-align:center; font-family:"Courier Prime", monospace; font-weight:700; font-size:14px; line-height:20px}
+.track{display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:3px; padding:5px 6px; flex:none}
+.track i{height:20px; border:1px solid #8a8a8a; background:#fff}
+.track i.off{background:#c9c9c9}
+.crit{margin:2px 6px 6px; border:1px solid #8a8a8a; flex:1; min-height:44px; position:relative}
+.crit span{position:absolute; top:3px; left:5px; font-family:"Barlow Condensed", Arial, sans-serif; font-size:8.5px; font-weight:600; letter-spacing:.2em}
+.crit::after{content:""; position:absolute; left:5px; right:5px; top:26px; border-top:1px solid #cfcfcf}
+
+/* weapons */
+.sh-weap{border-bottom:1.5px solid #2b2b2b; flex:none; padding-bottom:5px}
+.wgrid{display:grid; grid-template-columns:minmax(0,2.15fr) repeat(5, minmax(0,1fr))}
+.wgrid.hd{background:#d3d3d3; height:22px; align-items:center; gap:4px; padding:0 6px; font-family:"Barlow Condensed", Arial, sans-serif; font-weight:600; font-size:10px; letter-spacing:.24em}
+.wgrid.hd span{text-align:center}
+.wgrid.hd span:first-child{text-align:left; padding-left:2px; letter-spacing:.3em; font-size:11px}
+.wgrid.r{gap:4px; padding:4px 6px 0}
+.wgrid.r div{border:1px solid #8a8a8a; font-family:"Courier Prime", monospace; font-size:10.5px; padding:0 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center}
+.wgrid.r div:first-child{text-align:left; font-weight:700}
+
+/* points */
+.sh-pts{display:grid; grid-template-columns:1fr 1fr 1fr; border-bottom:1.5px solid #2b2b2b; flex:none}
+.sh-pts > div{border-right:1.5px solid #2b2b2b}
+.sh-pts > div:last-child{border-right:0}
+.ptsbox{display:grid; grid-template-columns:repeat(10, 1fr); gap:3px; padding:6px 6px 7px}
+.ptsbox i{height:20px; border:1px solid #8a8a8a; font-style:normal; font-family:"Courier Prime", monospace; font-weight:700; font-size:13px; line-height:18px; text-align:center}
+.sh-foot{height:24px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-family:"Barlow Condensed", Arial, sans-serif; font-size:9px; font-weight:600; letter-spacing:.24em; color:#333; flex:none}
+
+/* =========================================================
+   PRINT
+   ========================================================= */
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in}
+}
+</style>
+</head>
+<body>
+
+<div class="bgfx" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand">
+    <h1>Blade Runner</h1>
+    <p>LAPD Rep-Detect · Officer Intake Terminal</p>
+  </div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps">
+    <h3>// INTAKE PROTOCOL</h3>
+    <ol id="rail"></ol>
+  </nav>
+
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   GAME DATA  (descriptions written in plain language for class use)
+   ========================================================= */
+const GRADES = ['D','C','B','A'];
+const DIE = {D:6, C:8, B:10, A:12};
+
+const ATTRS = [
+  {id:'str', name:'Strength',     desc:'Raw power, toughness, and physical endurance.'},
+  {id:'agi', name:'Agility',      desc:'Speed, balance, coordination, and fine motor control.'},
+  {id:'int', name:'Intelligence', desc:'Perception, reasoning, and mental stability.'},
+  {id:'emp', name:'Empathy',      desc:'Social awareness, charisma, and emotional stability.'}
+];
+
+const SKILLS = [
+  {id:'force',        name:'Force',               sheet:'Force',            attr:'str', desc:'Lifting, pushing, or breaking things — any feat of raw strength.'},
+  {id:'h2h',          name:'Hand-to-Hand Combat', sheet:'Hand-to-Hand C.',  attr:'str', desc:'Attacking or defending up close with your body or a melee weapon.'},
+  {id:'stamina',      name:'Stamina',             sheet:'Stamina',          attr:'str', desc:'Enduring physical strain: holding your breath, fighting off poison, staying alive after a lethal injury.'},
+  {id:'firearms',     name:'Firearms',            sheet:'Firearms',         attr:'agi', desc:'Shooting any ranged weapon, from your sidearm to a rifle.'},
+  {id:'mobility',     name:'Mobility',            sheet:'Mobility',         attr:'agi', desc:'Climbing, jumping, dodging, and rooftop chases — anything that needs speed and body control.'},
+  {id:'stealth',      name:'Stealth',             sheet:'Stealth',          attr:'agi', desc:'Sneaking, hiding, and picking pockets. Opposed by the other side\'s Observation.'},
+  {id:'medical',      name:'Medical Aid',         sheet:'Medical Aid',      attr:'int', desc:'Getting a Broken character back on their feet and stabilizing critical injuries.'},
+  {id:'observation',  name:'Observation',         sheet:'Observation',      attr:'int', desc:'Spotting someone sneaking, and searching a scene for useful details.'},
+  {id:'tech',         name:'Tech',                sheet:'Tech',             attr:'int', desc:'Programming, hacking, repairing, or decrypting computers and communications tech.'},
+  {id:'connections',  name:'Connections',         sheet:'Connections',      attr:'emp', desc:'Working your network: street rumors, finding people, requesting LAPD resources, black-market gear.'},
+  {id:'insight',      name:'Insight',             sheet:'Insight',          attr:'emp', desc:'Reading someone\'s strongest emotion and spotting lies. Also resists Manipulation.'},
+  {id:'manipulation', name:'Manipulation',        sheet:'Manipulation',     attr:'emp', desc:'Persuading or tricking someone without violence. Opposed by their Insight.'},
+  {id:'driving',      name:'Driving',             sheet:'Driving',          attr:null,  desc:'Risky maneuvers in a Spinner, car, or motorcycle. Rolled with your vehicle\'s Maneuverability instead of an attribute.'}
+];
+
+const ARCHETYPES = [
+  {id:'analyst', name:'Analyst', tag:'Forensics specialist', origins:['human','replicant'], key:'int',
+   skills:['observation','medical','tech'], chinyen:8, specs:['Insider','Musician','Scientist'],
+   desc:'You live in the crime lab. Trace evidence, autopsy reports, and obsessive attention to detail let you pull the truth out of a scene other detectives walked right past.'},
+  {id:'cityspeaker', name:'Cityspeaker', tag:'Undercover street operative', origins:['human'], key:'emp',
+   skills:['mobility','connections','insight'], chinyen:8, specs:['Gutter Rat','Hardened','Origami'],
+   desc:'Years undercover have made the streets your second skin. Informants and street kids trust your face, not your badge — and the line between you and them blurred a long time ago.'},
+  {id:'doxie', name:'Doxie', tag:'Reader of people', origins:['replicant'], key:'agi',
+   skills:['h2h','mobility','manipulation'], chinyen:8, specs:['Fast Reflexes','Interrogator','Merciful'],
+   desc:'Posture, pulse, voice, even scent: every cue tells you what someone is feeling and how to move them. You always know exactly what to say.'},
+  {id:'enforcer', name:'Enforcer', tag:'Combat veteran', origins:['human','replicant'], key:'str',
+   skills:['h2h','stamina','firearms'], chinyen:6, specs:['Fast Reflexes','Killer','Tough'],
+   desc:'Tours in the off-world wars put you through every violent situation imaginable, and you survived them all. Connecting with people outside a firefight is the hard part.'},
+  {id:'fixer', name:'Fixer', tag:'Department power broker', origins:['human','replicant'], key:'emp',
+   skills:['connections','manipulation','insight'], chinyen:10, specs:['Cashflow','Insider','Protected'],
+   desc:'Career politician or crusader — depends who you ask. You work the system, never play nice, and keep threats to the status quo in check, whether they come from outside the department or within it.'},
+  {id:'inspector', name:'Inspector', tag:'Hard-boiled detective', origins:['human','replicant'], key:'agi',
+   skills:['firearms','observation','connections'], chinyen:6, specs:['Hardened','Married to the Job','Smokes'],
+   desc:'Trench coat, bottle, sidearm. You can walk into the meanest bar in the city and everyone in it knows the law just arrived.'},
+  {id:'skimmer', name:'Skimmer', tag:'Dirty but effective', origins:['human'], key:'emp',
+   skills:['firearms','connections','manipulation'], chinyen:12, specs:['Cashflow','Kickbacks','Sycophant'],
+   desc:'Everyone knows you skim off the top, and Internal Affairs would love to prove it. But you still close cases — and when an ugly job needs doing, you\'re the one willing to get dirty.'}
+];
+
+const SERVICE = [
+  {id:'rookie',   name:'Rookie',    attr:4, skills:8,  spec:0, promo:3,  chin:-1, blurb:'Fresh out of the academy. Sharp body, thin résumé.'},
+  {id:'seasoned', name:'Seasoned',  attr:3, skills:10, spec:1, promo:6,  chin:0,  blurb:'A few years of cases behind you. You know how the precinct really works.'},
+  {id:'veteran',  name:'Veteran',   attr:2, skills:12, spec:2, promo:8,  chin:1,  blurb:'You\'ve seen the city at its worst and kept showing up.'},
+  {id:'oldtimer', name:'Old-Timer', attr:1, skills:14, spec:3, promo:10, chin:2,  blurb:'Decades on the job. Your body has slowed; your instincts haven\'t.'}
+];
+
+const SPECIALTIES = [
+  {name:'Bodyguard',         short:'Mobility roll to take a hit for an ally', desc:'When someone at Short range is hit, roll Mobility (not an action). With at least one success, you take the hit instead. You can push the roll.'},
+  {name:'Cashflow',          short:'+1 Chinyen at start of each Case File', desc:'An off-the-books income source gives you a Chinyen Point at the start of every Case File.'},
+  {name:'Controlled',        short:'Re-roll a critical stress effect once', desc:'When you roll a critical stress effect, you may re-roll it once — but you must keep the new result.'},
+  {name:'Counselor',         short:'Talk an ally down: heal 1 stress/Shift', desc:'Once per Shift, a few minutes of conversation heals one point of stress for another character (not yourself).'},
+  {name:'Fast Reflexes',     short:'Draw an extra initiative card', desc:'At the start of combat, draw an extra initiative card and keep the one you prefer.'},
+  {name:'Gutter Rat',        short:'Move around LA on foot, no roll', desc:'You can travel to a new location in LA on foot without rolling Connections.'},
+  {name:'Hardened',          short:'+1 max Resolve (max ×3)', desc:'Your maximum Resolve goes up by 1. You can take this up to three times.', max:3},
+  {name:'Hip Flask',         short:'Swig: heal 1 stress, once/Shift', desc:'Once per Shift, a burning swig from your flask heals one point of stress.'},
+  {name:'Insider',           short:'Adv. on Connections for LAPD resources', desc:'Advantage on Connections rolls to get gear or other resources from the LAPD.'},
+  {name:'Interrogator',      short:'Adv. on Manipulation to extract info', desc:'Advantage on Manipulation rolls to pull information out of a prisoner, or out of a witness in court.'},
+  {name:'Kickbacks',         short:'Adv. on black-market Connections', desc:'Advantage on Connections rolls to buy or sell on the black market.'},
+  {name:'Killer',            short:'Roll extra Crit Die, keep best', desc:'When you inflict a critical hit, you may roll an extra Crit Die and choose the result you prefer.'},
+  {name:'Married to the Job',short:'4 Shifts without Downtime, not 3', desc:'You can go four Shifts without Downtime before suffering stress, instead of the usual three.'},
+  {name:'Martial Arts',      short:'Adv. on unarmed Hand-to-Hand', desc:'Advantage on Hand-to-Hand Combat rolls when fighting unarmed.'},
+  {name:'Merciful',          short:'May lower your Crit Die', desc:'When you inflict a critical injury, you may lower the Crit Die to make it less lethal.'},
+  {name:'Musician',          short:'Adv. on Manipulation via music', desc:'Advantage on Manipulation rolls when singing or playing an instrument would help. The Game Runner has the final say.'},
+  {name:'Origami',           short:'Fold a figure: heal 1 stress/Shift', desc:'Folding a figure takes a few minutes and heals one point of stress, once per Shift.'},
+  {name:'People Person',     short:'A second key relationship', desc:'You gain a second key relationship, with the same rules effects as your first.'},
+  {name:'Protected',         short:'Connections roll to reduce PP loss', desc:'When you would lose Promotion Points for failing in your duties, roll Connections. Each success reduces the loss by one (minimum zero).'},
+  {name:'Scientist',         short:'Adv. on science-based Tech/Medical', desc:'Advantage on Tech or Medical Aid rolls for any assessment that needs natural-science knowledge — physics, biology, geology, forensics, and so on.'},
+  {name:'Smokes',            short:'Light up: heal 1 stress, once/Shift', desc:'Once per Shift, lighting up heals one point of stress. They\'ll kill you eventually.'},
+  {name:'Sniper',            short:'Adv. on hidden single shots at Long+', desc:'Advantage on Firearms rolls for a single shot (not full auto) at Long range or farther from a hidden position.'},
+  {name:'Sycophant',         short:'+1 Promotion Point each session', desc:'Constantly flattering your superiors earns you an extra Promotion Point at the end of each session.'},
+  {name:'Tough',             short:'+1 max Health (max ×3)', desc:'Your maximum Health goes up by 1. You can take this up to three times.', max:3}
+];
+
+/* Key memory tables */
+const MEM = {
+  when:[
+    {t:'When you were very small', n:'Now it\'s only a fleeting image.'},
+    {t:'In childhood', n:'You remember it as if it were yesterday.'},
+    {t:'As a young teen', n:'It shaped how you see the adult world.'},
+    {t:'As an older teen, on the edge of adulthood', n:''},
+    {t:'Some years ago', n:''},
+    {t:'Just a few weeks ago', n:''}
+  ],
+  where:[
+    {t:'on a rain-soaked street corner downtown'},
+    {t:'in a lavish penthouse above the Fashion District'},
+    {t:'among the synthetic fish tanks of Animoid Row'},
+    {t:'lost in the crowd of a loud, half-dark nightclub'},
+    {t:'inside a hushed, exclusive corporate headquarters'},
+    {t:'in the crumbling housing projects of the Los Angeles hills'},
+    {t:'off the grid, out in the Kipple wastelands'},
+    {t:'on a protein farm deep inside the Energy Empire'},
+    {t:'on a remote farmstead in the quiet countryside'},
+    {t:'in a winter landscape buried in snow'},
+    {t:'in a foreign country, surrounded by a language you didn\'t understand'},
+    {t:'somewhere in the off-world colonies'}
+  ],
+  who:[
+    {t:'Your parent(s)', p:'with your parent(s)'},
+    {t:'Your sibling', p:'with your sibling'},
+    {t:'A superior or authority figure', p:'with a superior or authority figure'},
+    {t:'Your romantic partner', p:'with your romantic partner'},
+    {t:'A trusted friend', p:'with a trusted friend'},
+    {t:'An LAPD cop', p:'with an LAPD cop'},
+    {t:'A Blade Runner', p:'with a Blade Runner'},
+    {t:'A crowd of faceless strangers', p:'among a crowd of faceless strangers'},
+    {t:'Masked killers', p:'with masked killers'},
+    {t:'A complete stranger', p:'with a complete stranger'},
+    {t:'A Replicant on the run', p:'with a Replicant on the run'},
+    {t:'No one but you', p:'alone'}
+  ],
+  what:[
+    {t:'you saw something extraordinary that you still can\'t explain'},
+    {t:'you took part in a violent crime, or witnessed one'},
+    {t:'you witnessed a force of nature'},
+    {t:'you fought in a battle or lived through a massacre'},
+    {t:'you were physically attacked or abused'},
+    {t:'you were psychologically abused'},
+    {t:'someone you trusted betrayed you'},
+    {t:'you made a compromise you can\'t forgive yourself for'},
+    {t:'you suffered or witnessed a horrible accident'},
+    {t:'you made — or witnessed — a selfless sacrifice'},
+    {t:'you had a moment of weakness'},
+    {t:'you witnessed a miracle'}
+  ]
+};
+
+/* Key relationship tables */
+const REL = {
+  who:[
+    {t:'Parent', p:'your parent'}, {t:'Sibling', p:'your sibling'}, {t:'Child', p:'your child'},
+    {t:'Spouse', p:'your spouse'}, {t:'Romantic partner', p:'your romantic partner'}, {t:'Old friend', p:'an old friend'},
+    {t:'Colleague', p:'a colleague'}, {t:'Superior', p:'your superior'}, {t:'Suspect', p:'a suspect'},
+    {t:'Neighbor', p:'your neighbor'}, {t:'Doxie', p:'a Doxie'}, {t:'DiJi', p:'a DiJi'}
+  ],
+  like:['Friendly','Loving','Passionate','Trusting','Protective','Estranged','Violent','Deceitful','One-sided','Hateful','Distant','Only in your head'].map(t=>({t})),
+  going:[
+    'You\'re fighting about something','They\'ve gone missing','They want something from you','They want you to quit the force',
+    'You suspect they\'re hiding something','They keep disappointing you','You keep disappointing them','They need your help with something',
+    'Their life is in danger','They\'re suspected of a crime','They know your deepest secret','They\'re threatening you with something'
+  ].map(t=>({t}))
+};
+
+const SIG_ITEMS = ['Photograph','Book','Ring','Necklace','Musical instrument','Old coat','Dog tag','Origami bird','Cheap souvenir','Second-hand animoid pet','A stool at your favorite bar','A tombstone'].map(t=>({t}));
+
+/* Weapons  (crit 'STR' = attacker's Strength die) */
+const WEAPONS = {
+  blaster:   {name:'PK-D 5223 Blaster', avail:'Standard', cost:'Special', note:'.222 rounds are single-shot; loading one counts as an action.', rows:[
+               {ammo:'.44 Special', dmg:2, crit:'D12', type:'Piercing', min:'Short',  max:'Medium'},
+               {ammo:'Sonic Round', dmg:1, crit:'D6',  type:'Crushing', min:'Short',  max:'Medium'},
+               {ammo:'.222 Rifle*', dmg:2, crit:'D10', type:'Piercing', min:'Medium', max:'Long'}]},
+  subcompact:{name:'.357 Subcompact', avail:'Standard', cost:'1', rows:[{dmg:1, crit:'D12', type:'Piercing', min:'Engaged', max:'Short'}]},
+  magnum:    {name:'.357 Magnum', avail:'Standard', cost:'1', rows:[{dmg:2, crit:'D10', type:'Piercing', min:'Short', max:'Medium'}]},
+  shotgun:   {name:'PK-D M1887 20 Gauge', avail:'Standard', cost:'2', rows:[{dmg:3, crit:'D10', type:'Piercing', min:'Short', max:'Medium'}]},
+  scope:     {name:'Ender Scope Rifle', avail:'Premium', cost:'2', rows:[{dmg:2, crit:'D12', type:'Piercing', min:'Medium', max:'Extreme'}]},
+  assault:   {name:'Ender Assault Rifle', avail:'Premium', cost:'3', rows:[{dmg:2, crit:'D10', type:'Piercing', min:'Medium', max:'Long'}]},
+  fkm:       {name:'PK-D FKM890 Blaster', avail:'Standard', cost:'2', rows:[
+               {ammo:'Sonic Round', dmg:1, crit:'D6',  type:'Crushing', min:'Short', max:'Long'},
+               {ammo:'Sonic Blast', dmg:2, crit:'D10', type:'Crushing', min:'Short', max:'Medium'}]},
+  truncheon: {name:'Police Truncheon', avail:'Standard', cost:'1', rows:[{dmg:2, crit:'STR', type:'Crushing', min:'Engaged', max:'Engaged'}]},
+  blunt:     {name:'Blunt Object', avail:'Incidental', cost:'—', note:'One use only.', rows:[{dmg:2, crit:'STR', type:'Crushing', min:'Engaged', max:'Engaged'}]},
+  fknife:    {name:'Folding Knife', avail:'Incidental', cost:'—', note:'Observation roll needed to spot it.', rows:[{dmg:1, crit:'D8', type:'Piercing', min:'Engaged', max:'Engaged'}]},
+  sknife:    {name:'Survival Knife', avail:'Standard', cost:'1', rows:[{dmg:1, crit:'D10', type:'Piercing', min:'Engaged', max:'Engaged'}]},
+  knuckles:  {name:'Brass Knuckles', avail:'Standard', cost:'1', note:'Observation roll needed to spot them.', rows:[{dmg:2, crit:'STR', type:'Crushing', min:'Engaged', max:'Engaged'}]},
+  pepper:    {name:'Pepper Spray', avail:'Standard', cost:'1', note:'Cannot inflict a critical injury.', rows:[{dmg:1, crit:'—', type:'—', min:'Engaged', max:'Engaged'}]}
+};
+
+/* Optional extra gear (Game Runner approval) */
+const EXTRAS = [
+  {group:'Firearms', items:['magnum','shotgun','scope','assault','fkm'].map(id=>({id, kind:'weapon'}))},
+  {group:'Close combat', items:['truncheon','blunt','fknife','sknife','knuckles','pepper'].map(id=>({id, kind:'weapon'}))},
+  {group:'Protective gear & restraints', items:[
+    {id:'streetgear', kind:'armor', name:'Police Heavy Duty Street Gear', armor:'B', avail:'Premium', cost:'2', desc:'Disadvantage to the wearer\'s Mobility, Stealth, Observation, Connections, and Manipulation.'},
+    {id:'undershirt', kind:'armor', name:'Police Undershirt Armor', armor:'C', avail:'Standard', cost:'1', desc:'Disadvantage to the wearer\'s Mobility and Stealth.'},
+    {id:'bracer',     kind:'armor', name:'Police Multi-Tool Bracer', armor:'D', avail:'Standard', cost:'1', desc:'Includes tools and a folding knife. Disadvantage to the wearer\'s Stealth.'},
+    {id:'shield',     kind:'gear',  name:'Police Shield', avail:'Standard', cost:'2', desc:'Close and ranged attacks against you from the front get disadvantage. Disadvantage to your Mobility, Stealth, Connections, and Manipulation.'},
+    {id:'zipties',    kind:'gear',  name:'Zip Ties', avail:'Incidental', cost:'—', desc:'One action to apply. A Force roll breaks free.'},
+    {id:'cuffs',      kind:'gear',  name:'Standard Handcuffs', avail:'Standard', cost:'1', desc:'One action to apply. Breaking free takes a Force roll with disadvantage.'}
+  ]},
+  {group:'Explosives & projectiles', items:[
+    {id:'grenade',   kind:'gear', name:'Grenade (Blast C)', avail:'Premium', cost:'1', desc:'Thrown up to Medium range. Piercing damage.'},
+    {id:'explosive', kind:'gear', name:'Explosive (Blast A–C)', avail:'Premium', cost:'1–4', desc:'Cannot be thrown. Piercing damage. Costs 1 at Blast C and doubles for each step up.'},
+    {id:'teargas',   kind:'gear', name:'Tear Gas Grenade', avail:'Standard', cost:'1', desc:'Thrown up to Medium range. Everyone in the zone rolls Stamina (no action) each turn or loses their action. Lingers D6 rounds.'},
+    {id:'flashbang', kind:'gear', name:'Flash-Bang Grenade', avail:'Standard', cost:'2', desc:'Thrown up to Medium range. Everyone in the zone rolls Observation (no action) or loses their next turn.'},
+    {id:'sonicgren', kind:'gear', name:'Sonic Grenade (Blast C)', avail:'Premium', cost:'2', desc:'Thrown up to Medium range. Crushing damage.'},
+    {id:'soniccharge', kind:'gear', name:'Sonic Charge (Blast B)', avail:'Premium', cost:'4', desc:'Cannot be thrown. Crushing damage.'}
+  ]},
+  {group:'Medical & consumables', items:[
+    {id:'glue',     kind:'gear', name:'Glue Medical Adhesive', avail:'Incidental', cost:'—', desc:'Advantage on Medical Aid for first aid on a Broken character.'},
+    {id:'fieldkit', kind:'gear', name:'Surgeon\'s Field Kit', avail:'Premium', cost:'3', desc:'Advantage on Medical Aid to stabilize a lethal critical injury.'},
+    {id:'instafix', kind:'gear', name:'Instant Fix', avail:'Standard', cost:'1', desc:'Health pill, decontaminant, and painkiller. Heals 1 Health immediately; once per Shift.'},
+    {id:'soviet',   kind:'gear', name:'Soviet', avail:'Standard', cost:'1', desc:'"Happy pills." Heals 1 Resolve immediately; once per Shift.'},
+    {id:'kokuma',   kind:'gear', name:'Ko-Kuma', avail:'Incidental', cost:'—', desc:'Energy drink.'},
+    {id:'beer',     kind:'gear', name:'Beer', avail:'Incidental', cost:'—', desc:'—'},
+    {id:'liquor',   kind:'gear', name:'Hard Alcohol', avail:'Incidental', cost:'—', desc:'—'},
+    {id:'experience', kind:'gear', name:'Experience', avail:'Incidental', cost:'—', desc:'Light narcotic.'},
+    {id:'zllsh',    kind:'gear', name:'ZLLSH', avail:'Standard', cost:'1', desc:'Hard narcotic. No skill rolls for a Shift after use.'}
+  ]},
+  {group:'Special LAPD equipment', items:[
+    {id:'vk', kind:'gear', name:'Voight-Kampff Machine', avail:'—', cost:'—', desc:'Briefcase-sized empathy-test rig. Tracks pupils, blush response, breathing, and pulse to tell humans from older Replicant models.'}
+  ]}
+];
+
+const STANDARD_ISSUE = [
+  {name:'Badge', desc:'Your ID and skeleton key to most of the city. Scannable by any modern device; carry it always and show it whenever you act as the law.'},
+  {name:'Knowledge Integration Assistant (KIA)', desc:'Blade Runner–only handheld linked to the LAPD Mainframe: Nexus bioscanner, Esper-ready recorder, encrypted comms, and your case log. Biolocked to you — data kept only on it is lost if it breaks.'},
+  {name:'Detective Special Spinner', desc:'Your assigned police Spinner (flying car).'}
+];
+
+const STEPS = [
+  {id:'origin',     label:'Origin'},
+  {id:'archetype',  label:'Archetype'},
+  {id:'service',    label:'Years of Service'},
+  {id:'attributes', label:'Attributes'},
+  {id:'vitals',     label:'Health & Resolve'},
+  {id:'skills',     label:'Skills'},
+  {id:'specialties',label:'Specialties'},
+  {id:'memory',     label:'Key Memory'},
+  {id:'relationship',label:'Key Relationship'},
+  {id:'gear',       label:'Gear'},
+  {id:'signature',  label:'Signature Item'},
+  {id:'appearance', label:'Appearance'},
+  {id:'identity',   label:'Name & Home'},
+  {id:'points',     label:'Chinyen & Promotion'},
+  {id:'review',     label:'Dossier & Export'}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const STORE_KEY = 'br-character-v1';
+function freshState(){
+  return {
+    step:0, origin:null, archetype:null, service:null, years:'',
+    attr:{str:0, agi:0, int:0, emp:0},
+    skills:Object.fromEntries(SKILLS.map(s=>[s.id,0])),
+    specs:{},
+    memory:{when:null, where:null, who:null, what:null, text:''},
+    rel:{who:null, like:null, going:null, name:'', text:''},
+    rel2:{who:null, like:null, going:null, name:'', text:''},
+    weapon:null, extras:[],
+    sig:{item:null, custom:'', note:''},
+    appearance:'', name:'', home:'',
+    chinyen:null, chinyenRoll:null, promotion:null, promotionRoll:null
+  };
+}
+function mergeState(base, inc){
+  const out = Object.assign(base, {});
+  for(const k of Object.keys(base)){
+    if(!(k in inc)) continue;
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) out[k] = Object.assign({}, bv, iv);
+    else out[k] = iv;
+  }
+  return out;
+}
+let S = freshState();
+try{ const raw = localStorage.getItem(STORE_KEY); if(raw) S = mergeState(freshState(), JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* =========================================================
+   HELPERS & DERIVED VALUES
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+
+const arch = () => ARCHETYPES.find(a=>a.id===S.archetype) || null;
+const svc  = () => SERVICE.find(x=>x.id===S.service) || null;
+const isRep = () => S.origin === 'replicant';
+const attrName = id => ATTRS.find(a=>a.id===id)?.name || '';
+const skillName = id => SKILLS.find(s=>s.id===id)?.name || '';
+const aGrade = id => GRADES[1 + (S.attr[id]||0)];
+const sGrade = id => GRADES[S.skills[id]||0];
+const attrBudget = () => svc() ? svc().attr + (isRep()?1:0) : 0;
+const attrSpent = () => sum(S.attr);
+const skillBudget = () => svc() ? svc().skills : 0;
+const skillSpent = () => sum(S.skills);
+const specBudget = () => svc() ? svc().spec : 0;
+const specCount = () => sum(S.specs);
+const specN = n => S.specs[n] || 0;
+
+function health(){ return Math.ceil((DIE[aGrade('str')] + DIE[aGrade('agi')]) / 4) + (isRep()?2:0) + specN('Tough'); }
+function resolve(){ return Math.ceil((DIE[aGrade('int')] + DIE[aGrade('emp')]) / 4) - (isRep()?2:0) + specN('Hardened'); }
+
+function memDraft(m){
+  const w = MEM.when[m.when], wh = MEM.where[m.where], who = MEM.who[m.who], wt = MEM.what[m.what];
+  if(!w || !wh || !who || !wt) return '';
+  return `${w.t}, ${wh.t}, ${who.p} — ${wt.t}.`;
+}
+function relDraft(r){
+  const who = REL.who[r.who], like = REL.like[r.like], go = REL.going[r.going];
+  if(!who || !like || !go) return '';
+  const lead = r.name ? `${r.name}, ${who.p}.` : cap(who.p) + '.';
+  return `${lead} The relationship is ${like.t.toLowerCase()}. ${go.t}.`;
+}
+function sigText(){
+  const item = S.sig.custom.trim() || (S.sig.item!=null ? SIG_ITEMS[S.sig.item].t : '');
+  if(!item) return '';
+  return S.sig.note.trim() ? `${item} — ${S.sig.note.trim()}` : item;
+}
+
+/* =========================================================
+   VALIDATION
+   ========================================================= */
+function attrIssues(){
+  const out = [];
+  if(!svc() || !arch()) return out;
+  const b = attrBudget(), sp = attrSpent();
+  if(sp > b) out.push({t:'err', m:`You've spent ${sp} attribute points but only have ${b}. Lower something.`});
+  if((S.attr.int + S.attr.emp) > svc().attr) out.push({t:'err', m:'Your Replicant bonus point can only go into Strength or Agility.'});
+  if(GRADES.indexOf(aGrade(arch().key)) < 2) out.push({t:'err', m:`Your key attribute, ${attrName(arch().key)}, must be at least B.`});
+  return out;
+}
+function skillIssues(){
+  const out = [];
+  if(!svc() || !arch()) return out;
+  const b = skillBudget(), sp = skillSpent();
+  if(sp > b) out.push({t:'err', m:`You've spent ${sp} skill points but only have ${b}. Lower something.`});
+  const low = arch().skills.filter(id => S.skills[id] < 1);
+  if(low.length) out.push({t:'err', m:`Key skills must be at least C: ${low.map(skillName).join(', ')}.`});
+  return out;
+}
+function relComplete(r){ return r.who!=null && r.like!=null && r.going!=null; }
+
+function stepStatus(id){
+  switch(id){
+    case 'origin': return S.origin ? 'done' : 'todo';
+    case 'archetype': return !S.archetype ? 'todo' : (arch() && arch().origins.includes(S.origin) ? 'done' : 'warn');
+    case 'service': return S.service ? 'done' : 'todo';
+    case 'attributes': {
+      if(!svc() || !arch()) return 'todo';
+      if(attrIssues().some(i=>i.t==='err')) return 'warn';
+      return attrSpent() === attrBudget() ? 'done' : (attrSpent() ? 'warn' : 'todo');
+    }
+    case 'vitals': return stepStatus('attributes') === 'done' ? 'done' : 'todo';
+    case 'skills': {
+      if(!svc() || !arch()) return 'todo';
+      if(skillIssues().some(i=>i.t==='err')) return 'warn';
+      return skillSpent() === skillBudget() ? 'done' : (skillSpent() ? 'warn' : 'todo');
+    }
+    case 'specialties': {
+      if(!svc()) return 'todo';
+      const c = specCount(), b = specBudget();
+      return c === b ? 'done' : (c > b ? 'warn' : (c ? 'warn' : 'todo'));
+    }
+    case 'memory': return (S.memory.text.trim() || memDraft(S.memory)) ? 'done' : (Object.values(S.memory).some(v=>v!==null && v!=='') ? 'warn' : 'todo');
+    case 'relationship': {
+      const ok1 = relComplete(S.rel), ok2 = specN('People Person') ? relComplete(S.rel2) : true;
+      return ok1 && ok2 ? 'done' : (S.rel.who!=null || S.rel.like!=null || S.rel.going!=null ? 'warn' : 'todo');
+    }
+    case 'gear': return S.weapon ? 'done' : 'todo';
+    case 'signature': return sigText() ? 'done' : 'todo';
+    case 'appearance': return S.appearance.trim() ? 'done' : 'todo';
+    case 'identity': return S.name.trim() ? (S.home.trim() ? 'done' : 'warn') : 'todo';
+    case 'points': return (S.chinyen!=null && S.promotion!=null) ? 'done' : ((S.chinyen!=null || S.promotion!=null) ? 'warn' : 'todo');
+    case 'review': return 'todo';
+  }
+  return 'todo';
+}
+
+/* =========================================================
+   RENDERING — CHROME
+   ========================================================= */
+function renderRail(){
+  $('#rail').innerHTML = STEPS.map((st,i)=>{
+    const s = st.id==='review' ? '' : stepStatus(st.id);
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderDossier(){
+  const a = arch(), v = svc();
+  const attrs = (a && v) ? ATTRS.map(x=>`<span><span class="k">${x.id.toUpperCase()}</span> <span class="v">${aGrade(x.id)}</span></span>`).join('') : '';
+  $('#dossier').innerHTML = `
+    <span class="who">${esc(S.name.trim() || 'Unnamed officer')}</span>
+    <span><span class="k">ORIGIN</span> <span class="v">${S.origin ? cap(S.origin) : '—'}</span></span>
+    <span><span class="k">ARCH</span> <span class="v">${a ? a.name : '—'}</span></span>
+    <span><span class="k">SVC</span> <span class="v">${v ? v.name : '—'}</span></span>
+    <span class="sep"></span>
+    ${attrs}
+    ${a && v ? `<span><span class="k">HP</span> <span class="v">${health()}</span></span><span><span class="k">RES</span> <span class="v">${resolve()}</span></span>` : ''}`;
+}
+function renderNav(){
+  const last = S.step === STEPS.length-1;
+  $('#stepnav').innerHTML = `
+    <button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===STEPS.length-2 ? 'Review dossier →' : 'Next →'}</button>`}`;
+}
+function msgs(list){ return list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; }
+function head(title, lead){
+  return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${STEPS.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+}
+function needs(what, stepId){
+  const i = STEPS.findIndex(s=>s.id===stepId);
+  return `<div class="msgs"><div class="msg info">${what} <button class="btn small" data-act="goto" data-arg="${i}">Go to ${STEPS[i].label}</button></div></div>`;
+}
+
+/* =========================================================
+   RENDERING — STEPS
+   ========================================================= */
+const R = {};
+
+R.origin = () => head('Human or Replicant?', 'Every Blade Runner in 2037 is one or the other. Your choice changes which archetypes you can take and how your body and mind hold up under pressure.') + `
+  <div class="choice-grid two">
+    <button class="choice big ${S.origin==='human'?'sel':''}" data-act="origin" data-arg="human">
+      <span class="ttl">Human</span><span class="sub">Born, not made</span>
+      <span class="body">Your past is your own — or at least you believe it is. You're steadier under stress, and some street-level archetypes are open only to you.</span>
+      <ul><li>Archetypes: Analyst, Cityspeaker, Enforcer, Fixer, Inspector, Skimmer</li><li>No Health or Resolve adjustments</li></ul>
+    </button>
+    <button class="choice big ${S.origin==='replicant'?'sel':''}" data-act="origin" data-arg="replicant">
+      <span class="ttl">Replicant</span><span class="sub">Made, not born</span>
+      <span class="body">Your memories were implanted and your body was engineered to outperform. You're physically tougher, but your mind carries a heavier load.</span>
+      <ul><li>Archetypes: Analyst, Doxie, Enforcer, Fixer, Inspector</li><li>+1 attribute point (Strength or Agility only)</li><li>+2 Health, −2 Resolve</li></ul>
+    </button>
+  </div>`;
+
+R.archetype = () => {
+  if(!S.origin) return head('Choose your archetype') + needs('Pick Human or Replicant first — it decides which archetypes are open to you.', 'origin');
+  const list = ARCHETYPES.filter(a=>a.origins.includes(S.origin));
+  const warn = (S.archetype && !arch().origins.includes(S.origin)) ? [{t:'err', m:`${arch().name} isn't available to a ${S.origin}. Pick another archetype.`}] : [];
+  return head('Choose your archetype', 'Your archetype is the kind of cop you are. It sets your key attribute (must reach B), three key skills (must reach C), your Chinyen die, and suggests specialties.') + msgs(warn) + `
+  <div class="choice-grid">
+    ${list.map(a=>`
+      <button class="choice ${S.archetype===a.id?'sel':''}" data-act="archetype" data-arg="${a.id}">
+        <span class="ttl">${a.name}</span><span class="sub">${a.tag}</span>
+        <span class="body">${a.desc}</span>
+        <span class="chips">
+          <span class="chip a">Key: ${attrName(a.key)}</span>
+          ${a.skills.map(s=>`<span class="chip c">${skillName(s)}</span>`).join('')}
+          <span class="chip p">Chinyen d${a.chinyen}</span>
+        </span>
+        <ul><li>Suggested: ${a.specs.join(', ')}</li></ul>
+      </button>`).join('')}
+  </div>`;
+};
+
+R.service = () => head('Years of service', 'How long have you carried the badge? Newer officers have stronger bodies; veterans have deeper skills, more specialties, more pull in the department, and more money on the side.') + `
+  <div class="choice-grid">
+    ${SERVICE.map(v=>`
+      <button class="choice ${S.service===v.id?'sel':''}" data-act="service" data-arg="${v.id}">
+        <span class="ttl">${v.name}</span>
+        <span class="body">${v.blurb}</span>
+        <span class="chips">
+          <span class="chip a">+${v.attr} attributes</span>
+          <span class="chip c">+${v.skills} skills</span>
+          <span class="chip c">${v.spec} specialt${v.spec===1?'y':'ies'}</span>
+          <span class="chip p">Promotion 1d${v.promo}</span>
+          <span class="chip p">Chinyen ${v.chin>=0?'+':'−'}${Math.abs(v.chin)}</span>
+        </span>
+      </button>`).join('')}
+  </div>
+  <label class="fl" for="years">EXACT YEARS ON THE FORCE (goes on your sheet)</label>
+  <input type="number" id="years" min="0" max="60" data-field="years" value="${esc(S.years)}" placeholder="e.g. 6" style="max-width:160px">`;
+
+R.attributes = () => {
+  if(!S.origin) return head('Attributes') + needs('Choose Human or Replicant first.', 'origin');
+  if(!arch()) return head('Attributes') + needs('Choose an archetype first — it sets your key attribute.', 'archetype');
+  if(!svc()) return head('Attributes') + needs('Choose your years of service first — it sets how many points you get.', 'service');
+  const a = arch(), v = svc(), b = attrBudget(), sp = attrSpent(), left = b - sp;
+  const issues = attrIssues();
+  const repNote = isRep() ? `<span class="chip p">Includes +1 Replicant point (Strength or Agility only)</span>` : '';
+  return head('Attributes', `Every attribute starts at <b>C (d8)</b>. Each point raises one attribute a step: C → B (d10) → A (d12). Your key attribute, <b>${attrName(a.key)}</b>, must reach at least B.`) + `
+  <div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${b} points left</span>${repNote}</div>
+  ${msgs(issues)}
+  <div class="rows">
+  ${ATTRS.map(x=>{
+    const lvl = S.attr[x.id], g = aGrade(x.id);
+    const canUp = lvl < 2 && sp < b && (!isRep() || (x.id==='str'||x.id==='agi') || (S.attr.int + S.attr.emp) < v.attr);
+    return `<div class="row ${x.id===a.key?'key':''}">
+      <div><div class="nm">${x.name}${x.id===a.key?'<small>KEY · must reach B</small>':''}</div><div class="ds">${x.desc}</div></div>
+      <div class="grade"><b>${g}</b><span>d${DIE[g]}</span></div>
+      <div class="ctrl">
+        <button class="btn" data-act="attr-" data-arg="${x.id}" ${lvl<=0?'disabled':''} aria-label="Lower ${x.name}">−</button>
+        <button class="btn" data-act="attr+" data-arg="${x.id}" ${canUp?'':'disabled'} aria-label="Raise ${x.name}">+</button>
+      </div></div>`;}).join('')}
+  </div>
+  <div class="inline-actions"><button class="btn small ghost" data-act="resetAttr">Reset attributes</button></div>
+  <p class="lead" style="margin-top:1rem">Live preview: <b>Health ${health()}</b> · <b>Resolve ${resolve()}</b> (details on the next step)</p>`;
+};
+
+R.vitals = () => {
+  if(!arch() || !svc()) return head('Health & Resolve') + needs('Set your attributes first.', 'attributes');
+  const s = DIE[aGrade('str')], ag = DIE[aGrade('agi')], i = DIE[aGrade('int')], e = DIE[aGrade('emp')];
+  const hb = Math.ceil((s+ag)/4), rb = Math.ceil((i+e)/4);
+  const t = specN('Tough'), h = specN('Hardened');
+  return head('Health & Resolve', 'These are calculated for you. Health is how much physical punishment you can take; Resolve is how much stress you can carry before you crack.') + `
+  <div class="stats">
+    <div class="stat"><div class="t">MAXIMUM HEALTH</div><div class="n">${health()}</div>
+      <div class="math">(Strength d${s} + Agility d${ag}) ÷ 4 = ${(s+ag)/4} → round up = ${hb}${isRep()?'\n+2 Replicant':''}${t?`\n+${t} Tough`:''}</div></div>
+    <div class="stat"><div class="t">MAXIMUM RESOLVE</div><div class="n">${resolve()}</div>
+      <div class="math">(Intelligence d${i} + Empathy d${e}) ÷ 4 = ${(i+e)/4} → round up = ${rb}${isRep()?'\n−2 Replicant':''}${h?`\n+${h} Hardened`:''}</div></div>
+  </div>
+  <p class="lead">Want more? The <b>Tough</b> and <b>Hardened</b> specialties each add +1 (up to three times). Changing Strength, Agility, Intelligence, or Empathy updates these automatically.</p>`;
+};
+
+R.skills = () => {
+  if(!arch()) return head('Skills') + needs('Choose an archetype first — it sets your key skills.', 'archetype');
+  if(!svc()) return head('Skills') + needs('Choose your years of service first — it sets how many points you get.', 'service');
+  const a = arch(), b = skillBudget(), sp = skillSpent(), left = b - sp;
+  const groups = [...ATTRS.map(x=>({h:x.name, items:SKILLS.filter(s=>s.attr===x.id)})), {h:'Vehicles', items:SKILLS.filter(s=>!s.attr)}];
+  return head('Skills', `Every skill starts at <b>D (d6)</b>. Each point raises a skill one step: D → C → B → A. Your key skills (${a.skills.map(skillName).join(', ')}) must reach at least C. When you roll, you roll the attribute die and the skill die together.`) + `
+  <div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${b} points left</span></div>
+  ${msgs(skillIssues())}
+  ${groups.map(g=>`<div class="group-h">${g.h}</div><div class="rows">${g.items.map(sk=>{
+      const lvl = S.skills[sk.id], gr = sGrade(sk.id), key = a.skills.includes(sk.id);
+      const roll = sk.attr ? `Roll: ${attrName(sk.attr)} d${DIE[aGrade(sk.attr)]} + ${sk.name} d${DIE[gr]}` : `Roll: vehicle Maneuverability + Driving d${DIE[gr]}`;
+      return `<div class="row ${key?'key':''}">
+        <div><div class="nm">${sk.name}${key?'<small>KEY · must reach C</small>':''}</div><div class="ds">${sk.desc}</div><div class="rollhint">${roll}</div></div>
+        <div class="grade"><b>${gr}</b><span>d${DIE[gr]}</span></div>
+        <div class="ctrl">
+          <button class="btn" data-act="skill-" data-arg="${sk.id}" ${lvl<=0?'disabled':''} aria-label="Lower ${sk.name}">−</button>
+          <button class="btn" data-act="skill+" data-arg="${sk.id}" ${(lvl<3 && sp<b)?'':'disabled'} aria-label="Raise ${sk.name}">+</button>
+        </div></div>`;}).join('')}</div>`).join('')}
+  <div class="inline-actions"><button class="btn small ghost" data-act="resetSkills">Reset skills</button></div>`;
+};
+
+R.specialties = () => {
+  if(!svc()) return head('Specialties') + needs('Choose your years of service first — it sets how many specialties you get.', 'service');
+  const b = specBudget(), c = specCount(), a = arch();
+  const sug = a ? a.specs : [];
+  const list = msgs(c > b ? [{t:'err', m:`You've picked ${c} but only get ${b}. Remove ${c-b}.`}] : []);
+  const top = b === 0
+    ? `<div class="msgs"><div class="msg info">Rookies start with <b>no specialties</b> under this class's rules. You can browse the list below so you know what's out there, and you're done with this step.</div></div>`
+    : `<div class="pool"><span class="big ${c>b?'over':''}">${b-c}</span><span class="of">of ${b} picks left</span>${a?`<span class="chip a">Suggested for ${a.name}: ${sug.join(', ')}</span>`:''}</div>`;
+  const ordered = [...SPECIALTIES].sort((x,y)=> (sug.includes(y.name)?1:0) - (sug.includes(x.name)?1:0));
+  return head('Specialties', 'Specialties are the little edges that make your officer distinct. The ones your archetype suggests are listed first, but you can choose any.') + top + list + `
+  <div class="spec-grid">
+    ${ordered.map(sp=>{
+      const n = specN(sp.name), multi = !!sp.max;
+      if(multi) return `<div class="spec ${n?'sel':''}">
+          <span class="sn">${sp.name}${sug.includes(sp.name)?'<span class="sug">SUGGESTED</span>':''}</span>
+          <span class="sd">${sp.desc}</span>
+          <span class="cnt"><button class="btn" data-act="spec-" data-arg="${esc(sp.name)}" ${n<=0?'disabled':''} aria-label="Remove one ${sp.name}">−</button>
+          <span>×${n}</span>
+          <button class="btn" data-act="spec+" data-arg="${esc(sp.name)}" ${(n<sp.max && c<b)?'':'disabled'} aria-label="Add one ${sp.name}">+</button></span>
+        </div>`;
+      return `<button class="spec ${n?'sel':''}" data-act="specToggle" data-arg="${esc(sp.name)}" aria-pressed="${n?'true':'false'}" ${(!n && c>=b)?'aria-disabled="true"':''}>
+          <span class="sn">${sp.name}${sug.includes(sp.name)?'<span class="sug">SUGGESTED</span>':''}${n?'<span class="sug" style="color:var(--cyan);border-color:var(--cyan)">✓ CHOSEN</span>':''}</span>
+          <span class="sd">${sp.desc}</span>
+        </button>`;
+    }).join('')}
+  </div>`;
+};
+
+function slot(path, label, table, dieN, sel){
+  const v = sel;
+  const it = v!=null ? table[v] : null;
+  const shown = it ? cap(it.t) : '<span style="color:var(--muted)">Roll or choose…</span>';
+  const note = it && it.n ? `<small>${it.n}</small>` : '';
+  return `<div class="slot ${it?'filled':''}">
+    <div class="slot-head"><span>${label}</span><span class="dt">d${dieN}</span></div>
+    <div class="slot-main"><div class="die-face" id="face-${path.replace('.','-')}">${v!=null ? v+1 : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+    <div class="slot-ctrl">
+      <button class="btn small" data-act="roll" data-arg="${path}">Roll d${dieN}</button>
+      <select data-pick="${path}" aria-label="Choose ${label.toLowerCase()}">
+        <option value="">Choose…</option>
+        ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${i+1}. ${esc(cap(o.t))}</option>`).join('')}
+      </select>
+    </div></div>`;
+}
+
+R.memory = () => {
+  const m = S.memory, draft = memDraft(m);
+  return head('Key memory', 'Every Blade Runner — human or Replicant — carries one memory that defines them. (If you\'re a Replicant, it may not even be yours.) Roll on each table or pick what speaks to you, then write the memory in your own words.') + `
+  <div class="inline-actions"><button class="btn pink" data-act="rollAll" data-arg="memory">Roll all four</button></div>
+  <div class="slots four">
+    ${slot('memory.when','WHEN', MEM.when, 6, m.when)}
+    ${slot('memory.where','WHERE', MEM.where, 12, m.where)}
+    ${slot('memory.who','WHO', MEM.who, 12, m.who)}
+    ${slot('memory.what','WHAT', MEM.what, 12, m.what)}
+  </div>
+  <label class="fl" for="memtext">YOUR KEY MEMORY — in your own words</label>
+  ${draft ? `<div class="inline-actions"><button class="btn small" data-act="draftMemory">Start from my rolls</button><span class="lead" style="margin:0;font-size:.85rem;align-self:center">${esc(draft)}</span></div>` : ''}
+  <textarea id="memtext" data-field="memory.text" maxlength="420" placeholder="What happened? How did it feel? Why can't you let it go?">${esc(m.text)}</textarea>
+  <div class="counter" data-count="memory.text">${m.text.length} / 420</div>
+  <div class="example">Tip: Add a sensory detail — a smell, a sound, the weather. Memories that feel specific are easier to play.</div>`;
+};
+
+function relBlock(key, title){
+  const r = S[key], draft = relDraft(r);
+  return `<h4>${title}</h4>
+  <div class="slots">
+    ${slot(key+'.who','WHO IS IT?', REL.who, 12, r.who)}
+    ${slot(key+'.like','WHAT\'S IT LIKE?', REL.like, 12, r.like)}
+    ${slot(key+'.going','WHAT\'S GOING ON?', REL.going, 12, r.going)}
+  </div>
+  <label class="fl" for="${key}name">THEIR NAME</label>
+  <input type="text" id="${key}name" data-field="${key}.name" maxlength="60" value="${esc(r.name)}" placeholder="Who are they?">
+  <label class="fl" for="${key}text">DESCRIBE THE RELATIONSHIP</label>
+  ${draft ? `<div class="inline-actions"><button class="btn small" data-act="draftRel" data-arg="${key}">Start from my rolls</button><span class="lead" style="margin:0;font-size:.85rem;align-self:center">${esc(draft)}</span></div>` : ''}
+  <textarea id="${key}text" data-field="${key}.text" maxlength="380" placeholder="Who are they to you, and what's unresolved between you?">${esc(r.text)}</textarea>
+  <div class="counter" data-count="${key}.text">${r.text.length} / 380</div>`;
+}
+R.relationship = () => head('Key relationship', 'Someone in Los Angeles matters to you — for better or worse. Roll or choose, give them a name, then describe what\'s between you.') + `
+  <div class="inline-actions"><button class="btn pink" data-act="rollAll" data-arg="rel">Roll all three</button>${specN('People Person')?'<button class="btn pink" data-act="rollAll" data-arg="rel2">Roll second relationship</button>':''}</div>
+  ${relBlock('rel', 'Key relationship')}
+  ${specN('People Person') ? relBlock('rel2', 'Second key relationship (People Person)') : ''}`;
+
+function wTable(w){
+  return `<table class="wtable"><thead><tr><th>${w.rows[0].ammo?'Ammo':'Weapon'}</th><th>Dmg</th><th>Crit</th><th>Type</th><th>Min</th><th>Max</th></tr></thead><tbody>
+    ${w.rows.map(r=>`<tr><td>${esc(r.ammo||w.name)}</td><td>${r.dmg}</td><td>${r.crit==='STR'?'= STR':r.crit}</td><td>${r.type}</td><td>${r.min}</td><td>${r.max}</td></tr>`).join('')}</tbody></table>`;
+}
+R.gear = () => {
+  const extraHtml = EXTRAS.map(g=>{
+    const n = g.items.filter(it=>S.extras.includes(it.id)).length;
+    return `<details class="cat" ${n?'open':''}><summary>${g.group}${n?` · ${n} selected`:''}</summary><div class="items">
+      ${g.items.map(it=>{
+        const w = it.kind==='weapon' ? WEAPONS[it.id] : null;
+        const name = w ? w.name : it.name;
+        const stats = w ? w.rows.map(r=>`${r.ammo?r.ammo+': ':''}Dmg ${r.dmg} · Crit ${r.crit==='STR'?'= Strength':r.crit} · ${r.type} · ${r.min}–${r.max}`).join('<br>') : (it.armor ? `Armor rating ${it.armor}` : '');
+        const desc = w ? (w.note||'') : it.desc;
+        const avail = w ? w.avail : it.avail, cost = w ? w.cost : it.cost;
+        return `<label class="xitem"><input type="checkbox" data-extra="${it.id}" ${S.extras.includes(it.id)?'checked':''}>
+          <span><span class="xn">${esc(name)}</span>${stats?`<br><span class="xs">${stats}</span>`:''}${desc && desc!=='—'?`<br><span class="xd">${esc(desc)}</span>`:''}</span>
+          <span class="xa">${avail}<br>Cost ${cost}</span></label>`;
+      }).join('')}</div></details>`;
+  }).join('');
+  return head('Standard-issue gear', 'Every Blade Runner is issued the same kit. Your one real decision here is your sidearm.') + `
+  <div class="issue">${STANDARD_ISSUE.map(g=>`<div class="it"><b>✓ ${g.name}</b><span>${g.desc}</span></div>`).join('')}</div>
+  <h4>Choose your sidearm</h4>
+  <div class="choice-grid two">
+    <button class="choice ${S.weapon==='blaster'?'sel':''}" data-act="weapon" data-arg="blaster">
+      <span class="ttl">PK-D 5223 Blaster</span><span class="sub">The signature Blade Runner sidearm</span>
+      <span class="body">Heavy, loud, and versatile, with three ammunition types. ${WEAPONS.blaster.note}</span>${wTable(WEAPONS.blaster)}
+    </button>
+    <button class="choice ${S.weapon==='subcompact'?'sel':''}" data-act="weapon" data-arg="subcompact">
+      <span class="ttl">.357 Subcompact</span><span class="sub">Small and concealable</span>
+      <span class="body">Less stopping power, but easy to hide and deadly at close quarters — it works even when you're Engaged.</span>${wTable(WEAPONS.subcompact)}
+    </button>
+  </div>
+  <h4>Optional: extra gear</h4>
+  <div class="msgs"><div class="msg warn">Only add these if your Game Runner approves. Normally you requisition or buy them during play — availability and cost apply.</div></div>
+  ${extraHtml}`;
+};
+
+R.signature = () => head('Signature item', 'One small thing with no practical use that means something to you. It usually connects to your key memory or key relationship. It can even be a place, like a tombstone or a stool at your favorite bar.') + `
+  <div class="inline-actions"><button class="btn pink" data-act="rollSig">Roll d12</button><div class="die-face" id="face-sig" style="width:40px;height:40px;font-size:1.1rem">${S.sig.item!=null?S.sig.item+1:'–'}</div></div>
+  <div class="tiles">${SIG_ITEMS.map((o,i)=>`<button class="tile ${S.sig.item===i && !S.sig.custom.trim()?'sel':''}" data-act="sig" data-arg="${i}"><span class="no">${i+1}</span>${o.t}</button>`).join('')}</div>
+  <label class="fl" for="sigc">OR NAME YOUR OWN</label>
+  <input type="text" id="sigc" data-field="sig.custom" maxlength="50" value="${esc(S.sig.custom)}" placeholder="e.g. My father's broken wristwatch">
+  <label class="fl" for="sign">WHAT IS IT, AND WHY DOES IT MATTER? (short)</label>
+  <input type="text" id="sign" data-field="sig.note" maxlength="70" value="${esc(S.sig.note)}" placeholder="e.g. From my sister, the night before she vanished">`;
+
+R.appearance = () => head('Appearance', 'Describe your character in a sentence or two. Focus on what someone would notice first.') + `
+  <div class="example">Example: Dangar Selwin is a wisp of a detective swallowed by her trench coat, with two eyes black as coal that dare the world to try her patience.</div>
+  <label class="fl" for="app">YOUR APPEARANCE</label>
+  <textarea id="app" data-field="appearance" maxlength="260" placeholder="What does the world see when you walk in?">${esc(S.appearance)}</textarea>
+  <div class="counter" data-count="appearance">${S.appearance.length} / 260</div>`;
+
+R.identity = () => head('Name & home', 'Give yourself a name. Then describe your home: the LAPD provides every Blade Runner an apartment, so name one or two things that make yours distinctly you.') + `
+  <label class="fl" for="nm">NAME</label>
+  <input type="text" id="nm" data-field="name" maxlength="48" value="${esc(S.name)}" placeholder="Officer name">
+  <label class="fl" for="hm">HOME</label>
+  <div class="example">Example: Dangar's apartment is littered with old takeout containers, and she sleeps on the couch. She swapped the bed for a rolling corkboard covered in pushpins and clues about the Replicant smuggling ring — it matters more than a good night's sleep anyway.</div>
+  <textarea id="hm" data-field="home" maxlength="240" placeholder="What makes your apartment yours?">${esc(S.home)}</textarea>
+  <div class="counter" data-count="home">${S.home.length} / 240</div>`;
+
+R.points = () => {
+  if(!arch() || !svc()) return head('Chinyen & Promotion') + needs('Choose an archetype and years of service first.', !arch() ? 'archetype' : 'service');
+  const a = arch(), v = svc();
+  const mod = v.chin === 0 ? '' : (v.chin > 0 ? ` + ${v.chin}` : ` − ${Math.abs(v.chin)}`);
+  return head('Chinyen & Promotion Points', 'Chinyen are your money, favors, and off-the-books resources. Promotion Points track your standing in the department. Roll here, or roll real dice and type in your result.') + `
+  <div class="stats">
+    <div class="stat"><div class="t">CHINYEN POINTS</div>
+      <div class="math">Archetype die (${a.name}): d${a.chinyen}${mod} (${v.name})\nMinimum 0</div>
+      <div style="display:flex;align-items:center;gap:1rem;margin:.6rem 0">
+        <div class="die-face" id="face-chin">${S.chinyenRoll ?? '–'}</div><div class="n">${S.chinyen ?? '–'}</div></div>
+      <button class="btn pink" data-act="rollChin">Roll d${a.chinyen}${mod}</button>
+      <label class="fl" for="chinman">OR ENTER YOUR TOTAL</label>
+      <input type="number" id="chinman" min="0" max="20" data-num="chinyen" value="${S.chinyen ?? ''}" style="max-width:120px">
+    </div>
+    <div class="stat"><div class="t">PROMOTION POINTS</div>
+      <div class="math">Service die (${v.name}): d${v.promo}</div>
+      <div style="display:flex;align-items:center;gap:1rem;margin:.6rem 0">
+        <div class="die-face" id="face-promo">${S.promotionRoll ?? '–'}</div><div class="n">${S.promotion ?? '–'}</div></div>
+      <button class="btn pink" data-act="rollPromo">Roll d${v.promo}</button>
+      <label class="fl" for="promoman">OR ENTER YOUR TOTAL</label>
+      <input type="number" id="promoman" min="0" max="20" data-num="promotion" value="${S.promotion ?? ''}" style="max-width:120px">
+    </div>
+  </div>
+  <p class="lead">Humanity Points aren't part of these creation steps, so your sheet leaves them blank to fill in during play.</p>`;
+};
+
+R.review = () => {
+  const missing = STEPS.slice(0,-1).map((st,i)=>({st,i,s:stepStatus(st.id)})).filter(x=>x.s!=='done' && !(x.st.id==='specialties' && specBudget()===0 && specCount()===0));
+  return head('Your dossier', 'Here is your completed character sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">Every step is complete. Good hunting, officer.</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div class="sheet-wrap" id="sheetWrap">${sheetHTML()}</div>`;
+};
+
+/* =========================================================
+   CHARACTER SHEET
+   ========================================================= */
+function weaponRows(){
+  const ids = [];
+  if(S.weapon) ids.push(S.weapon);
+  S.extras.forEach(id=>{ if(WEAPONS[id] && !ids.includes(id)) ids.push(id); });
+  const rows = [];
+  ids.forEach(id=>{
+    const w = WEAPONS[id];
+    w.rows.forEach(r=>rows.push({
+      name: r.ammo ? `${w.name.replace('PK-D ','')} · ${r.ammo}` : w.name,
+      dmg: r.dmg, crit: r.crit==='STR' ? `D${DIE[aGrade('str')]}` : r.crit, type:r.type, min:r.min, max:r.max
+    }));
+  });
+  return rows;
+}
+function gearLines(){
+  const lines = STANDARD_ISSUE.map(g=>g.name==='Knowledge Integration Assistant (KIA)' ? 'KIA (Knowledge Integration Asst.)' : g.name);
+  if(S.weapon==='blaster') lines.push('*.222 rounds: single shot, load = action');
+  EXTRAS.forEach(g=>g.items.forEach(it=>{
+    if(S.extras.includes(it.id) && it.kind==='gear') lines.push(it.name);
+  }));
+  return lines;
+}
+function armorInfo(){
+  const items = [];
+  EXTRAS.forEach(g=>g.items.forEach(it=>{ if(it.kind==='armor' && S.extras.includes(it.id)) items.push(it); }));
+  return {name:items.map(i=>i.name.replace('Police ','')).join(' / '), rating:items.map(i=>i.armor).join('/')};
+}
+function specLines(){
+  return SPECIALTIES.filter(s=>specN(s.name)).map(s=>{
+    const n = specN(s.name);
+    return `${s.name}${n>1?' ×'+n:''} — ${s.short}`;
+  }).join('\n');
+}
+function boxes(total, filled, cls){
+  let h=''; for(let i=0;i<total;i++) h += `<i${cls && i>=filled ? ` class="${cls}"` : ''}>${!cls && i<filled ? 'X' : ''}</i>`; return h;
+}
+
+function sheetHTML(){
+  const a = arch(), v = svc();
+  const memory = S.memory.text.trim() || memDraft(S.memory);
+  let rel = S.rel.text.trim() || relDraft(S.rel);
+  if(S.rel.name.trim() && S.rel.text.trim() && !rel.includes(S.rel.name.trim())) rel = `${S.rel.name.trim()}: ${rel}`;
+  if(specN('People Person')){
+    let r2 = S.rel2.text.trim() || relDraft(S.rel2);
+    if(S.rel2.name.trim() && S.rel2.text.trim() && !r2.includes(S.rel2.name.trim())) r2 = `${S.rel2.name.trim()}: ${r2}`;
+    if(r2) rel = rel ? `${rel}\n\n${r2}` : r2;
+  }
+  const hp = a && v ? health() : '', rs = a && v ? resolve() : '';
+  const hpN = Math.max(10, +hp||0), rsN = Math.max(10, +rs||0);
+  const wr = weaponRows();
+  const nRows = Math.max(3, wr.length);
+  const rowH = Math.max(15, Math.min(22, Math.floor(78 / nRows)));
+  const armor = armorInfo();
+
+  const cell = (name, id, isAttr, extra) => {
+    const g = id ? (isAttr ? aGrade(id) : sGrade(id)) : '';
+    const show = !!(a && v);
+    return `<div class="ac ${extra||''}"><span>${name}</span><span class="m">${show?g:''}</span><span class="m">${show?'D'+DIE[g]:''}</span></div>`;
+  };
+  const hd = `<div class="ac hd"><span></span><span>RATING</span><span>BASE DIE</span></div>`;
+
+  return `<div class="sheet" id="sheet"><div class="sh">
+    <div class="sh-top"><span class="sh-cs">CHARACTER SHEET</span><span class="sh-brand">BLADE RUNNER<small>RPG</small></span></div>
+
+    <div class="sh-id">
+      <div class="sh-lapd"><span class="l">LAPD</span><span class="p">PROFILE DATABASE</span></div>
+      <div class="sh-ng">
+        <div class="k">NAME</div><div class="f"><div>${esc(S.name)}</div></div>
+        <div class="k">ARCHETYPE</div><div class="f"><div>${a?esc(a.name):''}</div></div>
+      </div>
+      <div class="sh-chk"><span>HUMAN</span><i>${S.origin==='human'?'X':''}</i></div>
+      <div class="sh-chk"><span>REPLICANT</span><i>${S.origin==='replicant'?'X':''}</i></div>
+    </div>
+
+    <div class="sh-row two" style="height:150px">
+      <div class="sec"><div class="bar">KEY MEMORY</div><div class="box lined fit grow">${esc(memory)}</div></div>
+      <div class="sec"><div class="bar">KEY RELATIONSHIP</div><div class="box lined fit grow">${esc(rel)}</div></div>
+    </div>
+
+    <div class="sh-row two" style="height:118px">
+      <div class="col" style="display:flex;flex-direction:column">
+        <div class="sec grow"><div class="bar">HOME</div><div class="box lined fit grow">${esc(S.home)}</div></div>
+        <div class="yrs"><span>YEARS ON THE FORCE</span><span class="cat">${v?v.name.toUpperCase():''}</span><span class="yb">${esc(S.years)}</span></div>
+      </div>
+      <div class="sec"><div class="bar">APPEARANCE</div><div class="box lined fit grow">${esc(S.appearance)}</div></div>
+    </div>
+
+    <div class="sh-attr">
+      <div class="ac title">ATTRIBUTES &amp; SKILLS</div>
+      ${hd.replace('class="ac hd"','class="ac hd c4"')}
+      ${hd}${hd}${hd}
+      ${cell('Driving','driving',false,'drv c4')}
+      ${cell('STRENGTH','str',true,'attrrow')}${cell('AGILITY','agi',true,'attrrow')}${cell('INTELLIGENCE','int',true,'attrrow')}${cell('EMPATHY','emp',true,'attrrow c4')}
+      ${cell('Force','force',false,'sk')}${cell('Firearms','firearms',false,'sk')}${cell('Medical Aid','medical',false,'sk')}${cell('Connections','connections',false,'sk c4')}
+      ${cell('Hand-to-Hand C.','h2h',false,'sk')}${cell('Mobility','mobility',false,'sk')}${cell('Observation','observation',false,'sk')}${cell('Insight','insight',false,'sk c4')}
+      ${cell('Stamina','stamina',false,'sk last')}${cell('Stealth','stealth',false,'sk last')}${cell('Tech','tech',false,'sk last')}${cell('Manipulation','manipulation',false,'sk last c4')}
+    </div>
+
+    <div class="sh-mid">
+      <div class="col">
+        <div class="bar">SPECIALTIES</div>
+        <div class="box lined fit grow" data-fs="10.5">${esc(specLines())}</div>
+        <div class="bar" style="border-top:1.5px solid #2b2b2b">ARMOR<span class="r">RATING</span></div>
+        <div class="armor"><div>${esc(armor.name)}</div><div>${esc(armor.rating)}</div></div>
+      </div>
+      <div class="col">
+        <div class="bar">SIGNATURE ITEM</div>
+        <div class="sig">${esc(sigText())}</div>
+        <div class="bar">GEAR</div>
+        <div class="box lined fit grow" data-fs="10.5">${esc(gearLines().join('\n'))}</div>
+      </div>
+      <div class="col">
+        <div class="bar">HEALTH</div>
+        <div class="maxrow">Maximum Health<span class="mv">${hp}</span></div>
+        <div class="track">${boxes(hpN, +hp||0, 'off')}</div>
+        <div class="crit"><span>CRITICAL INJURIES:</span></div>
+        <div class="bar" style="border-top:1.5px solid #2b2b2b">RESOLVE</div>
+        <div class="maxrow">Maximum Resolve<span class="mv">${rs}</span></div>
+        <div class="track">${boxes(rsN, +rs||0, 'off')}</div>
+        <div class="crit"><span>CRITICAL STRESS EFFECTS:</span></div>
+      </div>
+    </div>
+
+    <div class="sh-weap">
+      <div class="wgrid hd"><span>WEAPONS</span><span>DAMAGE</span><span>CRIT DIE</span><span>TYPE</span><span>MIN. RANGE</span><span>MAX. RANGE</span></div>
+      ${Array.from({length:nRows}).map((_,i)=>{
+        const r = wr[i] || {name:'',dmg:'',crit:'',type:'',min:'',max:''};
+        return `<div class="wgrid r">${[r.name,r.dmg,r.crit,r.type,r.min,r.max].map(x=>`<div style="height:${rowH}px;line-height:${rowH-2}px">${esc(x)}</div>`).join('')}</div>`;
+      }).join('')}
+    </div>
+
+    <div class="sh-pts">
+      <div><div class="bar">PROMOTION POINTS</div><div class="ptsbox">${boxes(20, S.promotion||0)}</div></div>
+      <div><div class="bar">HUMANITY POINTS</div><div class="ptsbox">${boxes(20, 0)}</div></div>
+      <div><div class="bar">CHINYEN POINTS</div><div class="ptsbox">${boxes(20, S.chinyen||0)}</div></div>
+    </div>
+
+    <div class="sh-foot"><span>BLADE RUNNER RPG © ALCON ENTERTAINMENT · FREE LEAGUE</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
+
+/* shrink text to fit each box, keeping the ruled lines aligned with the text */
+function fitSheet(root){
+  root.querySelectorAll('.sig, .sh-ng .f div, .armor div').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 8.5 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+    if(el.scrollWidth > el.clientWidth + 1 && el.classList.contains('sig')){
+      el.style.whiteSpace = 'normal'; el.style.lineHeight = '10.5px'; el.style.paddingTop = '1px'; fs = 9.5; el.style.fontSize = fs + 'px';
+      while(el.scrollHeight > el.clientHeight + 1 && fs > 7 && g++ < 40){ fs -= .5; el.style.fontSize = fs + 'px'; el.style.lineHeight = (fs*1.1) + 'px'; }
+    }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || 11.5), lh = Math.round(fs * 1.57);
+    const apply = () => {
+      el.style.fontSize = fs + 'px';
+      el.style.lineHeight = lh + 'px';
+      if(el.classList.contains('lined')){
+        el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`;
+        el.style.backgroundSize = `100% ${lh}px`;
+      }
+    };
+    apply();
+    let guard = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6.5 && guard++ < 40){
+      fs = +(fs - .5).toFixed(1); lh = Math.max(8, Math.round(fs * 1.45)); apply();
+    }
+  });
+}
+function scaleSheet(){
+  const wrap = $('#sheetWrap'); if(!wrap) return;
+  const sheet = wrap.querySelector('.sheet');
+  const sc = Math.min(1, wrap.clientWidth / 816);
+  sheet.style.transform = `scale(${sc})`;
+  wrap.style.height = (1056 * sc) + 'px';
+}
+
+/* build a clean, unscaled copy of the sheet for export / print */
+function buildExportSheet(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetHTML();
+  const el = stage.querySelector('.sheet');
+  el.removeAttribute('id');
+  fitSheet(el);
+  return el;
+}
+
+/* =========================================================
+   EXPORT
+   ========================================================= */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const n = (S.name.trim() || 'blade-runner-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || 'blade-runner-character';
+}
+async function sheetCanvas(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const el = buildExportSheet();
+  return window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200});
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvas = await sheetCanvas();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792);
+    doc.setProperties({title:`${S.name || 'Blade Runner'} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvas = await sheetCanvas();
+    canvas.toBlob(b=>{ download(b, fileBase() + '-sheet.png'); toast('Image downloaded.'); }, 'image/png');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const el = buildExportSheet();
+  $('#printArea').innerHTML = '';
+  $('#printArea').appendChild(el.cloneNode(true));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+window.addEventListener('beforeprint', preparePrint);
+
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:'blade-runner', version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== 'blade-runner' || !data.character) throw new Error('wrong');
+      S = mergeState(freshState(), data.character);
+      S.step = STEPS.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast('That file isn\'t a Blade Runner character from this site.', 4500); }
+  };
+  rd.readAsText(file);
+}
+
+let toastT;
+function toast(m, ms=2600){
+  const t = $('#toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms);
+}
+
+/* =========================================================
+   MAIN RENDER
+   ========================================================= */
+function render(focusTop){
+  S.step = Math.max(0, Math.min(STEPS.length-1, S.step|0));
+  $('#panel').innerHTML = R[STEPS[S.step].id]();
+  renderRail(); renderDossier(); renderNav();
+  if(STEPS[S.step].id === 'review'){
+    const sh = $('#sheet'); fitSheet(sh); scaleSheet();
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheet')){ fitSheet($('#sheet')); scaleSheet(); } });
+  }
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); $('#panel h2')?.setAttribute('tabindex','-1'); $('#panel h2')?.focus({preventScroll:true}); }
+  save();
+}
+function refreshLight(){ renderRail(); renderDossier(); save(); }
+window.addEventListener('resize', scaleSheet);
+
+/* =========================================================
+   INTERACTION
+   ========================================================= */
+function setPath(path, val){
+  const parts = path.split('.');
+  let o = S; for(let i=0;i<parts.length-1;i++) o = o[parts[i]];
+  o[parts[parts.length-1]] = val;
+}
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+function tableFor(path){
+  const [grp, f] = path.split('.');
+  if(grp === 'memory') return MEM[f];
+  if(grp === 'rel' || grp === 'rel2') return REL[f];
+  return null;
+}
+function animateRoll(faceId, n, done){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling');
+  let t = 0;
+  const iv = setInterval(()=>{ face.textContent = rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(!b || b.disabled) return;
+  const act = b.dataset.act, arg = b.dataset.arg;
+  switch(act){
+    case 'goto': S.step = +arg; render(true); break;
+    case 'next': S.step++; render(true); break;
+    case 'back': S.step--; render(true); break;
+
+    case 'origin':
+      S.origin = arg;
+      if(S.archetype && !arch().origins.includes(arg)){ S.archetype = null; toast('Your archetype isn\'t available to this origin — choose a new one.', 3500); }
+      render(); break;
+    case 'archetype': S.archetype = arg; render(); break;
+    case 'service': S.service = arg; render(); break;
+
+    case 'attr+': S.attr[arg] = Math.min(2, S.attr[arg]+1); render(); break;
+    case 'attr-': S.attr[arg] = Math.max(0, S.attr[arg]-1); render(); break;
+    case 'resetAttr': S.attr = {str:0, agi:0, int:0, emp:0}; render(); break;
+    case 'skill+': S.skills[arg] = Math.min(3, S.skills[arg]+1); render(); break;
+    case 'skill-': S.skills[arg] = Math.max(0, S.skills[arg]-1); render(); break;
+    case 'resetSkills': S.skills = Object.fromEntries(SKILLS.map(s=>[s.id,0])); render(); break;
+
+    case 'specToggle':
+      if(specN(arg)){ delete S.specs[arg]; }
+      else if(specCount() < specBudget()){ S.specs[arg] = 1; }
+      else { toast(specBudget() ? `You've used all ${specBudget()} specialty picks — remove one first.` : 'Rookies don\'t get specialties at creation.', 3200); return; }
+      render(); break;
+    case 'spec+': if(specCount() < specBudget()) S.specs[arg] = specN(arg) + 1; render(); break;
+    case 'spec-': { const n = specN(arg) - 1; if(n <= 0) delete S.specs[arg]; else S.specs[arg] = n; render(); break; }
+
+    case 'roll': {
+      const tbl = tableFor(arg);
+      animateRoll('face-' + arg.replace('.','-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+      break;
+    }
+    case 'rollAll': {
+      const keys = arg === 'memory' ? ['when','where','who','what'] : ['who','like','going'];
+      let pending = keys.length;
+      keys.forEach(k=>{
+        const path = `${arg}.${k}`, tbl = tableFor(path);
+        animateRoll('face-' + path.replace('.','-'), tbl.length, r=>{ setPath(path, r-1); if(--pending === 0) render(); });
+      });
+      break;
+    }
+    case 'draftMemory': {
+      const ta = $('#memtext'), d = memDraft(S.memory);
+      if(S.memory.text.trim() && !confirm('Replace what you\'ve written with a draft built from your rolls?')) return;
+      S.memory.text = d; render(); setTimeout(()=>{ const t=$('#memtext'); t && (t.focus(), t.setSelectionRange(t.value.length, t.value.length)); }, 0);
+      break;
+    }
+    case 'draftRel': {
+      const d = relDraft(S[arg]);
+      if(S[arg].text.trim() && !confirm('Replace what you\'ve written with a draft built from your rolls?')) return;
+      S[arg].text = d; render(); break;
+    }
+
+    case 'weapon': S.weapon = arg; render(); break;
+    case 'sig': S.sig.item = +arg; S.sig.custom = ''; render(); break;
+    case 'rollSig': animateRoll('face-sig', 12, r=>{ S.sig.item = r-1; S.sig.custom = ''; render(); }); break;
+
+    case 'rollChin': {
+      const a = arch(), v = svc();
+      animateRoll('face-chin', a.chinyen, r=>{ S.chinyenRoll = r; S.chinyen = Math.max(0, r + v.chin); render(); });
+      break;
+    }
+    case 'rollPromo': {
+      const v = svc();
+      animateRoll('face-promo', v.promo, r=>{ S.promotionRoll = r; S.promotion = r; render(); });
+      break;
+    }
+
+    case 'pdf': exportPDF(); break;
+    case 'png': exportPNG(); break;
+    case 'print': doPrint(); break;
+    case 'saveJson': saveJson(); break;
+    case 'loadJson': $('#loadFile').click(); break;
+    case 'reset':
+      if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){
+        S = freshState(); render(true); toast('Fresh intake form loaded.');
+      }
+      break;
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.field){
+    setPath(el.dataset.field, el.value);
+    const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+    if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+    refreshLight();
+  }
+  if(el.dataset.num){
+    const v = el.value === '' ? null : Math.max(0, Math.min(20, parseInt(el.value,10) || 0));
+    S[el.dataset.num] = v;
+    if(el.dataset.num === 'chinyen') S.chinyenRoll = null;
+    if(el.dataset.num === 'promotion') S.promotionRoll = null;
+    refreshLight();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : +el.value); render(); }
+  if(el.dataset.extra){
+    const id = el.dataset.extra;
+    S.extras = el.checked ? [...new Set([...S.extras, id])] : S.extras.filter(x=>x!==id);
+    refreshLight();
+  }
+  if(el.dataset.num || el.dataset.field === 'sig.custom') render();
+  if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+});
+
+render();
+</script>
+</body>
+</html>
