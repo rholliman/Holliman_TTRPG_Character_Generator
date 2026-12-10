@@ -3,981 +3,909 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hunter: The Reckoning — Vigil Intake</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<title>Hunter: The Reckoning · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Hunter: The Reckoning character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/permanent-marker@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/special-elite@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
 <style>
-  :root{
-    --void:#0c0908;
-    --panel:#171110;
-    --line: rgba(184,147,74,0.16);
-    --blood:#9a1b2f;
-    --blood-bright:#c22a3f;
-    --gold:#b8934a;
-    --bone:#e9ddc9;
-    --dim:#8e7c6c;
-  }
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0;
-    background:var(--void);
-    color:var(--bone);
-    font-family:'EB Garamond', serif;
-    min-height:100%;
-  }
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
 
-  .grain{
-    position:fixed; inset:0; z-index:6; pointer-events:none;
-    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 2px, transparent 4px);
-    mix-blend-mode:overlay;
-  }
-  .vignette{
-    position:fixed; inset:0; z-index:5; pointer-events:none;
-    background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.92) 100%);
-  }
-  .candleflicker{
-    position:fixed; inset:0; z-index:0; pointer-events:none;
-    background: radial-gradient(ellipse at 50% 10%, rgba(154,27,47,0.14), transparent 60%);
-    animation: flicker 6s ease-in-out infinite;
-  }
-  @keyframes flicker{
-    0%,100%{ opacity:0.9; } 45%{ opacity:0.6; } 50%{ opacity:1; } 78%{ opacity:0.7; }
-  }
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
 
-  main{
-    position:relative; z-index:10;
-    max-width:840px;
-    margin:0 auto;
-    padding:6vh 5vw 10vh;
-  }
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
 
-  h1.title{
-    font-family:'Cinzel', serif;
-    font-weight:800;
-    font-size:clamp(1.3rem, 4vw, 2.2rem);
-    text-align:center;
-    letter-spacing:0.05em;
-    color:var(--bone);
-    text-shadow: 0 0 14px rgba(154,27,47,0.55);
-    margin:0 0 0.4rem;
-    line-height:1.4;
-  }
-  .eyebrow{
-    text-align:center;
-    font-family:'Cinzel', serif;
-    font-size:0.8rem;
-    letter-spacing:0.22em;
-    text-transform:uppercase;
-    color:var(--gold);
-    margin-bottom:2.6rem;
-  }
-  .divider{
-    text-align:center;
-    color:var(--blood);
-    letter-spacing:0.5em;
-    font-size:0.9rem;
-    margin:0 0 2.4rem;
-    opacity:0.8;
-  }
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
 
-  .directive{
-    background:rgba(23,17,16,0.85);
-    border:1px solid var(--line);
-    border-top:2px solid var(--blood);
-    padding:1.3rem 1.5rem;
-    margin-bottom:1.8rem;
-  }
-  .directive h2{
-    font-family:'Cinzel', serif;
-    font-size:1.05rem;
-    letter-spacing:0.06em;
-    color:var(--gold);
-    margin:0 0 0.6rem;
-    text-transform:uppercase;
-  }
-  .directive p{
-    margin:0 0 0.7rem;
-    font-size:0.98rem;
-    line-height:1.75;
-    color:var(--bone);
-  }
-  .directive p:last-child{ margin-bottom:0; }
-  .directive em{ color:var(--blood-bright); font-style:italic; }
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
 
-  section.card{
-    background:rgba(23,17,16,0.78);
-    border:1px solid var(--line);
-    padding:1.6rem 1.6rem 1.8rem;
-    margin-bottom:1.5rem;
-  }
-  section.card h3{
-    font-family:'Cinzel', serif;
-    font-size:1.15rem;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    margin:0 0 0.4rem;
-    color:var(--gold);
-  }
-  section.card .helper{
-    font-size:0.92rem;
-    color:var(--dim);
-    line-height:1.7;
-    margin-bottom:1rem;
-  }
-  section.card .helper em{ color:var(--blood-bright); font-style:italic; }
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
 
-  label.field-label{
-    display:block;
-    font-size:0.8rem;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    color:var(--dim);
-    margin-bottom:0.35rem;
-  }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
 
-  input[type="text"], textarea, select{
-    width:100%;
-    padding:0.7rem 0.85rem;
-    border-radius:2px;
-    border:1px solid var(--line);
-    background:rgba(0,0,0,0.25);
-    color:var(--bone);
-    font-family:'EB Garamond', serif;
-    font-size:1rem;
-  }
-  input[type="text"]{ margin-bottom:1.1rem; }
-  textarea{ resize:vertical; min-height:95px; line-height:1.6; }
-  input:focus, textarea:focus, select:focus{ outline:1px solid var(--blood-bright); outline-offset:1px; }
-  select option{ background:var(--panel); color:var(--bone); }
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
 
-  .examples{
-    background:rgba(0,0,0,0.2);
-    border-left:3px solid var(--gold);
-    padding:0.8rem 1rem;
-    font-size:0.9rem;
-    line-height:1.75;
-    color:var(--bone);
-    margin-bottom:1.1rem;
-  }
-  .examples strong{ color:var(--gold); }
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
 
-  .archetype-grid{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:0.9rem;
-  }
-  @media (max-width:640px){ .archetype-grid{ grid-template-columns:1fr; } }
-  .arch-opt{
-    display:flex; gap:0.6rem; align-items:flex-start;
-    background:rgba(0,0,0,0.2);
-    border:1px solid var(--line);
-    padding:0.7rem 0.8rem;
-    font-size:0.88rem; line-height:1.55;
-  }
-  .arch-opt input{ margin-top:0.25rem; accent-color:var(--blood-bright); }
-  .arch-opt .name{ color:var(--gold); font-weight:700; display:block; letter-spacing:0.02em; }
-  .arch-opt .sub{ color:var(--dim); font-size:0.84rem; }
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
 
-  .cat-priority{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:1rem;
-    margin-bottom:1.3rem;
-  }
-  @media (max-width:640px){ .cat-priority{ grid-template-columns:1fr; } }
-  .cat-priority div{ display:flex; flex-direction:column; }
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
 
-  .attr-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
-    gap:1rem;
-  }
-  .attr-block{
-    background:rgba(0,0,0,0.2);
-    border:1px solid var(--line);
-    padding:0.7rem 0.8rem;
-  }
-  .attr-block label{
-    font-size:0.82rem;
-    color:var(--gold);
-    letter-spacing:0.03em;
-    display:block;
-    margin-bottom:0.4rem;
-  }
-  .attr-block input[type="number"]{
-    width:100%;
-    padding:0.4rem;
-    background:rgba(0,0,0,0.35);
-    border:1px solid var(--line);
-    color:var(--bone);
-    font-family:'EB Garamond', serif;
-    font-size:1.1rem;
-    text-align:center;
-  }
-  .cat-group{ margin-bottom:1.4rem; }
-  .cat-group h4{
-    font-family:'Cinzel', serif;
-    font-size:0.85rem;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    color:var(--blood-bright);
-    margin:0 0 0.6rem;
-  }
-  .points-counter{
-    font-size:0.88rem;
-    color:var(--gold);
-    margin-top:0.6rem;
-  }
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
 
-  .check-list, .radio-list{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:0.55rem 1rem;
-  }
-  @media (max-width:640px){ .check-list, .radio-list{ grid-template-columns:1fr; } }
-  .opt{
-    display:flex; align-items:flex-start; gap:0.55rem;
-    background:rgba(0,0,0,0.2);
-    border:1px solid var(--line);
-    padding:0.55rem 0.7rem;
-    font-size:0.88rem; line-height:1.55;
-  }
-  .opt input{ margin-top:0.2rem; accent-color:var(--blood-bright); flex-shrink:0; }
-  .opt.negative input{ accent-color:var(--blood); }
-  .opt .opt-title{ color:var(--bone); font-weight:700; display:block; }
-  .opt .opt-sub{ color:var(--dim); font-size:0.82rem; }
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
 
-  .counter{ font-size:0.82rem; color:var(--gold); margin:0.6rem 0 0; }
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
 
-  .q-block{ margin-bottom:1rem; }
-  .q-block label{
-    display:block; font-size:0.9rem; color:var(--gold);
-    margin-bottom:0.4rem; line-height:1.5;
-  }
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
 
-  .derived-row{
-    display:flex; gap:1.5rem; flex-wrap:wrap;
-    background:rgba(0,0,0,0.2);
-    border:1px solid var(--line);
-    padding:0.9rem 1.1rem;
-    margin-top:1rem;
-  }
-  .derived-row div{ font-size:0.9rem; color:var(--bone); }
-  .derived-row strong{ color:var(--gold); display:block; font-family:'Cinzel', serif; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.2rem; }
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
 
-  .cta-row{
-    display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; margin-top:2rem;
-  }
-  button.cta{
-    font-family:'Cinzel', serif;
-    font-weight:600;
-    font-size:0.92rem;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    padding:0.85rem 1.6rem;
-    border:2px solid var(--blood-bright);
-    background:rgba(154,27,47,0.12);
-    color:var(--bone);
-    cursor:pointer;
-    transition:transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  button.cta:hover{ transform:translateY(-2px); box-shadow:0 0 22px -2px rgba(154,27,47,0.6); }
-  button.cta.secondary{ border-color:var(--gold); background:rgba(184,147,74,0.12); }
-  button.cta.secondary:hover{ box-shadow:0 0 22px -2px rgba(184,147,74,0.6); }
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
 
-  #formStatus{ text-align:center; font-size:0.9rem; color:var(--gold); margin-top:1rem; min-height:1.2rem; }
-  .email-note{
-    text-align:center; font-size:0.8rem; color:var(--dim);
-    max-width:540px; margin:0.8rem auto 0; line-height:1.65;
-  }
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
 
-  footer{
-    position:relative; z-index:10; text-align:center;
-    font-family:'Cinzel', serif;
-    font-size:0.78rem; letter-spacing:0.16em; color:var(--dim);
-    padding-bottom:4vh; text-transform:uppercase;
-  }
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Hunter: The Reckoning ===== */
+:root{
+  --bg:#0b0a0a; --panel:rgba(18,16,16,.92); --line:rgba(200,20,20,.45);
+  --accent:#e01b1b; --accent2:#ff5a4f; --accent3:#d9d9d9;
+  --text:#f1f1f1; --muted:#9a9a9a; --soft:#c9c9c9; --ok:#e8e8e8;
+  --btn-text:#fff; --input-bg:rgba(255,255,255,.04); --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.14);
+  --sel-bg:rgba(224,27,27,.12); --opt-bg:#1a1515; --focus:#ff5a4f;
+  --font-head:"Oswald", Impact, sans-serif; --font-body:"Barlow", Arial, sans-serif; --font-mono:"Special Elite", monospace;
+  --head-case:uppercase; --head-spacing:.06em; --head-glow:2px 2px 0 #000; --head-color:#fff;
+  --brand-color:#fff; --brand-spacing:.04em; --brand-glow:3px 3px 0 #000; --radius-panel:4px; --radius-btn:4px; --topbar:rgba(0,0,0,.8);
+}
+.brand h1{font-family:"Permanent Marker", cursive; font-weight:400; font-size:1.7rem; transform:rotate(-1deg)}
+.panel h2{font-family:"Permanent Marker", cursive; font-weight:400; text-transform:none; font-size:1.9rem; letter-spacing:.01em; transform:rotate(-.6deg); transform-origin:left}
+.bgfx{background:
+  linear-gradient(112deg, transparent 72%, rgba(170,10,10,.35) 72.3%, rgba(110,0,0,.15) 72.8%, transparent 73.2%),
+  linear-gradient(112deg, transparent 75.5%, rgba(170,10,10,.3) 75.8%, rgba(110,0,0,.12) 76.2%, transparent 76.6%),
+  linear-gradient(112deg, transparent 79%, rgba(170,10,10,.25) 79.2%, rgba(110,0,0,.1) 79.6%, transparent 80%),
+  radial-gradient(ellipse at 10% 110%, rgba(120,0,0,.45), transparent 55%), #0b0a0a}
+.rail .st.done{background:#e8e8e8; border-color:#e8e8e8; color:#000}
+.choice.sel{box-shadow:0 0 0 1px var(--accent), 0 0 26px rgba(224,27,27,.3)}
+.choice .ttl{letter-spacing:.06em}
+.btn.primary{color:#fff}
+.dotpick{display:flex; gap:5px}
+.dotpick button{width:22px; height:22px; border-radius:50%; border:2px solid #bbb; background:transparent; cursor:pointer; padding:0}
+.dotpick button.on{background:var(--accent); border-color:var(--accent)}
+.dotpick button:hover{border-color:#fff}
+.dotpick button.zero{border-radius:4px; width:22px; border-style:dashed; color:#888; font-size:.7rem; line-height:18px}
+.hgrid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px}
+.hcol{border:1px solid var(--card-line); border-radius:4px; padding:10px 12px; background:var(--card)}
+.hcol h5{margin:0 0 .5rem; font-family:var(--font-head); text-transform:uppercase; letter-spacing:.1em; color:var(--accent2); font-size:.95rem}
+.hrow{display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.25rem 0; border-bottom:1px dashed rgba(255,255,255,.08)}
+.hrow:last-child{border-bottom:0}
+.hrow span small{display:block; color:var(--muted); font-size:.78rem; line-height:1.2}
+.need{display:flex; gap:.5rem; flex-wrap:wrap; margin:.4rem 0 1rem}
+.need .chip.ok{border-color:#9be39b; color:#9be39b}
+@media (max-width:920px){ .hgrid{grid-template-columns:1fr} }
+
+/* ---------- Hunter sheet ---------- */
+.hsheet{font-family:"Barlow", Arial, sans-serif; color:#111}
+.hsheet .sh{border:2px solid #111; height:100%; display:flex; flex-direction:column}
+.hsheet .top{display:flex; justify-content:space-between; align-items:center; padding:6px 12px; border-bottom:2px solid #111; flex:none}
+.hsheet .top .t{font-family:"Permanent Marker", cursive; font-size:28px; letter-spacing:.02em}
+.hsheet .top .t small{font-family:"Oswald", sans-serif; font-size:13px; letter-spacing:.3em; margin-left:6px}
+.hsheet .top .s{font-family:"Oswald", sans-serif; font-size:10px; letter-spacing:.3em; color:#555}
+.hsheet .lbl{font-family:"Oswald", sans-serif; font-size:8.5px; letter-spacing:.2em; text-transform:uppercase; color:#555}
+.hsheet .f{font-family:"Courier Prime", monospace; font-size:11.5px; border-bottom:1px solid #999; min-height:17px; line-height:17px}
+.hsheet .id{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px 14px; padding:6px 12px 8px; border-bottom:2px solid #111; flex:none}
+.hsheet .sec{font-family:"Oswald", sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; text-align:center; background:#111; color:#fff; padding:2px 0; flex:none}
+.hsheet .tri{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 14px; padding:5px 12px 6px; flex:none}
+.hsheet .tri h6{margin:2px 0 3px; font-family:"Oswald", sans-serif; font-size:10px; letter-spacing:.25em; text-align:center; color:#333}
+.hsheet .tr{display:flex; justify-content:space-between; align-items:center; font-size:11px; line-height:17px}
+.hsheet .tr .sp{flex:1; font-family:"Courier Prime", monospace; font-size:9px; color:#333; padding:0 4px; text-align:right; white-space:nowrap; overflow:hidden}
+.hsheet .d{display:flex; gap:2px; flex:none}
+.hsheet .d i{width:9px; height:9px; border-radius:50%; border:1.2px solid #111; display:inline-block}
+.hsheet .d i.on{background:#111}
+.hsheet .bottom{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:2px solid #111; flex:1; min-height:0}
+.hsheet .bcol{border-right:2px solid #111; padding:6px 10px; display:flex; flex-direction:column; gap:6px; min-height:0}
+.hsheet .bcol:last-child{border-right:0}
+.hsheet .bcol h6{margin:0; font-family:"Oswald", sans-serif; font-size:11px; letter-spacing:.25em; border-bottom:1.5px solid #111}
+.hsheet .box{display:flex; gap:3px; flex-wrap:wrap; margin-top:3px}
+.hsheet .box i{width:14px; height:14px; border:1.3px solid #111; display:inline-block}
+.hsheet .box i.off{background:#ccc; border-color:#999}
+.hsheet .txt{font-family:"Courier Prime", monospace; font-size:10.5px; line-height:15px; white-space:pre-wrap}
+.hsheet .foot{height:20px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; border-top:2px solid #111; font-family:"Oswald", sans-serif; font-size:8.5px; letter-spacing:.2em; color:#444; flex:none}
+
 </style>
 </head>
-<body>
-
-<div class="candleflicker"></div>
-<div class="vignette"></div>
-<div class="grain"></div>
-
-<main>
-  <h1 class="title">Hunter: The Reckoning</h1>
-  <p class="eyebrow">Fifth Edition · Vigil Intake</p>
-  <p class="divider">✦ ✦ ✦</p>
-
-  <div class="directive">
-    <h2>What You're Walking Into</h2>
-    <p>
-      You are not a vampire, not a werewolf, not a mage. You are just a person — a nurse, a
-      mechanic, a grad student, a bartender — who saw something that shouldn't exist and couldn't
-      un-see it. No one gave you powers. No one is coming to save you. What you have is grit,
-      whatever gear you can get your hands on, and the other people who saw it too.
-    </p>
-    <p>
-      That shared mission is called <em>the Vigil</em>, and the small group you carry it out with
-      is your <em>cell</em>. Hunting monsters as an ordinary human is not a fair fight, and this
-      game is built to make sure you feel that. Every session is a negotiation between how far
-      you're willing to go and how much of yourself you're willing to lose to go there.
-    </p>
+<body class="hunter">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>HUNTER: The Reckoning</h1><p>Cell intake · 5th edition · trust no one</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
   </div>
-
-  <div class="directive">
-    <h2>How the Dice Work</h2>
-    <p>
-      Roll a pool of ten-sided dice equal to the relevant Attribute plus Skill. Any die that comes
-      up 6 or higher is a success; you need enough successes to beat the difficulty your GM sets.
-    </p>
-    <p>
-      Your Creed lets you add bonus <em>Desperation dice</em> in situations that fit how you hunt.
-      They're powerful, but risky — for every 1 that comes up on a Desperation die, your cell's
-      <em>Danger</em> rating climbs, meaning your quarry gets more aware and more dangerous. And if
-      you fail a roll even after spending Desperation dice, you fall into <em>Despair</em> and lose
-      access to them entirely — until something tied to your <em>Drive</em>, your core reason for
-      hunting, pulls you back.
-    </p>
-  </div>
-
-  <!-- CREED -->
-  <section class="card">
-    <h3>Choose Your Creed</h3>
-    <p class="helper">
-      Your Creed isn't a superpower or a faction badge — it's your method. It determines exactly
-      when you're allowed to spend Desperation dice.
-    </p>
-    <div class="archetype-grid" id="creedGrid"></div>
-  </section>
-
-  <!-- CONCEPT -->
-  <section class="card">
-    <h3>Who Are They?</h3>
-    <label class="field-label" for="charName">Hunter's Name</label>
-    <input type="text" id="charName" placeholder="e.g. Denise Ocampo, night-shift ER nurse">
-
-    <label class="field-label" for="charConcept">Character Concept</label>
-    <div class="examples">
-      <strong>Your concept is your life before this, plus what it's become.</strong> A few examples:<br>
-      • ER nurse who now stitches up wounds she can't explain to anyone<br>
-      • Retired cop who never stopped noticing what didn't add up<br>
-      • College kid whose roommate vanished and everyone else forgot she existed<br>
-      • Pastor whose faith got a lot more literal one night<br>
-      • Mechanic who fixes cars for the cell because it's the one thing that still makes sense
-    </div>
-    <input type="text" id="charConcept" placeholder="e.g. A night-shift ER nurse who's stopped asking her patients follow-up questions">
-
-    <label class="field-label" for="driveText" style="margin-top:0.4rem; display:block;">Drive</label>
-    <div class="examples">
-      <strong>Your Drive is the real reason you keep doing this.</strong> A few examples:<br>
-      • Vengeance — someone or something took from you, and you intend to make that even<br>
-      • Curiosity — you need to understand what's actually out there, whatever it costs<br>
-      • Redemption — you failed someone once, and this is how you live with it<br>
-      • Duty — you made a promise, to a person, a faith, or an institution<br>
-      • Protection — there's a person or a place you've sworn will not be next
-    </div>
-    <input type="text" id="driveText" placeholder="e.g. Redemption — she couldn't save her brother, so she saves strangers instead">
-  </section>
-
-  <!-- ATTRIBUTES -->
-  <section class="card">
-    <h3>Attributes</h3>
-    <p class="helper">
-      Attributes come in three groups: Physical, Social, and Mental. Rank the groups below —
-      your top priority gets <strong>6 dots</strong> to spread among its three Attributes, your
-      second gets <strong>4</strong>, your third gets <strong>3</strong>. Every Attribute starts at
-      1 automatically, and none can go above 4 at creation.
-    </p>
-    <div class="cat-priority" id="attrPriority"></div>
-    <div id="attrGroups"></div>
-  </section>
-
-  <!-- SKILLS -->
-  <section class="card">
-    <h3>Skills</h3>
-    <p class="helper">
-      Skills work the same way. Rank Physical, Social, and Mental again (you can rank them
-      differently than you did for Attributes) — top priority gets <strong>11 dots</strong>,
-      second gets <strong>7</strong>, third gets <strong>4</strong>. Skills start at 0, and none
-      can go above 3 at creation.
-    </p>
-    <div class="cat-priority" id="skillPriority"></div>
-    <div id="skillGroups"></div>
-    <label class="field-label" style="margin-top:1.2rem; display:block;" for="specialtiesText">
-      Specialties (up to 3 — a specific edge within a Skill you already have, e.g. "Firearms: Pistols" or "Investigation: Crime Scenes")
-    </label>
-    <input type="text" id="specialtiesText" placeholder="e.g. Medicine: Trauma, Streetwise: Occult Underground, Drive: Evasive Maneuvers">
-    <div class="derived-row" id="derivedStats"></div>
-  </section>
-
-  <!-- EDGES -->
-  <section class="card">
-    <h3>Edges &amp; Perks</h3>
-    <p class="helper">
-      Edges are your practical advantages as a Hunter. Choose <strong>2 Edges</strong>, or choose
-      <strong>1 Edge</strong> and write a Perk describing how you've specialized it — either
-      works.
-    </p>
-    <div class="check-list" id="edgeList"></div>
-    <div class="counter" id="edgeCounter">0 / 2 selected</div>
-    <label class="field-label" style="margin-top:1.2rem; display:block;" for="perkText">
-      Perk (optional — describe how you've specialized one of your Edges)
-    </label>
-    <input type="text" id="perkText" placeholder="e.g. Arsenal, specialized: always has exactly the gun this job needs">
-  </section>
-
-  <!-- MERITS/FLAWS -->
-  <section class="card">
-    <h3>Advantages</h3>
-    <p class="helper">
-      You have <strong>7 dots</strong> to spend on Advantages that support your life as a Hunter.
-      You can also take up to <strong>2 dots</strong> of Flaws for extra depth (and extra trouble).
-    </p>
-    <div class="attr-grid" id="advGrid"></div>
-    <div class="points-counter" id="advCounter">Points remaining: 7</div>
-
-    <p class="helper" style="margin-top:1.3rem;">Flaws — pick up to 2 dots' worth:</p>
-    <div class="check-list" id="flawList"></div>
-    <div class="counter" id="flawCounter">0 / 2 points selected</div>
-  </section>
-
-  <!-- TOUCHSTONE -->
-  <section class="card">
-    <h3>Touchstone</h3>
-    <p class="helper">
-      A person, place, or routine that still keeps your Hunter connected to their humanity. If
-      they lose it, they lose more than comfort — they risk losing themselves to the Vigil.
-    </p>
-    <div class="examples">
-      <strong>A few ideas:</strong> a little sister who still thinks you're just tired all the time ·
-      Sunday dinner with your parents · a dog who doesn't care what you saw last night ·
-      the community garden you still show up to water · an old friend who has no idea any of this is real
-    </div>
-    <textarea id="touchstoneText" placeholder="e.g. Her nephew Marcus, age 9 — she babysits every Thursday and refuses to miss it, no matter what's hunting her."></textarea>
-  </section>
-
-  <!-- BACKGROUND QUESTIONS -->
-  <section class="card">
-    <h3>A Few Questions</h3>
-    <p class="helper">Short answers are fine — these give your GM (and you) something to build on.</p>
-    <div id="questionBlock"></div>
-  </section>
-
-  <!-- GEAR -->
-  <section class="card">
-    <h3>Gear</h3>
-    <p class="helper">Nothing fancy — this is what an ordinary person can actually get their hands on.</p>
-    <label class="field-label" for="weaponSelect">Primary Weapon</label>
-    <select id="weaponSelect">
-      <option value="">— choose a weapon —</option>
-      <option value="Kitchen knife or utility blade">Kitchen knife or utility blade</option>
-      <option value="Baseball bat or crowbar">Baseball bat or crowbar</option>
-      <option value="Pepper spray / stun gun">Pepper spray / stun gun</option>
-      <option value="Hunting rifle">Hunting rifle</option>
-      <option value="Handgun (legally owned)">Handgun (legally owned)</option>
-      <option value="Handgun (not legally owned)">Handgun (not legally owned)</option>
-      <option value="Improvised weapon (whatever's nearby)">Improvised weapon (whatever's nearby)</option>
-    </select>
-
-    <p class="helper" style="margin-top:1.1rem;">Gear — pick up to 4:</p>
-    <div class="check-list" id="gearList"></div>
-    <div class="counter" id="gearCounter">0 / 4 selected</div>
-  </section>
-
-  <section class="card">
-    <h3>Send It In</h3>
-    <label class="field-label" for="studentEmail">Your Email (optional — we'll CC you a copy)</label>
-    <input type="text" id="studentEmail" placeholder="e.g. jsmith12@go.tarleton.edu">
-  </section>
-
-  <div class="cta-row">
-    <button class="cta" id="generateBtn">Download PDF Character Sheet</button>
-    <button class="cta secondary" id="emailBtn">Email My Character</button>
-  </div>
-  <p class="email-note">
-    "Email My Character" opens your email app addressed to Dr. Holliman, with a text summary
-    pre-filled and, if you entered your email above, CC'd to you as well. Browsers won't let a
-    webpage silently attach a file to an email for security reasons — download the PDF first,
-    then attach it before you hit send.
-  </p>
-  <div id="formStatus"></div>
-</main>
-
-<footer>The Vigil does not end. It only changes hands.</footer>
-
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>// CASE FILE</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Hunter: The Reckoning 5th Edition is published by Renegade Game Studios under license from Paradox Interactive. Descriptions here are short summaries written for class use; see the core book for Edges, Perks, Advantages, and Flaws in full.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
-  // ---------- CREEDS ----------
-  const CREEDS = [
-    {t:"Entrepreneurial", s:"Desperation dice when building, repairing, or improvising gear on a hunt."},
-    {t:"Faithful", s:"Desperation dice in any direct confrontation — physical or otherwise — with the supernatural."},
-    {t:"Inquisitive", s:"Desperation dice when digging up information or occult knowledge."},
-    {t:"Martial", s:"Desperation dice in physical conflict — combat, chases, anything requiring force."},
-    {t:"Underground", s:"Desperation dice when being stealthy, deceptive, or working an angle."}
-  ];
-  const creedGrid = document.getElementById("creedGrid");
-  CREEDS.forEach((c,i)=>{
-    creedGrid.innerHTML += `<label class="arch-opt" for="creed${i}">
-      <input type="radio" name="creed" id="creed${i}" value="${c.t}">
-      <span><span class="name">${c.t}</span><span class="sub">${c.s}</span></span>
-    </label>`;
-  });
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
-  // ---------- ATTRIBUTES ----------
-  const ATTR_CATS = {
-    Physical: ["Strength","Dexterity","Stamina"],
-    Social: ["Charisma","Manipulation","Composure"],
-    Mental: ["Intelligence","Wits","Resolve"]
-  };
-  buildPriorityAndGroups("attrPriority", "attrGroups", ATTR_CATS, [6,4,3], 4, 1, "attr");
+let S = null;      // current character state
+let CFG = null;    // system config
 
-  // ---------- SKILLS ----------
-  const SKILL_CATS = {
-    Physical: ["Athletics","Brawl","Craft","Drive","Firearms","Larceny","Melee","Stealth","Survival"],
-    Social: ["Animal Ken","Etiquette","Insight","Intimidation","Leadership","Performance","Persuasion","Streetwise","Subterfuge"],
-    Mental: ["Academics","Awareness","Finance","Investigation","Medicine","Occult","Politics","Science","Technology"]
-  };
-  buildPriorityAndGroups("skillPriority", "skillGroups", SKILL_CATS, [11,7,4], 3, 0, "skill");
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
 
-  function buildPriorityAndGroups(prioId, groupId, cats, pools, cap, base, prefix){
-    const prioWrap = document.getElementById(prioId);
-    const catNames = Object.keys(cats);
-    catNames.forEach(cat=>{
-      prioWrap.innerHTML += `<div>
-        <label class="field-label">${cat}</label>
-        <select data-priocat="${cat}" data-prefix="${prefix}">
-          <option value="">— rank —</option>
-          <option value="0">Primary (${pools[0]} dots)</option>
-          <option value="1">Secondary (${pools[1]} dots)</option>
-          <option value="2">Tertiary (${pools[2]} dots)</option>
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
         </select>
-      </div>`;
-    });
-
-    const groupWrap = document.getElementById(groupId);
-    catNames.forEach(cat=>{
-      let block = `<div class="cat-group" data-catgroup="${cat}" data-prefix="${prefix}">
-        <h4>${cat} <span class="points-counter" data-catcounter="${cat}-${prefix}">(rank this category above)</span></h4>
-        <div class="attr-grid">`;
-      cats[cat].forEach(item=>{
-        const id = `${prefix}-${item.replace(/[^a-z0-9]/gi,"")}`;
-        block += `<div class="attr-block">
-          <label for="${id}">${item}</label>
-          <input type="number" id="${id}" min="${base}" max="${cap}" value="${base}" data-item="${item}" data-cat="${cat}" data-prefix2="${prefix}">
-        </div>`;
-      });
-      block += `</div></div>`;
-      groupWrap.innerHTML += block;
-    });
-
-    function refresh(){
-      const priorities = {};
-      document.querySelectorAll(`select[data-prefix="${prefix}"]`).forEach(sel=>{
-        if(sel.value !== "") priorities[sel.dataset.priocat] = parseInt(sel.value,10);
-      });
-      // enforce uniqueness of ranks
-      const used = Object.values(priorities);
-      const dupe = used.length !== new Set(used).size;
-
-      catNames.forEach(cat=>{
-        const rankIdx = priorities[cat];
-        const pool = (rankIdx !== undefined && !dupe) ? pools[rankIdx] : null;
-        const counterEl = document.querySelector(`[data-catcounter="${cat}-${prefix}"]`);
-        const inputs = Array.from(document.querySelectorAll(`input[data-cat="${cat}"][data-prefix2="${prefix}"]`));
-        const spent = inputs.reduce((sum,el)=> sum + (parseInt(el.value||base,10) - base), 0);
-        if(pool === null){
-          counterEl.textContent = dupe ? "(each rank can only be used once)" : "(rank this category above)";
-          counterEl.style.color = "var(--blood-bright)";
-        } else {
-          const remaining = pool - spent;
-          counterEl.textContent = `(${remaining} of ${pool} dots remaining)`;
-          counterEl.style.color = remaining < 0 ? "var(--blood-bright)" : "var(--gold)";
-        }
-      });
-      if(prefix === "attr") refreshDerived();
-    }
-
-    document.querySelectorAll(`select[data-prefix="${prefix}"]`).forEach(sel=>{
-      sel.addEventListener("change", refresh);
-    });
-    document.querySelectorAll(`input[data-prefix2="${prefix}"]`).forEach(el=>{
-      el.addEventListener("input", ()=>{
-        let v = parseInt(el.value||base,10);
-        if(v<base) v=base; if(v>cap) v=cap;
-        el.value = v;
-        refresh();
-      });
-    });
-    refresh();
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
   }
+};
 
-  function getAttrVal(name){
-    const id = `attr-${name.replace(/[^a-z0-9]/gi,"")}`;
-    const el = document.getElementById(id);
-    return el ? parseInt(el.value||1,10) : 1;
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
   }
-  function refreshDerived(){
-    const stamina = getAttrVal("Stamina");
-    const resolve = getAttrVal("Resolve");
-    const composure = getAttrVal("Composure");
-    const health = 3 + stamina;
-    const willpower = resolve + composure;
-    document.getElementById("derivedStats").innerHTML = `
-      <div><strong>Health</strong>${health} boxes</div>
-      <div><strong>Willpower</strong>${willpower} boxes</div>
-      <div><strong>Humanity</strong>7 (default)</div>
-    `;
-  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
 
-  // ---------- EDGES ----------
-  const EDGES = [
-    {t:"Arsenal", s:"Access to weapons — firearms and melee — most people can't legally get."},
-    {t:"Improvised Gear", s:"Can jury-rig useful tools and equipment out of whatever's on hand."},
-    {t:"Fleet of Foot", s:"Exceptionally fast on foot, in a chase or a fight."},
-    {t:"Cop Chatter", s:"Access to police scanners, contacts, or channels most civilians don't have."},
-    {t:"Interface", s:"A gift for digging up information through phones, computers, and networks."},
-    {t:"Sense the Unnatural", s:"Can feel when something inhuman is nearby, even before seeing it."},
-    {t:"Repel the Unnatural", s:"Faith or willpower alone can push back something monstrous."},
-    {t:"Drone Jockey", s:"Skilled at operating surveillance or combat drones remotely."},
-    {t:"Global Access", s:"Contacts, resources, or reach that extends well outside your hometown."},
-    {t:"Ordnance", s:"Know-how with explosives and heavy, dangerous equipment."}
-  ];
-  buildCheckboxes("edgeList", EDGES, "edge", 2, "edgeCounter", true);
-
-  // ---------- ADVANTAGES (7 dots) ----------
-  const ADVANTAGES = ["Resources","Allies","Contacts","Mentor","Safehouse","Cell Bond"];
-  const advGrid = document.getElementById("advGrid");
-  ADVANTAGES.forEach(a=>{
-    advGrid.innerHTML += `<div class="attr-block">
-      <label for="adv-${a.replace(/[^a-z0-9]/gi,"")}">${a}</label>
-      <input type="number" id="adv-${a.replace(/[^a-z0-9]/gi,"")}" min="0" max="4" value="0" data-adv="${a}">
-    </div>`;
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
   });
-  const advInputs = () => Array.from(document.querySelectorAll("[data-adv]"));
-  const ADV_POOL = 7;
-  function refreshAdv(){
-    const spent = advInputs().reduce((sum,el)=> sum + parseInt(el.value||0,10), 0);
-    const remaining = ADV_POOL - spent;
-    const counter = document.getElementById("advCounter");
-    counter.textContent = `Points remaining: ${remaining}`;
-    counter.style.color = remaining < 0 ? "var(--blood-bright)" : "var(--gold)";
-  }
-  advInputs().forEach(el=>{
-    el.addEventListener("input", ()=>{
-      let v = parseInt(el.value||0,10);
-      if(v<0) v=0; if(v>4) v=4;
-      el.value = v;
-      refreshAdv();
-    });
-  });
-  refreshAdv();
-
-  // ---------- FLAWS (up to 2 dots) ----------
-  const FLAWS = [
-    {t:"Enemy", s:"Someone — or something — is actively working against you.", cost:1},
-    {t:"Dark Secret", s:"Something from your past could ruin you if it came out.", cost:1},
-    {t:"Habit", s:"A dependency that occasionally gets in your way.", cost:1},
-    {t:"Short Fuse", s:"You lose your composure faster than most.", cost:1},
-    {t:"Stalked", s:"Something knows who you are and where to find you.", cost:2},
-    {t:"Notoriety", s:"People in the know have heard of you — not always a good thing.", cost:1}
-  ];
-  const flawWrap = document.getElementById("flawList");
-  FLAWS.forEach((f,i)=>{
-    flawWrap.innerHTML += `<label class="opt negative" for="flaw${i}">
-      <input type="checkbox" name="flaw" id="flaw${i}" value="${f.t}" data-cost="${f.cost}">
-      <span><span class="opt-title">${f.t} (${f.cost} dot${f.cost>1?"s":""})</span><span class="opt-sub"> — ${f.s}</span></span>
-    </label>`;
-  });
-  function refreshFlaws(){
-    const checked = Array.from(document.querySelectorAll('input[name="flaw"]:checked'));
-    const spent = checked.reduce((sum,el)=> sum + parseInt(el.dataset.cost,10), 0);
-    document.getElementById("flawCounter").textContent = `${spent} / 2 points selected`;
-    document.querySelectorAll('input[name="flaw"]').forEach(el=>{
-      if(!el.checked){
-        el.disabled = (spent + parseInt(el.dataset.cost,10)) > 2;
-      }
-    });
-  }
-  document.querySelectorAll('input[name="flaw"]').forEach(el=> el.addEventListener("change", refreshFlaws));
-  refreshFlaws();
-
-  // ---------- BACKGROUND QUESTIONS ----------
-  const QUESTIONS = [
-    {id:"q1", label:"What did they see that changed everything?"},
-    {id:"q2", label:"What does your Hunter do right before they break?"},
-    {id:"q3", label:"Who in the cell do they trust most, and why?"}
-  ];
-  const qWrap = document.getElementById("questionBlock");
-  QUESTIONS.forEach(q=>{
-    qWrap.innerHTML += `<div class="q-block">
-      <label for="${q.id}">${q.label}</label>
-      <textarea id="${q.id}" style="min-height:60px;"></textarea>
-    </div>`;
-  });
-
-  // ---------- GEAR ----------
-  const GEAR = [
-    "First aid kit","Flashlight","Burner phone","Lockpick set","Road flares",
-    "Salt / iron / holy water (your call)","Camera or recorder","Rope or zip ties",
-    "Police scanner","Notebook full of research"
-  ];
-  buildCheckboxes("gearList", GEAR, "gear", 4, "gearCounter");
-
-  // ---------- helpers ----------
-  function optHTML(name, id, title, sub, type){
-    return `<label class="opt" for="${id}">
-      <input type="${type}" name="${name}" id="${id}" value="${title.replace(/"/g,'&quot;')}">
-      <span><span class="opt-title">${title}</span>${sub ? `<span class="opt-sub"> — ${sub}</span>` : ""}</span>
-    </label>`;
-  }
-  function buildCheckboxes(containerId, items, groupName, max, counterId, hasSub){
-    const wrap = document.getElementById(containerId);
-    items.forEach((item,i)=>{
-      const title = hasSub ? item.t : item;
-      const sub = hasSub ? item.s : "";
-      wrap.innerHTML += optHTML(groupName, `${groupName}${i}`, title, sub, "checkbox");
-    });
-    const boxes = () => Array.from(wrap.querySelectorAll(`input[name="${groupName}"]`));
-    const counter = document.getElementById(counterId);
-    function update(){
-      const checked = boxes().filter(b=>b.checked);
-      counter.textContent = `${checked.length} / ${max} selected`;
-      boxes().forEach(b=>{ if(!b.checked) b.disabled = checked.length >= max; });
-    }
-    boxes().forEach(b=> b.addEventListener("change", update));
-    update();
-  }
-  function getChecked(name){
-    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(b=>b.value);
-  }
-  function getRadio(name){
-    const el = document.querySelector(`input[name="${name}"]:checked`);
-    return el ? el.value : "";
-  }
-
-  function collectCharacter(){
-    const attrs = {};
-    Object.values(ATTR_CATS).flat().forEach(a=>{ attrs[a] = getAttrVal(a); });
-    const skills = {};
-    Object.values(SKILL_CATS).flat().forEach(s=>{
-      const id = `skill-${s.replace(/[^a-z0-9]/gi,"")}`;
-      skills[s] = parseInt(document.getElementById(id).value||0,10);
-    });
-    const stamina = getAttrVal("Stamina"), resolve = getAttrVal("Resolve"), composure = getAttrVal("Composure");
-    return {
-      name: document.getElementById("charName").value.trim(),
-      concept: document.getElementById("charConcept").value.trim(),
-      drive: document.getElementById("driveText").value.trim(),
-      creed: getRadio("creed"),
-      attrs, skills,
-      specialties: document.getElementById("specialtiesText").value.trim(),
-      health: 3 + stamina,
-      willpower: resolve + composure,
-      edges: getChecked("edge"),
-      perk: document.getElementById("perkText").value.trim(),
-      advantages: ADVANTAGES.reduce((obj,a)=>{ obj[a]=parseInt(document.getElementById(`adv-${a.replace(/[^a-z0-9]/gi,"")}`).value||0,10); return obj; },{}),
-      flaws: getChecked("flaw"),
-      touchstone: document.getElementById("touchstoneText").value.trim(),
-      questions: QUESTIONS.map(q=>({label:q.label, val: document.getElementById(q.id).value.trim()})),
-      weapon: document.getElementById("weaponSelect").value,
-      gear: getChecked("gear"),
-      studentEmail: document.getElementById("studentEmail").value.trim()
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
     };
-  }
-
-  function validate(c){
-    const missing = [];
-    if(!c.name) missing.push("Hunter's Name");
-    if(!c.concept) missing.push("Character Concept");
-    if(!c.drive) missing.push("Drive");
-    if(!c.creed) missing.push("Creed");
-    if(c.edges.length < 1) missing.push("at least 1 Edge");
-    if(!c.touchstone) missing.push("Touchstone");
-    if(!c.weapon) missing.push("Primary Weapon");
-    return missing;
-  }
-
-  document.getElementById("generateBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){ status.textContent = "Still needed: " + missing.join(", "); return; }
-    status.textContent = "Compiling character sheet...";
-    buildPDF(c);
-    status.textContent = "Downloaded! Check your Downloads folder.";
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
   });
-
-  document.getElementById("emailBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){ status.textContent = "Still needed: " + missing.join(", "); return; }
-    const EMAIL_TO = "holliman@tarleton.edu";
-    const subject = encodeURIComponent(`Hunter: The Reckoning Character: ${c.name}`);
-    const body = encodeURIComponent(buildSummaryText(c));
-    const cc = c.studentEmail ? `&cc=${encodeURIComponent(c.studentEmail)}` : "";
-    window.location.href = `mailto:${EMAIL_TO}?subject=${subject}&body=${body}${cc}`;
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
   });
+}
 
-  function buildSummaryText(c){
-    const trainedSkills = Object.entries(c.skills).filter(([k,v])=>v>0);
-    return [
-      `HUNTER: THE RECKONING — CHARACTER SUMMARY`,
-      `Name: ${c.name}`,
-      `Concept: ${c.concept}`,
-      `Drive: ${c.drive}`,
-      `Creed: ${c.creed}`,
-      ``,
-      `ATTRIBUTES`,
-      ...Object.entries(c.attrs).map(([k,v])=>`  ${k}: ${v}`),
-      ``,
-      `SKILLS`,
-      ...trainedSkills.map(([k,v])=>`  ${k}: ${v}`),
-      c.specialties ? `Specialties: ${c.specialties}` : null,
-      ``,
-      `Health: ${c.health}   Willpower: ${c.willpower}   Humanity: 7 (default)`,
-      ``,
-      `Edges: ${c.edges.join(", ")}`,
-      c.perk ? `Perk: ${c.perk}` : null,
-      ``,
-      `Advantages: ` + Object.entries(c.advantages).filter(([k,v])=>v>0).map(([k,v])=>`${k} ${v}`).join(", "),
-      `Flaws: ${c.flaws.join(", ") || "—"}`,
-      ``,
-      `Touchstone: ${c.touchstone}`,
-      ``,
-      ...c.questions.map(q=>`${q.label}\n  ${q.val || "—"}`),
-      ``,
-      `Weapon: ${c.weapon}`,
-      `Gear: ${c.gear.join(", ") || "—"}`,
-      ``,
-      `(Full PDF character sheet attached — remember to attach the downloaded PDF before sending.)`
-    ].filter(line => line !== null).join("\n");
-  }
-
-  function buildPDF(c){
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit:"pt", format:"letter" });
-    const pageW = doc.internal.pageSize.getWidth();
-    let y = 50;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
 
-    doc.setFillColor(23,17,16);
-    doc.rect(0,0,pageW,70,"F");
-    doc.setTextColor(233,221,201);
-    doc.setFont("times","bold");
-    doc.setFontSize(20);
-    doc.text("HUNTER: THE RECKONING", pageW/2, 30, {align:"center"});
-    doc.setFontSize(10);
-    doc.setFont("times","normal");
-    doc.text("VIGIL SHEET  ·  CNSL 5339/6339", pageW/2, 48, {align:"center"});
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
 
-    doc.setTextColor(20,20,20);
-    y = 95;
-    doc.setFontSize(14);
-    doc.setFont("helvetica","bold");
-    doc.text(c.name, 50, y);
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text(`Creed: ${c.creed}`, pageW-50, y, {align:"right"});
-    y += 16;
-    doc.setFontSize(11);
-    doc.setFont("helvetica","italic");
-    doc.text(doc.splitTextToSize(c.concept, pageW-100), 50, y);
-    y += 20;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    doc.text(doc.splitTextToSize("Drive: " + c.drive, pageW-100), 50, y);
-    y += 26;
-
-    doc.setDrawColor(150,150,150);
-    doc.line(50,y,pageW-50,y);
-    y += 20;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("ATTRIBUTES", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    let col = 0, startY = y;
-    Object.entries(c.attrs).forEach(([k,v],i)=>{
-      const colX = 55 + (col * 170);
-      doc.text(`${k}: ${v}`, colX, y);
-      y += 14;
-      if((i+1) % 3 === 0){ col++; y = startY; }
-    });
-    y = startY + 3*14 + 10;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("SKILLS", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    const trainedSkills = Object.entries(c.skills).filter(([k,v])=>v>0);
-    if(trainedSkills.length){
-      col = 0; startY = y;
-      trainedSkills.forEach(([k,v],i)=>{
-        const colX = 55 + (col * 250);
-        doc.text(`${k}: ${v}`, colX, y);
-        y += 13;
-        if((i+1) % 9 === 0){ col++; y = startY; }
-      });
-      y = startY + Math.min(9, trainedSkills.length)*13 + 8;
-    } else { doc.text("—", 55, y); y += 13; }
-    if(c.specialties){
-      doc.text(doc.splitTextToSize("Specialties: " + c.specialties, pageW-110), 55, y); y += 15;
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
     }
-    y += 6;
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
 
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text(`HEALTH: ${c.health}    WILLPOWER: ${c.willpower}    HUMANITY: 7`, 50, y); y += 26;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("EDGES & PERK", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    doc.text(doc.splitTextToSize("Edges: " + c.edges.join(", "), pageW-110), 55, y); y += 15;
-    if(c.perk){ doc.text(doc.splitTextToSize("Perk: " + c.perk, pageW-110), 55, y); y += 15; }
-    y += 9;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("ADVANTAGES & FLAWS", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    const advText = Object.entries(c.advantages).filter(([k,v])=>v>0).map(([k,v])=>`${k} ${v}`).join(", ") || "—";
-    doc.text(doc.splitTextToSize("Advantages: " + advText, pageW-110), 55, y); y += 15;
-    doc.text(doc.splitTextToSize("Flaws: " + (c.flaws.join(", ") || "—"), pageW-110), 55, y); y += 24;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("TOUCHSTONE", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    let lines = doc.splitTextToSize(c.touchstone, pageW-110);
-    doc.text(lines, 55, y); y += 14*lines.length + 10;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("GEAR", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    doc.text(doc.splitTextToSize("Weapon: " + c.weapon, pageW-110), 55, y); y += 15;
-    doc.text(doc.splitTextToSize("Gear: " + (c.gear.join(", ") || "—"), pageW-110), 55, y); y += 24;
-
-    if(y > 680){ doc.addPage(); y = 50; }
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("BACKGROUND", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(9);
-    c.questions.forEach(q=>{
-      if(y > 700){ doc.addPage(); y = 50; }
-      doc.setFont("helvetica","bold");
-      doc.text(doc.splitTextToSize(q.label, pageW-110), 55, y);
-      y += 13;
-      doc.setFont("helvetica","normal");
-      const a = doc.splitTextToSize(q.val || "—", pageW-110);
-      doc.text(a, 55, y);
-      y += 13*a.length + 8;
-    });
-
-    doc.setFontSize(8);
-    doc.setTextColor(140,140,140);
-    doc.text("Generated for Therapeutic Applications of TTRPGs — Tarleton State University", pageW/2, 780, {align:"center"});
-
-    const fileName = c.name.replace(/[^a-z0-9]/gi,"_") || "hunter";
-    doc.save(`${fileName}_HunterTheReckoning.pdf`);
-  }
 </script>
+<script>
+/* ============ HUNTER: THE RECKONING 5E — data (summaries written for class use) ============ */
+const ATTRS = [
+  {g:'Physical', items:[['strength','Strength','Lifting, hitting, raw power.'],['dexterity','Dexterity','Coordination, agility, quick hands.'],['stamina','Stamina','Toughness and endurance.']]},
+  {g:'Social', items:[['charisma','Charisma','Charm and presence.'],['manipulation','Manipulation','Getting people to do what you want.'],['composure','Composure','Staying calm under pressure.']]},
+  {g:'Mental', items:[['intelligence','Intelligence','Knowledge and reasoning.'],['wits','Wits','Quick thinking and reactions.'],['resolve','Resolve','Focus and determination.']]}
+];
+const ATTR_IDS = ATTRS.flatMap(g=>g.items.map(i=>i[0]));
+const ATTR_NEED = {4:1, 3:3, 2:4, 1:1};
+const SKILLS = [
+  {g:'Physical', items:['Athletics','Brawl','Craft','Driving','Firearms','Larceny','Melee','Stealth','Survival']},
+  {g:'Social', items:['Animal Ken','Etiquette','Insight','Intimidation','Leadership','Performance','Persuasion','Streetwise','Subterfuge']},
+  {g:'Mental', items:['Academics','Awareness','Finance','Investigation','Medicine','Occult','Politics','Science','Technology']}
+];
+const SKILL_IDS = SKILLS.flatMap(g=>g.items);
+const SPEC_REQUIRED = ['Academics','Craft','Performance','Science'];
+const DISTS = [
+  {id:'jack', n:'Jack of All Trades', d:'A little bit of everything.', need:{3:1, 2:8, 1:10}},
+  {id:'balanced', n:'Balanced', d:'Solid in a few areas, competent in more.', need:{3:3, 2:5, 1:7}},
+  {id:'specialist', n:'Specialist', d:'Exceptional at one thing, narrow elsewhere.', need:{4:1, 3:3, 2:3, 1:3}}
+];
+const CREEDS = [
+  {n:'Entrepreneurial', d:'You fight the unnatural with ingenuity — schemes, gadgets, and business sense.', field:'Building, inventing, repairing'},
+  {n:'Faithful', d:'Belief and conviction are your weapons, whether in a god, a tradition, or a cause.', field:'Smiting, exorcising, banishing'},
+  {n:'Inquisitive', d:'You need to know. Research and investigation are how you hunt.', field:'Discovering, researching, investigating'},
+  {n:'Martial', d:'When it comes down to it, you are ready to fight — and win.', field:'Physical conflict'},
+  {n:'Underground', d:'You know how to move unseen, slip into places, and work the shadows.', field:'Subterfuge, hiding, infiltrating'}
+];
+const DRIVES = [
+  {n:'Curiosity', d:'You have to understand what\'s really out there.'},
+  {n:'Vengeance', d:'Something took someone from you, and it will pay.'},
+  {n:'Oath', d:'You swore to protect someone or something, and you keep your word.'},
+  {n:'Greed', d:'The monsters have things worth taking — money, secrets, power.'},
+  {n:'Pride', d:'You\'re the best at this, and you\'ll prove it.'},
+  {n:'Envy', d:'Part of you wants what the monsters have.'},
+  {n:'Atonement', d:'You failed someone once. You won\'t fail again.'}
+];
+const EDGES = [
+  {cat:'Assets', n:'Arsenal', d:'Reliable access to weapons beyond what an ordinary person could get.'},
+  {cat:'Assets', n:'Fleet', d:'Reliable access to vehicles when the hunt requires them.'},
+  {cat:'Assets', n:'Ordnance', d:'Access to explosives and the know-how to use them.'},
+  {cat:'Assets', n:'Library', d:'Books, archives, and databases that help you research your quarry.'},
+  {cat:'Assets', n:'Improvised Gear', d:'You can rig useful tools out of whatever is lying around.'},
+  {cat:'Aptitudes', n:'Global Access', d:'You can get into computer systems, networks, and records.'},
+  {cat:'Aptitudes', n:'Drone Jockey', d:'You operate drones for surveillance and more.'},
+  {cat:'Aptitudes', n:'Beast Whisperer', d:'Animals answer to you and can be trained to help.'},
+  {cat:'Aptitudes', n:'Turncoat', d:'You can pass as someone who works for the other side.'},
+  {cat:'Endowments', n:'Sense the Unnatural', d:'You can detect the presence of supernatural creatures.'},
+  {cat:'Endowments', n:'Repel the Unnatural', d:'You can drive supernatural creatures away from you.'},
+  {cat:'Endowments', n:'Thwart the Unnatural', d:'You can resist supernatural powers used against you.'},
+  {cat:'Endowments', n:'Artifact', d:'You possess an object with genuine supernatural power.'},
+  {cat:'Endowments', n:'Cleanse the Unnatural', d:'You can free people from supernatural influence.'},
+  {cat:'Endowments', n:'Great Destiny', d:'Fate itself seems to have plans for you.'},
+  {cat:'Endowments', n:'Unnatural Changes', d:'Something has changed you — you are not entirely human anymore.'}
+];
+const ADV_SUGGEST = ['Allies','Contacts','Fame','Influence','Linguistics','Looks','Mask','Resources','Retainers','Safe House'];
+const FLAW_SUGGEST = ['Adversary','Dark Secret','Destitute','Infamy','Illiterate','Addiction','Obsession','Shunned'];
 
+/* ============ state & derived ============ */
+function fresh(){
+  return {step:0, concept:'', ambition:'', desire:'', creed:null, drive:null, driveNote:'',
+    attrs:Object.fromEntries(ATTR_IDS.map(a=>[a,1])), dist:null, skills:Object.fromEntries(SKILL_IDS.map(s=>[s,0])),
+    specs:{Academics:'', Craft:'', Performance:'', Science:'', freeSkill:'', free:''},
+    edgeMode:null, edges:[null, null], perks:[{edge:'', name:''},{edge:'', name:''}],
+    advs:[{name:'', dots:0, note:''}], flaws:[{name:'', dots:0, note:''}],
+    touchstones:[{name:'', note:''}], name:'', chronicle:'', pronouns:''};
+}
+function counts(obj){ const c = {}; Object.values(obj).forEach(v=>{ if(v>0) c[v] = (c[v]||0)+1; }); return c; }
+function needMet(have, need){ return Object.keys(need).every(k=>(have[k]||0)===need[k]) && Object.keys(have).every(k=>need[k]!=null); }
+const health = () => (S.attrs.stamina||0) + 3;
+const willpower = () => (S.attrs.composure||0) + (S.attrs.resolve||0);
+const dist = () => DISTS.find(d=>d.id===S.dist) || null;
+const edgeCount = () => S.edgeMode==='2e1p' ? 2 : (S.edgeMode==='1e2p' ? 1 : 0);
+const perkCount = () => S.edgeMode==='2e1p' ? 1 : (S.edgeMode==='1e2p' ? 2 : 0);
+const chosenEdges = () => S.edges.slice(0, edgeCount()).filter(Boolean);
+const advDots = () => S.advs.reduce((a,x)=>a+(+x.dots||0),0);
+const flawDots = () => S.flaws.reduce((a,x)=>a+(+x.dots||0),0);
+const specNeeded = () => SPEC_REQUIRED.filter(s=>S.skills[s]>0);
+
+function needChips(have, need, unit){
+  return `<div class="need">${Object.keys(need).sort((a,b)=>b-a).map(k=>{ const h = have[k]||0; return `<span class="chip ${h===need[k]?'ok':(h>need[k]?'p':'a')}">${'●'.repeat(+k)} ${unit}: ${h}/${need[k]}</span>`; }).join('')}
+    ${Object.keys(have).filter(k=>need[k]==null).map(k=>`<span class="chip p">${'●'.repeat(+k)}: ${have[k]} not allowed</span>`).join('')}</div>`;
+}
+function dotPicker(kind, id, val, max, allowZero){
+  let h = `<span class="dotpick" role="group" aria-label="${esc(id)} rating">`;
+  if(allowZero) h += `<button class="zero" data-act="${kind}" data-arg="${esc(id)}:0" title="No dots" aria-label="0 dots">0</button>`;
+  for(let i=1;i<=max;i++) h += `<button class="${i<=val?'on':''}" data-act="${kind}" data-arg="${esc(id)}:${i}" aria-label="${i} dot${i>1?'s':''}"></button>`;
+  return h + '</span>';
+}
+
+/* ============ steps ============ */
+const STEPS = [
+  {id:'concept', label:'Concept', status:()=> (S.concept.trim() && S.ambition.trim() && S.desire.trim()) ? 'done' : ((S.concept.trim()||S.ambition.trim()||S.desire.trim()) ? 'warn' : 'todo'), render:()=> UI.head('Concept, ambition & desire', 'Hunters are ordinary people who learned the truth about the monsters — and chose to fight. Start with a one-line pitch, then your long-term <b>Ambition</b> and your short-term <b>Desire</b>.') +
+    `<div class="example">Concept examples: "Burned-out ER nurse who saw a patient's teeth change." "Retired cop who keeps a second case board in the basement."</div>` +
+    UI.text('concept', 'CONCEPT', {max:90, ph:'Who are you, in one line?'}) +
+    UI.text('ambition', 'AMBITION — a long-term goal you could actually achieve', {max:120, ph:'e.g. Find out what really killed my brother and expose it'}) +
+    UI.text('desire', 'DESIRE — something you want right now, this session', {max:120, ph:'e.g. Get my landlord off my back without losing the apartment'})},
+
+  {id:'creed', label:'Creed', status:()=> S.creed!=null ? 'done' : 'todo', render:()=> UI.head('Choose your creed', 'Your creed is <i>how</i> you hunt. It also sets when you can call on <b>Desperation dice</b> — extra dice the cell can add when the situation fits your creed.') + `
+    <div class="choice-grid">${CREEDS.map((c,i)=>`<button class="choice ${S.creed===i?'sel':''}" data-act="creed" data-arg="${i}"><span class="ttl">${c.n}</span><span class="body">${c.d}</span><span class="chips"><span class="chip c">Desperation: ${c.field}</span></span></button>`).join('')}</div>`},
+
+  {id:'drive', label:'Drive', status:()=> S.drive!=null ? 'done' : 'todo', render:()=> UI.head('Choose your drive', 'Your drive is <i>why</i> you hunt. When the cell falls into Despair, your drive is what pulls you back — your book describes exactly how each drive redeems you.') + `
+    <div class="choice-grid">${DRIVES.map((c,i)=>`<button class="choice ${S.drive===i?'sel':''}" data-act="drive" data-arg="${i}"><span class="ttl">${c.n}</span><span class="body">${c.d}</span></button>`).join('')}</div>
+    ${UI.text('driveNote', 'MAKE IT PERSONAL — what exactly drives you?', {max:120, ph:'e.g. The thing in the woods took my daughter in 2019.'})}`},
+
+  {id:'attributes', label:'Attributes', status:()=> needMet(counts(S.attrs), ATTR_NEED) ? 'done' : (ATTR_IDS.every(a=>S.attrs[a]===1) ? 'todo' : 'warn'), render:()=> UI.head('Assign attributes', 'Set one attribute at <b>4</b>, three at <b>3</b>, four at <b>2</b>, and one at <b>1</b>. Tap a dot to set the rating.') +
+    needChips(counts(S.attrs), ATTR_NEED, 'attributes') + `
+    <div class="hgrid">${ATTRS.map(g=>`<div class="hcol"><h5>${g.g}</h5>${g.items.map(([id,n,d])=>`<div class="hrow"><span>${n}<small>${d}</small></span>${dotPicker('attr', id, S.attrs[id], 4)}</div>`).join('')}</div>`).join('')}</div>
+    <div class="stats"><div class="stat"><div class="t">Health</div><div class="n">${health()}</div><div class="math">Stamina ${S.attrs.stamina} + 3</div></div>
+      <div class="stat"><div class="t">Willpower</div><div class="n">${willpower()}</div><div class="math">Composure ${S.attrs.composure} + Resolve ${S.attrs.resolve}</div></div></div>`},
+
+  {id:'skills', label:'Skills', status:()=> !dist() ? 'todo' : (needMet(counts(S.skills), dist().need) ? 'done' : 'warn'), render:()=> UI.head('Assign skills', 'First choose how you spread your skills, then tap dots to match the pattern. Skills you leave at zero you just aren\'t trained in.') + `
+    <div class="choice-grid">${DISTS.map(d=>`<button class="choice ${S.dist===d.id?'sel':''}" data-act="dist" data-arg="${d.id}"><span class="ttl">${d.n}</span><span class="body">${d.d}</span><span class="chips">${Object.keys(d.need).sort((a,b)=>b-a).map(k=>`<span class="chip c">${d.need[k]} × ${'●'.repeat(+k)}</span>`).join('')}</span></button>`).join('')}</div>
+    ${dist() ? `<h4>Your skills</h4>${needChips(counts(S.skills), dist().need, 'skills')}
+    <div class="hgrid">${SKILLS.map(g=>`<div class="hcol"><h5>${g.g}</h5>${g.items.map(s=>`<div class="hrow"><span>${s}</span>${dotPicker('skill', s, S.skills[s], dist().id==='specialist'?4:3, true)}</div>`).join('')}</div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small ghost" data-act="clearSkills">Clear skills</button></div>` : ''}`},
+
+  {id:'specialties', label:'Specialties', status:()=>{ if(!dist()) return 'todo'; const req = specNeeded().every(s=>S.specs[s].trim()); const free = S.specs.freeSkill && S.specs.free.trim(); return req && free ? 'done' : 'warn'; }, render:()=>{
+    if(!dist()) return UI.head('Specialties') + UI.needs('Assign your skills first.', 'skills');
+    const req = specNeeded();
+    const owned = SKILL_IDS.filter(s=>S.skills[s]>0);
+    return UI.head('Specialties', 'A specialty is a narrow focus inside a skill (Firearms: <i>shotguns</i>). If you have any dots in Academics, Craft, Performance, or Science, you get a free specialty in each. Then everyone gets <b>one more</b> free specialty in any skill they have.') +
+      (req.length ? req.map(s=>UI.text('specs.'+s, `${s.toUpperCase()} SPECIALTY (required)`, {max:40, ph: ({Academics:'e.g. History', Craft:'e.g. Carpentry', Performance:'e.g. Guitar', Science:'e.g. Chemistry'})[s]})).join('') : '<p class="note">You have no dots in Academics, Craft, Performance, or Science, so no required specialties.</p>') + `
+      <h4>Your free specialty</h4>
+      <div class="grid2"><div><label class="fl" for="fs">SKILL</label><select id="fs" data-sel="specs.freeSkill"><option value="">Choose a skill…</option>${owned.map(s=>`<option ${S.specs.freeSkill===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      ${UI.text('specs.free', 'SPECIALTY', {max:40, ph:'e.g. Shotguns'})}</div>`;
+  }},
+
+  {id:'edges', label:'Edges & Perks', status:()=>{ if(!S.edgeMode) return 'todo'; const ok = chosenEdges().length===edgeCount() && S.perks.slice(0,perkCount()).every(p=>p.edge && p.name.trim()); return ok ? 'done' : 'warn'; }, render:()=>{
+    const cats = ['Assets','Aptitudes','Endowments'];
+    return UI.head('Edges & perks', 'Edges are your hunter\'s special advantages. Perks upgrade an Edge you have. Choose <b>two Edges and one Perk</b>, or <b>one Edge and two Perks</b>. Your book lists each Edge\'s Perks — write in the ones you take.') + `
+    <div class="choice-grid two">
+      <button class="choice ${S.edgeMode==='2e1p'?'sel':''}" data-act="edgeMode" data-arg="2e1p"><span class="ttl">2 Edges + 1 Perk</span><span class="body">Broader toolkit.</span></button>
+      <button class="choice ${S.edgeMode==='1e2p'?'sel':''}" data-act="edgeMode" data-arg="1e2p"><span class="ttl">1 Edge + 2 Perks</span><span class="body">One signature advantage, upgraded.</span></button>
+    </div>
+    ${S.edgeMode ? `<h4>Pick ${edgeCount()} Edge${edgeCount()>1?'s':''}</h4>${UI.pool(edgeCount()-chosenEdges().length, edgeCount(), 'edge picks')}
+      ${cats.map(c=>`<div class="group-h">${c}</div><div class="spec-grid">${EDGES.filter(e=>e.cat===c).map(e=>{ const on = chosenEdges().includes(e.n); return `<button class="spec ${on?'sel':''}" data-act="edge" data-arg="${esc(e.n)}"><span class="sn">${e.n}${on?'<span class="sug on">✓ CHOSEN</span>':''}</span><span class="sd">${e.d}</span></button>`; }).join('')}</div>`).join('')}
+      <h4>Perk${perkCount()>1?'s':''}</h4>
+      ${S.perks.slice(0, perkCount()).map((p,i)=>`<div class="grid2"><div><label class="fl" for="pe${i}">PERK ${i+1} — FOR WHICH EDGE?</label><select id="pe${i}" data-sel="perks.${i}.edge"><option value="">Choose…</option>${chosenEdges().map(e=>`<option ${p.edge===e?'selected':''}>${e}</option>`).join('')}</select></div>${UI.text(`perks.${i}.name`, 'PERK NAME (from your book)', {max:40})}</div>`).join('')}` : ''}`;
+  }},
+
+  {id:'advantages', label:'Advantages & Flaws', status:()=>{ const a = advDots(), f = flawDots(); return a===7 && f===2 ? 'done' : ((a||f) ? 'warn' : 'todo'); }, render:()=> UI.head('Advantages & flaws', 'Spend <b>7 dots</b> on Advantages (helpful merits and backgrounds) and take exactly <b>2 dots</b> of Flaws. Check your book for each one\'s exact effects and dot costs.') + `
+    <datalist id="advList">${ADV_SUGGEST.map(x=>`<option>${x}</option>`).join('')}</datalist><datalist id="flawList">${FLAW_SUGGEST.map(x=>`<option>${x}</option>`).join('')}</datalist>
+    <h4>Advantages</h4>${UI.pool(7-advDots(), 7, 'dots')}
+    <div class="list-edit">${S.advs.map((a,i)=>listRow('advs', i, a, 'advList')).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="addRow" data-arg="advs">+ Add advantage</button></div>
+    <h4>Flaws</h4>${UI.pool(2-flawDots(), 2, 'dots')}
+    <div class="list-edit">${S.flaws.map((a,i)=>listRow('flaws', i, a, 'flawList')).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="addRow" data-arg="flaws">+ Add flaw</button></div>`},
+
+  {id:'identity', label:'Name & Touchstones', status:()=> S.name.trim() ? (S.touchstones.some(t=>t.name.trim()) ? 'done' : 'warn') : 'todo', render:()=> UI.head('Name & touchstones', 'Touchstones are the ordinary people you\'re fighting to protect — the ones who remind you why you do this. Name at least one.') +
+    `<div class="grid2">${UI.text('name','NAME',{max:40})}${UI.text('pronouns','PRONOUNS (optional)',{max:20})}</div>${UI.text('chronicle','CHRONICLE / CELL NAME (optional)',{max:50})}
+    <h4>Touchstones</h4><div class="list-edit">${S.touchstones.map((t,i)=>`<div class="li three"><input type="text" data-field="touchstones.${i}.name" maxlength="40" value="${esc(t.name)}" placeholder="Name" aria-label="Touchstone name"><input type="text" data-field="touchstones.${i}.note" maxlength="60" value="${esc(t.note)}" placeholder="Who are they to you?" aria-label="Who they are"><button class="btn small ghost" data-act="delRow" data-arg="touchstones:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="addRow" data-arg="touchstones">+ Add touchstone</button></div>`},
+
+  {id:'review', label:'Sheet & Export'}
+];
+function listRow(key, i, a, list){
+  return `<div class="li four"><input type="text" list="${list}" data-field="${key}.${i}.name" maxlength="40" value="${esc(a.name)}" placeholder="Name" aria-label="Name">
+    <input type="text" data-field="${key}.${i}.note" maxlength="50" value="${esc(a.note)}" placeholder="Detail (optional)" aria-label="Detail">
+    <input type="number" min="0" max="5" data-num="${key}.${i}.dots" value="${a.dots||''}" placeholder="dots" aria-label="Dots">
+    <button class="btn small ghost" data-act="delRow" data-arg="${key}:${i}" aria-label="Remove">✕</button></div>`;
+}
+
+/* ============ actions ============ */
+const acts = {
+  creed(i){ S.creed = +i; }, drive(i){ S.drive = +i; },
+  attr(a){ const [id, v] = a.split(':'); S.attrs[id] = +v; },
+  dist(d){ S.dist = d; if(d!=='specialist') SKILL_IDS.forEach(s=>{ if(S.skills[s]>3) S.skills[s] = 3; }); },
+  skill(a){ const i = a.lastIndexOf(':'); const id = a.slice(0,i), v = +a.slice(i+1); S.skills[id] = S.skills[id]===v && v>0 ? v-1 : v; },
+  clearSkills(){ SKILL_IDS.forEach(s=>S.skills[s]=0); },
+  edgeMode(m){ S.edgeMode = m; },
+  edge(n){ const k = edgeCount(); let list = S.edges.slice(0,k).filter(Boolean); if(list.includes(n)) list = list.filter(x=>x!==n); else if(list.length < k) list.push(n); else if(k===1) list = [n]; else { toast(`You already have ${k} Edges — tap one to remove it.`); return false; } S.edges = [list[0]||null, list[1]||null]; },
+  addRow(key){ S[key].push(key==='touchstones' ? {name:'', note:''} : {name:'', dots:0, note:''}); },
+  delRow(a){ const [key, i] = a.split(':'); S[key].splice(+i, 1); if(!S[key].length) acts.addRow(key); }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  return `<span class="who">${esc(S.name.trim() || 'Unnamed hunter')}</span>
+    <span><span class="k">CREED</span> <span class="v">${S.creed!=null?CREEDS[S.creed].n:'—'}</span></span>
+    <span><span class="k">DRIVE</span> <span class="v">${S.drive!=null?DRIVES[S.drive].n:'—'}</span></span>
+    <span class="sep"></span>
+    <span><span class="k">HEALTH</span> <span class="v">${health()}</span></span><span><span class="k">WILLPOWER</span> <span class="v">${willpower()}</span></span>`;
+}
+
+/* ============ sheet ============ */
+function sheet(){
+  const dots = (n, max) => { let h='<span class="d">'; for(let i=0;i<(max||5);i++) h += `<i class="${i<n?'on':''}"></i>`; return h+'</span>'; };
+  const specOf = s => { const out = []; if(SPEC_REQUIRED.includes(s) && S.skills[s]>0 && S.specs[s].trim()) out.push(S.specs[s].trim()); if(S.specs.freeSkill===s && S.specs.free.trim()) out.push(S.specs.free.trim()); return out.join(', '); };
+  const track = (n, max) => Array.from({length:max}).map((_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('');
+  const edgesTxt = chosenEdges().map(e=>{ const perks = S.perks.slice(0,perkCount()).filter(p=>p.edge===e && p.name.trim()).map(p=>'  • '+p.name.trim()); return [e, ...perks].join('\n'); }).join('\n');
+  const advTxt = S.advs.filter(a=>a.name.trim()).map(a=>`${a.name.trim()} ${'●'.repeat(+a.dots||0)}${a.note.trim()?' ('+a.note.trim()+')':''}`).join('\n');
+  const flawTxt = S.flaws.filter(a=>a.name.trim()).map(a=>`${a.name.trim()} ${'●'.repeat(+a.dots||0)}${a.note.trim()?' ('+a.note.trim()+')':''}`).join('\n');
+  const tsTxt = S.touchstones.filter(t=>t.name.trim()).map(t=>`${t.name.trim()}${t.note.trim()?' — '+t.note.trim():''}`).join('\n');
+  return `<div class="sheet hsheet"><div class="sh">
+    <div class="top"><div class="t">HUNTER<small>THE RECKONING</small></div><div class="s">5TH EDITION · CHARACTER SHEET</div></div>
+    <div class="id">
+      <div><div class="lbl">Name</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div>
+      <div><div class="lbl">Chronicle / Cell</div><div class="f one">${esc(S.chronicle)}</div></div>
+      <div><div class="lbl">Creed · desperation field</div><div class="f one">${S.creed!=null?CREEDS[S.creed].n+' · '+CREEDS[S.creed].field:''}</div></div>
+      <div style="grid-column:span 2"><div class="lbl">Drive</div><div class="f one">${S.drive!=null?DRIVES[S.drive].n:''}${S.driveNote.trim()?' — '+esc(S.driveNote.trim()):''}</div></div>
+      <div style="grid-column:span 3"><div class="lbl">Concept</div><div class="f one">${esc(S.concept)}</div></div>
+      <div style="grid-column:span 3"><div class="lbl">Ambition</div><div class="f one">${esc(S.ambition)}</div></div>
+      <div style="grid-column:span 3"><div class="lbl">Desire</div><div class="f one">${esc(S.desire)}</div></div>
+    </div>
+    <div class="sec">ATTRIBUTES</div>
+    <div class="tri">${ATTRS.map(g=>`<div><h6>${g.g.toUpperCase()}</h6>${g.items.map(([id,n])=>`<div class="tr"><span>${n}</span>${dots(S.attrs[id])}</div>`).join('')}</div>`).join('')}</div>
+    <div class="sec">SKILLS</div>
+    <div class="tri">${SKILLS.map(g=>`<div>${g.items.map(s=>`<div class="tr"><span>${s}</span><span class="sp">${esc(specOf(s))}</span>${dots(S.skills[s])}</div>`).join('')}</div>`).join('')}</div>
+    <div class="bottom">
+      <div class="bcol">
+        <div><h6>HEALTH · ${health()}</h6><div class="box">${track(health(), 10)}</div></div>
+        <div><h6>WILLPOWER · ${willpower()}</h6><div class="box">${track(willpower(), 10)}</div></div>
+        <div><h6>DESPERATION (CELL)</h6><div class="box">${'<i></i>'.repeat(5)}</div></div>
+        <div><h6>DANGER (CELL)</h6><div class="box">${'<i></i>'.repeat(5)}</div></div>
+        <div><h6>EXPERIENCE</h6><div class="txt">Total: ____  Spent: ____</div></div>
+      </div>
+      <div class="bcol">
+        <h6>EDGES &amp; PERKS</h6><div class="txt fit" style="height:140px">${esc(edgesTxt)}</div>
+        <h6>TOUCHSTONES</h6><div class="txt fit" style="flex:1">${esc(tsTxt)}</div>
+      </div>
+      <div class="bcol">
+        <h6>ADVANTAGES</h6><div class="txt fit" style="height:140px">${esc(advTxt)}</div>
+        <h6>FLAWS</h6><div class="txt fit" style="height:60px">${esc(flawTxt)}</div>
+        <h6>NOTES</h6><div class="txt" style="flex:1"></div>
+      </div>
+    </div>
+    <div class="foot"><span>HUNTER: THE RECKONING 5E © PARADOX INTERACTIVE · RENEGADE GAME STUDIOS</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
+
+Creator.init({
+  id:'hunter-the-reckoning', title:'Hunter: The Reckoning', storeKey:'h5-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{},
+  reviewTitle:'Your hunter', doneText:'Every step is complete. Stay together. Stay alive.'
+});
+
+</script>
 </body>
 </html>
-
