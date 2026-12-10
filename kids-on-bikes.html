@@ -3,837 +3,934 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kids on Bikes — Character Creator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<title>Kids on Bikes · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Kids on Bikes character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/righteous@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
 <style>
-  :root{
-    --pink:#ff2fb0;
-    --cyan:#2be6ff;
-    --purple:#8b3aff;
-    --yellow:#ffd23f;
-    --orange:#ff7a3d;
-    --void:#100b23;
-    --panel:#1b1236;
-    --panel-line: rgba(255,255,255,0.12);
-    --text:#f4eefb;
-    --dim:#b6a8cf;
-  }
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0;
-    background:var(--void);
-    color:var(--text);
-    font-family:'Poppins', sans-serif;
-    min-height:100%;
-  }
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
 
-  /* synthwave sunset backdrop */
-  .backdrop{
-    position:fixed; inset:0; z-index:0; overflow:hidden;
-    background: linear-gradient(180deg, #2b1055 0%, #6a2c8f 35%, #ff5f7e 62%, #ffb35c 78%, #100b23 78%);
-  }
-  .sun{
-    position:absolute; left:50%; top:20%;
-    width:340px; height:340px;
-    transform:translateX(-50%);
-    border-radius:50%;
-    background: linear-gradient(180deg, var(--yellow), var(--orange) 55%, var(--pink) 100%);
-    box-shadow: 0 0 90px 10px rgba(255,127,80,0.55);
-  }
-  .sun::before{
-    content:"";
-    position:absolute; inset:0;
-    background: repeating-linear-gradient(
-      var(--void) 0 6px, transparent 6px 14px
-    );
-    opacity:0.55;
-    top:55%;
-  }
-  .floor{
-    position:absolute; left:0; right:0; bottom:0; top:78%;
-    background-image:
-      linear-gradient(rgba(43,230,255,0.35) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(43,230,255,0.35) 1px, transparent 1px);
-    background-size:50px 50px;
-    transform:perspective(400px) rotateX(65deg) scale(2.4);
-    transform-origin:top center;
-  }
-  .grain{
-    position:fixed; inset:0; z-index:6; pointer-events:none;
-    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 2px, transparent 4px);
-    mix-blend-mode:overlay;
-  }
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
 
-  main{
-    position:relative; z-index:10;
-    max-width:840px;
-    margin:0 auto;
-    padding:6vh 5vw 10vh;
-  }
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
 
-  h1.title{
-    font-family:'Press Start 2P', monospace;
-    font-size:clamp(1.1rem, 4vw, 1.9rem);
-    text-align:center;
-    line-height:1.6;
-    color:#fff;
-    text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 var(--purple);
-    margin-bottom:0.4rem;
-  }
-  .eyebrow{
-    text-align:center;
-    font-family:'VT323', monospace;
-    font-size:1.15rem;
-    letter-spacing:0.15em;
-    color:var(--yellow);
-    text-transform:uppercase;
-    margin-bottom:3rem;
-  }
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
 
-  .directive{
-    background:rgba(16,11,35,0.75);
-    border:2px solid var(--cyan);
-    border-radius:10px;
-    padding:1.2rem 1.4rem;
-    margin-bottom:2.4rem;
-    box-shadow:0 0 22px -4px rgba(43,230,255,0.5);
-  }
-  .directive h2{
-    font-family:'VT323', monospace;
-    font-size:1.4rem;
-    color:var(--cyan);
-    letter-spacing:0.08em;
-    margin:0 0 0.5rem;
-    text-transform:uppercase;
-  }
-  .directive p{
-    margin:0;
-    font-size:0.92rem;
-    line-height:1.6;
-    color:var(--text);
-  }
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
 
-  section.card{
-    background:rgba(16,11,35,0.72);
-    border:1px solid var(--panel-line);
-    border-radius:10px;
-    padding:1.6rem 1.6rem 1.8rem;
-    margin-bottom:1.6rem;
-  }
-  section.card h3{
-    font-family:'VT323', monospace;
-    font-size:1.5rem;
-    letter-spacing:0.06em;
-    margin:0 0 0.3rem;
-    color:var(--pink);
-    text-transform:uppercase;
-  }
-  section.card .helper{
-    font-size:0.82rem;
-    color:var(--dim);
-    line-height:1.6;
-    margin-bottom:1rem;
-  }
-  section.card .helper em{ color:var(--yellow); font-style:normal; }
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
 
-  label.field-label{
-    display:block;
-    font-size:0.78rem;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--dim);
-    margin-bottom:0.35rem;
-  }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
 
-  input[type="text"]{
-    width:100%;
-    padding:0.7rem 0.85rem;
-    border-radius:6px;
-    border:1px solid var(--panel-line);
-    background:rgba(255,255,255,0.06);
-    color:var(--text);
-    font-family:'Poppins', sans-serif;
-    font-size:0.95rem;
-    margin-bottom:1.1rem;
-  }
-  input[type="text"]:focus{
-    outline:2px solid var(--cyan);
-    outline-offset:1px;
-  }
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
 
-  textarea{
-    width:100%;
-    padding:0.75rem 0.85rem;
-    border-radius:6px;
-    border:1px solid var(--panel-line);
-    background:rgba(255,255,255,0.06);
-    color:var(--text);
-    font-family:'Poppins', sans-serif;
-    font-size:0.92rem;
-    line-height:1.6;
-    resize:vertical;
-    min-height:110px;
-  }
-  textarea:focus{
-    outline:2px solid var(--cyan);
-    outline-offset:1px;
-  }
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
 
-  select{
-    width:100%;
-    padding:0.6rem 0.7rem;
-    border-radius:6px;
-    border:1px solid var(--panel-line);
-    background:rgba(255,255,255,0.06);
-    color:var(--text);
-    font-family:'Poppins', sans-serif;
-    font-size:0.9rem;
-  }
-  select option{ background:var(--panel); color:var(--text); }
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
 
-  .concept-examples{
-    background:rgba(255,255,255,0.05);
-    border-left:3px solid var(--yellow);
-    padding:0.8rem 1rem;
-    font-size:0.82rem;
-    line-height:1.75;
-    color:var(--text);
-    margin-bottom:1.1rem;
-    border-radius:0 6px 6px 0;
-  }
-  .concept-examples strong{ color:var(--yellow); }
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
 
-  .stat-grid{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:1.1rem;
-  }
-  @media (max-width:600px){ .stat-grid{ grid-template-columns:1fr; } }
-  .stat-block{
-    background:rgba(255,255,255,0.04);
-    border:1px solid var(--panel-line);
-    border-radius:8px;
-    padding:0.8rem 0.9rem;
-  }
-  .stat-block .stat-name{
-    font-family:'VT323', monospace;
-    font-size:1.2rem;
-    color:var(--cyan);
-    letter-spacing:0.05em;
-  }
-  .stat-block .stat-desc{
-    font-size:0.76rem;
-    color:var(--dim);
-    line-height:1.5;
-    margin:0.15rem 0 0.6rem;
-  }
-  .dice-key{
-    font-size:0.76rem;
-    color:var(--dim);
-    line-height:1.7;
-    margin-bottom:1.2rem;
-    background:rgba(255,255,255,0.04);
-    border-radius:6px;
-    padding:0.7rem 0.9rem;
-  }
-  .dice-warning{
-    font-size:0.78rem;
-    color:var(--yellow);
-    margin-top:0.6rem;
-    min-height:1.1rem;
-  }
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
 
-  .check-list, .radio-list{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:0.55rem 1rem;
-  }
-  @media (max-width:600px){ .check-list, .radio-list{ grid-template-columns:1fr; } }
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
 
-  .opt{
-    display:flex;
-    align-items:flex-start;
-    gap:0.55rem;
-    background:rgba(255,255,255,0.04);
-    border:1px solid var(--panel-line);
-    border-radius:7px;
-    padding:0.55rem 0.7rem;
-    font-size:0.82rem;
-    line-height:1.5;
-  }
-  .opt input{ margin-top:0.2rem; accent-color:var(--pink); flex-shrink:0; }
-  .opt .opt-title{ color:var(--text); font-weight:600; display:block; }
-  .opt .opt-sub{ color:var(--dim); font-size:0.76rem; }
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
 
-  .counter{
-    font-size:0.76rem;
-    color:var(--yellow);
-    margin:0.6rem 0 1rem;
-  }
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
 
-  .bike-row{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:1rem;
-  }
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
 
-  .cta-row{
-    display:flex;
-    flex-wrap:wrap;
-    gap:1rem;
-    justify-content:center;
-    margin-top:2rem;
-  }
-  button.cta{
-    font-family:'VT323', monospace;
-    font-size:1.25rem;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    padding:0.85rem 1.6rem;
-    border-radius:8px;
-    border:2px solid var(--pink);
-    background:linear-gradient(135deg, rgba(255,47,176,0.25), rgba(139,58,255,0.25));
-    color:#fff;
-    cursor:pointer;
-    transition:transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  button.cta:hover{
-    transform:translateY(-2px);
-    box-shadow:0 0 24px -2px rgba(255,47,176,0.7);
-  }
-  button.cta.secondary{
-    border-color:var(--cyan);
-    background:linear-gradient(135deg, rgba(43,230,255,0.2), rgba(139,58,255,0.2));
-  }
-  button.cta.secondary:hover{
-    box-shadow:0 0 24px -2px rgba(43,230,255,0.7);
-  }
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
 
-  #formStatus{
-    text-align:center;
-    font-size:0.85rem;
-    color:var(--yellow);
-    margin-top:1rem;
-    min-height:1.2rem;
-  }
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
 
-  .email-note{
-    text-align:center;
-    font-size:0.75rem;
-    color:var(--dim);
-    max-width:520px;
-    margin:0.8rem auto 0;
-    line-height:1.6;
-  }
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
 
-  footer{
-    position:relative; z-index:10;
-    text-align:center;
-    font-family:'VT323', monospace;
-    font-size:0.95rem;
-    letter-spacing:0.1em;
-    color:var(--dim);
-    padding-bottom:4vh;
-  }
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Kids on Bikes ===== */
+:root{
+  --bg:#1a0a33; --panel:rgba(32,12,60,.88); --line:rgba(255,95,138,.4);
+  --accent:#ffd23f; --accent2:#ff4f9a; --accent3:#4fe3ff;
+  --text:#fff6e9; --muted:#c3a9de; --soft:#eadcf7; --ok:#7dff9e;
+  --btn-text:#2b1055; --input-bg:rgba(10,0,25,.45); --card:rgba(255,255,255,.05); --card-line:rgba(255,255,255,.18);
+  --sel-bg:rgba(255,210,63,.12); --opt-bg:#2b1055;
+  --font-head:"Righteous", sans-serif; --font-body:"Nunito", system-ui, sans-serif; --font-mono:"VT323", monospace;
+  --head-case:none; --head-spacing:.02em; --head-glow:3px 3px 0 #ff2e88; --head-color:#fff;
+  --brand-color:#fff; --brand-spacing:.04em; --brand-glow:3px 3px 0 #ff2e88, 6px 6px 0 #2b1055;
+  --radius-btn:999px; --radius-panel:20px; --topbar:rgba(26,10,51,.8); --dossier-bg:rgba(10,0,25,.5);
+}
+body{font-size:16.5px}
+.btn{font-size:1.05rem; letter-spacing:.06em}
+.btn.small{font-size:.95rem}
+.dossier, .eyebrow, .rail .n, .chip, .pool .of, .stat .math, label.fl, .counter{font-size:1.05em}
+.pool .big{font-size:2.3rem}
+.bgfx{background:linear-gradient(180deg, #1a0a33 0%, #2b1055 40%, #7a2a8c 72%, #ff5f8a 92%, #ffb347 100%)}
+.bgfx::before{content:""; position:absolute; width:340px; height:340px; border-radius:50%; right:6%; bottom:14%;
+  background:linear-gradient(#ffe259,#ff7b54); opacity:.55; box-shadow:0 0 90px rgba(255,200,90,.45);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 50%,transparent 50% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 80%,#000 80%);
+          mask-image:linear-gradient(180deg,#000 0 50%,transparent 50% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 80%,#000 80%)}
+.bgfx::after{content:""; position:absolute; left:-10%; right:-10%; bottom:0; height:22%;
+  background:repeating-linear-gradient(90deg, rgba(255,95,138,.5) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(255,95,138,.5) 0 1px, transparent 1px 22px), #1a0a33;
+  transform:perspective(300px) rotateX(55deg); transform-origin:bottom}
+.panel{border:2px solid var(--line); box-shadow:6px 6px 0 rgba(255,46,136,.35), 0 20px 60px rgba(0,0,0,.4)}
+.choice.sel::after{content:"★ PICKED"}
+.statrow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 14px; border:2px solid var(--card-line); border-radius:14px; background:var(--card)}
+.statrow .nm{font-family:var(--font-head); font-size:1.25rem}
+.statrow .ds{font-size:.9rem; color:var(--soft)}
+.dice{display:flex; gap:6px; flex-wrap:wrap}
+.die{min-width:48px; height:42px; border-radius:10px; border:2px solid var(--card-line); background:transparent; color:var(--text); font-family:var(--font-mono); font-size:1.35rem; cursor:pointer}
+.die:hover{border-color:var(--accent)}
+.die.sel{background:var(--accent); color:var(--btn-text); border-color:var(--accent); box-shadow:0 0 16px rgba(255,210,63,.5)}
+.die.used{opacity:.45}
+.bonus{font-family:var(--font-mono); color:var(--accent3); font-size:1.2rem; margin-left:.4rem}
+.swatch{display:inline-block; width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.6); vertical-align:-2px; margin-right:.35rem}
+@media (max-width:920px){ .statrow{grid-template-columns:1fr} }
+
+/* ---------- KoB sheet ---------- */
+.ksheet{font-family:"Nunito", Arial, sans-serif; color:#1c1430; padding:20px}
+.ksheet .sh{border:3px solid #1c1430; border-radius:16px; height:100%; display:flex; flex-direction:column; overflow:hidden}
+.ksheet .top{display:flex; align-items:center; justify-content:space-between; padding:8px 16px; border-bottom:3px solid #1c1430; background:#fff2d6; flex:none}
+.ksheet .top .t{font-family:"Righteous", sans-serif; font-size:28px; letter-spacing:.02em}
+.ksheet .top .t span{color:#d81b60}
+.ksheet .top .tr{font-family:"Righteous", sans-serif; font-size:14px; text-align:right; line-height:1.2}
+.ksheet .lbl{font-family:"Righteous", sans-serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#6a2c91}
+.ksheet .f{font-family:"Courier Prime", monospace; font-size:12px; border-bottom:1.5px solid #9a8bb0; min-height:18px; line-height:18px}
+.ksheet .krow{display:grid; gap:10px 14px; padding:8px 14px; border-bottom:2px solid #1c1430; flex:none}
+.ksheet .kstats{display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; padding:10px 14px; border-bottom:2px solid #1c1430; flex:none}
+.ksheet .kstat{border:2.5px solid #1c1430; border-radius:12px; text-align:center; padding:4px 2px 6px; background:#fff}
+.ksheet .kstat .sn{font-family:"Righteous", sans-serif; font-size:13px; text-transform:uppercase}
+.ksheet .kstat .sd{font-family:"Righteous", sans-serif; font-size:28px; line-height:1.05; color:#d81b60}
+.ksheet .kstat .sb{font-size:10px; color:#6a2c91; font-weight:800; min-height:13px}
+.ksheet .grid{display:grid; grid-template-columns:1fr 1fr; flex:1; min-height:0}
+.ksheet .col{display:flex; flex-direction:column; border-right:2px solid #1c1430; min-height:0}
+.ksheet .col:last-child{border-right:0}
+.ksheet .box{padding:7px 12px; border-bottom:2px solid #1c1430; display:flex; flex-direction:column; min-height:0}
+.ksheet .box:last-child{border-bottom:0}
+.ksheet .box .lbl{margin-bottom:3px}
+.ksheet .box .v{font-family:"Courier Prime", monospace; font-size:11px; line-height:16px}
+.ksheet .box.grow{flex:1}
+.ksheet .str div{font-size:10.5px; line-height:1.3; margin-bottom:3px}
+.ksheet .str b{font-family:"Righteous", sans-serif; font-weight:400; font-size:12px}
+.ksheet .at{display:flex; gap:5px; flex-wrap:wrap}
+.ksheet .at i{width:20px; height:20px; border-radius:50%; border:2px solid #1c1430; display:inline-block; font-style:normal; text-align:center; font-weight:800; font-size:12px; line-height:16px}
+.ksheet .foot{display:flex; justify-content:space-between; padding:4px 14px; font-family:"Righteous", sans-serif; font-size:9px; letter-spacing:.12em; color:#555; border-top:2px solid #1c1430; flex:none}
+
 </style>
 </head>
-<body>
-
-<div class="backdrop"><div class="sun"></div><div class="floor"></div></div>
-<div class="grain"></div>
-
-<main>
-  <h1 class="title">KIDS ON BIKES</h1>
-  <p class="eyebrow">Character Creation Terminal · CNSL 5339/6339</p>
-
-  <div class="directive">
-    <h2>Your Mission</h2>
-    <p>
-      Build a character who is <strong>13 years old</strong> — the same age you were
-      when you were in junior high. Base them on who you actually were at that age (or who
-      you wished you were): your interests, your fears, the way you talked to adults,
-      what you carried in your backpack. The goal isn't a superhero — it's a believable
-      kid on the edge of a strange small-town mystery. At 13, your character falls into the
-      "Kid" age bracket, which grants a +1 bonus to Charm and Flight checks (double check
-      this against your specific rulebook printing, as bonuses vary slightly by edition).
-    </p>
+<body class="kob">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>Kids on Bikes</h1><p>★ Small towns · big mysteries · 2nd edition ★</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
   </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>★ GETTING READY ★</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Kids on Bikes (2nd Edition) is published by Hunters Entertainment / Renegade Game Studios. Descriptions here are short summaries written for class use; see the core book for full rules.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
-  <!-- NAME + CONCEPT -->
-  <section class="card">
-    <h3>Who Are They?</h3>
-    <label class="field-label" for="charName">Character Name</label>
-    <input type="text" id="charName" placeholder="e.g. Wendy Alvarez">
+let S = null;      // current character state
+let CFG = null;    // system config
 
-    <label class="field-label" for="charConcept">Character Concept</label>
-    <div class="concept-examples">
-      <strong>A concept is your character in a few words</strong> — the "type" they'd be in a story.
-      Some examples, pulled from shows and movies today's kids actually grew up on:<br>
-      • The Skeptic Who Turns Out To Be Right (like Nancy in <em>Stranger Things</em>)<br>
-      • The One Who Always Has A Plan (like Claudia in <em>The Baby-Sitters Club</em>)<br>
-      • Class Clown Hiding How Scared They Are (like Percy in <em>Percy Jackson and the Olympians</em>)<br>
-      • Quiet Kid With A Secret (like Eleven in <em>Stranger Things</em>)<br>
-      • Overprotective Older Sibling (like Jonathan in <em>Stranger Things</em>)<br>
-      • The New Kid Trying To Figure Out The Town's Unwritten Rules (like Enid in <em>Wednesday</em>)<br>
-      • Rule-Follower Who Breaks One Rule For A Friend (like Mirabel in <em>Encanto</em>)<br>
-      • Tough On The Outside, Soft With Animals (like Miguel in <em>Coco</em>)<br>
-      • The Overachiever Who's Terrified Of Failing (like Mei in <em>Turning Red</em>)<br>
-      • The One Who Notices Things Nobody Else Does (like Miles in <em>Spider-Man: Into the Spider-Verse</em>)
-    </div>
-    <input type="text" id="charConcept" placeholder="e.g. The Class Clown Who's Secretly Terrified of Everything">
-  </section>
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
 
-  <!-- ATTRIBUTES -->
-  <section class="card">
-    <h3>Attributes</h3>
-    <p class="helper">
-      Assign one die to each Stat: <strong>d4, d6, d8, d10, d12, d20</strong> — no repeats.
-      The bigger the die, the better your character is at that Stat. When you attempt
-      something risky tied to a Stat, you roll that Stat's die and try to beat a difficulty
-      number set by your GM.
-    </p>
-    <div class="dice-key">
-      <strong>Reading the dice:</strong> d4 = your character is genuinely bad at this. d6 = below average.
-      d8 = average, everyday competence. d10 = solidly good at this. d12 = excellent, a real strength.
-      d20 = exceptional — this is what your character is known for.
-    </div>
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
 
-    <div class="stat-grid" id="statGrid">
-      <!-- filled by JS -->
-    </div>
-    <div class="dice-warning" id="diceWarning"></div>
-  </section>
-
-  <!-- BACKPACK -->
-  <section class="card">
-    <h3>Always In Your Backpack</h3>
-    <p class="helper">Every kid has the stuff they never leave home without. List a few things.</p>
-    <div class="concept-examples">
-      <strong>Some ideas to spark thinking:</strong> a flashlight with questionable batteries ·
-      a Swiss Army knife · a walkie-talkie · comic books · baseball cards · a bag of candy ·
-      a Walkman and a mixtape · a bike repair kit · a spiral notebook and pen · a slingshot ·
-      a first aid kit · a pack of gum · something that belonged to a sibling · a lucky rock
-    </div>
-    <textarea id="backpackText" placeholder="e.g. A busted flashlight, half a roll of Life Savers, my dad's old compass, a notebook full of drawings..."></textarea>
-  </section>
-
-  <!-- BIKE -->
-  <section class="card">
-    <h3>Your Bike</h3>
-    <p class="helper">
-      Your bike's color and add-ons come with small mechanical perks. The four colors below
-      are drawn from the Kids on Bikes rulebook — confirm the exact wording against your own copy,
-      since printings vary slightly. If your color isn't listed, choose "Other" and ask your
-      GM to assign a fitting bonus.
-    </p>
-    <div class="bike-row">
-      <div>
-        <label class="field-label" for="bikeColor">Bike Color</label>
-        <select id="bikeColor">
-          <option value="">— choose a color —</option>
-          <option value="Black (+1 Fight checks)">Black — +1 to Fight checks</option>
-          <option value="Blue (+1 Charm checks)">Blue — +1 to Charm checks</option>
-          <option value="Gold (+3 Charm checks after a witnessed stunt)">Gold — +3 to Charm checks after landing a stunt someone sees</option>
-          <option value="Rusty (+1 Grit checks)">Rusty — +1 to Grit checks</option>
-          <option value="Other (GM-assigned bonus)">Other / Custom — ask your GM to assign a bonus</option>
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
         </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
+    };
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
+  });
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
+  });
+}
+
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
+
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
+    }
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
+
+</script>
+<script>
+/* ============ KIDS ON BIKES 2E — data (summaries written for class use) ============ */
+const STATS = [
+  {id:'brains', n:'Brains', d:'Calculate, learn, solve puzzles, remember facts.'},
+  {id:'brawn', n:'Brawn', d:'Lift, carry, swim, climb — raw physical power.'},
+  {id:'fight', n:'Fight', d:'Punch, shoot, chase down, threaten.'},
+  {id:'flight', n:'Flight', d:'Dodge, sneak, hide, get away.'},
+  {id:'charm', n:'Charm', d:'Convince, lie, flatter, make friends.'},
+  {id:'grit', n:'Grit', d:'Endure, resist, brace yourself, keep going.'}
+];
+const DICE = [20, 12, 10, 8, 6, 4];
+const L = {B:'brains', Br:'brawn', F:'fight', Fl:'flight', C:'charm', G:'grit'};
+
+const TROPES = [
+  ['Adventurous Scout','Always prepared, always exploring.','B,Br,G,C,Fl,F','Child, Teen','Child: Orange + First-Aid Kit · Teen: Rusty + Basket','Cool Under Pressure, Intuitive, Lucky, Prepared, Skilled at, Treasure Hunter','Dogmatic, Gullible, Nosey, Paranoid, Patronizing, Rambunctious, Restless'],
+  ['Brilliant Mathlete','Numbers make sense even when people don\'t.','B,Fl,G,C,F,Br','Child, Teen','Child: Red + Tassels · Teen: Purple + Basket','Gross, Intuitive, Loyal, Prepared, Skilled at, Wealthy','Absent-minded, Clumsy, Cowardly, Dogmatic, Flippant, Picky, Self-pitying'],
+  ['Conspiracy Theorist','You know what they don\'t want you to know.','B,F,Fl,G,Br,C','Teen, Adult','Yellow + Basket or Milk Crate','Heroic, Intuitive, Prepared, Skilled at, Treasure Hunter, Unassuming','Lazy, Paranoid, Patronizing, Reckless, Restless, Superstitious, Weak-willed'],
+  ['Cunning Detective','Nothing slips past you for long.','B,C,G,F,Br,Fl','Any','Blue + Pedal-Powered Lights','Cool Under Pressure, Heroic, Intuitive, Protective, Skilled at, Treasure Hunter','Blunt, Callous, Demanding, Nosey, Patronizing, Prejudiced, Vindictive'],
+  ['Blue-Collar Worker','Hard work, long shifts, no nonsense.','Br,F,G,B,C,Fl','Adult','Black + First-Aid Kit','Cool Under Pressure, Lucky, Prepared, Quick Healing, Tough, Treasure Hunter','Blunt, Envious, Greedy, Reckless, Resentful, Superstitious, Vindictive'],
+  ['Daring Athlete','Faster, stronger, and a little too confident.','Br,Fl,G,F,C,B','Teen','Green + Pegs','Gross, Heroic, Loyal, Protective, Skilled at, Tough','Boastful, Gullible, Hot-tempered, Impatient, Messy, Rambunctious, Superstitious'],
+  ['Dedicated Farmer','Up before dawn, tougher than the weather.','Br,G,F,Fl,B,C','Any','Child: White + Basket · Teen: Gray + Lights · Adult: Rusty + Ten Speeder','Cool Under Pressure, Heroic, Prepared, Protective, Tough, Unassuming','Callous, Gluttonous, Ignorant, Insecure, Messy, Petty, Rude'],
+  ['Laidback Slacker','Why rush? It\'ll work out. Probably.','Br,C,Fl,F,G,B','Teen, Adult','Teen: Yellow + Banana Seat · Adult: Gray + Basket','Cool Under Pressure, Easygoing, Intuitive, Treasure Hunter, Unassuming, Wealthy','Absent-minded, Capricious, Deceitful, Ignorant, Lazy, Messy, Rude'],
+  ['Funny Sidekick','Comic relief with a heart of gold.','C,Br,Fl,G,F,B','Child, Teen','Child: Blue + Bell · Teen: Orange + Trading Cards','Easygoing, Gross, Heroic, Protective, Skilled at, Treasure Hunter','Clumsy, Flippant, Gluttonous, Ignorant, Lazy, Messy, Rude'],
+  ['Overeager Enthusiast','All in, all the time, on everything.','C,B,G,Br,F,Fl','Any','Black + Bell or Trading Cards','Gross, Intuitive, Lucky, Skilled at, Treasure Hunter, Wealthy','Capricious, Cowardly, Impatient, Insecure, Oversensitive, Paranoid, Self-pitying'],
+  ['Popular Kid','Everyone knows your name.','C,Fl,B,G,Br,F','Child, Teen','Teen: Blue + Trading Cards · Adult: Purple + Bell','Cool Under Pressure, Easygoing, Loyal, Lucky, Skilled at, Wealthy','Boastful, Capricious, Deceitful, Picky, Prejudiced, Spoiled, Weak-willed'],
+  ['Prom Royalty','Crowned, admired, and under pressure.','C,G,F,Fl,B,Br','Teen','Red + Ten Speeder','Cool Under Pressure, Intuitive, Lucky, Prepared, Skilled at, Wealthy','Blunt, Hot-tempered, Petty, Self-centered, Spoiled, Vain, Vindictive'],
+  ['Animal Lover','Creatures trust you more than people do.','F,Br,C,Fl,B,G','Child, Teen','Purple + Basket or Milk Crate','Cool Under Pressure, Easygoing, Protective, Skilled at, Tough, Wealthy','Clumsy, Demanding, Dogmatic, Oversensitive, Picky, Spoiled, Weak-willed'],
+  ['Mysterious Transfer','New in town, and nobody knows your story.','F,Fl,B,G,Br,C','Child, Teen','Child: Neon Pink + Basket · Teen: White + Milk Crate','Easygoing, Gross, Heroic, Skilled at, Unassuming, Wealthy','Boastful, Envious, Gullible, Picky, Rambunctious, Reckless, Restless'],
+  ['Overprotective Parent','Nobody messes with your kid.','F,B,Br,C,Fl,G','Adult','Green + First-Aid Kit','Heroic, Loyal, Prepared, Protective, Tough, Wealthy','Demanding, Dogmatic, Nosey, Oversensitive, Paranoid, Prejudiced, Self-pitying'],
+  ['Unlikely Ally','Rough reputation, surprising loyalty.','F,G,Br,B,C,Fl','Teen, Adult','Teen: Rusty + Milk Crate · Adult: Black + Pegs','Easygoing, Gross, Heroic, Lucky, Tough, Skilled at','Flippant, Callous, Hot-tempered, Oversensitive, Prejudiced, Rambunctious, Reckless'],
+  ['Aspiring Wannabe','Desperate to fit in with the cool crowd.','Fl,G,C,F,B,Br','Teen','Gold + Pegs','Intuitive, Loyal, Prepared, Protective, Skilled at, Unassuming','Deceitful, Envious, Gullible, Insecure, Resentful, Self-centered, Weak-willed'],
+  ['Freakazoid','Weird, wild, and proud of it.','Fl,F,Br,C,G,B','Child, Teen','Child: Black + Trading Cards · Teen: Orange + Basket','Gross, Lucky, Tough, Treasure Hunter, Unassuming, Wealthy','Absent-minded, Flippant, Hot-tempered, Ignorant, Lazy, Rambunctious, Restless'],
+  ['Goody Goody','Rules exist for a reason.','Fl,C,B,Br,G,F','Child, Teen','Child: Neon Pink + Bell · Teen: Silver + Bell','Loyal, Lucky, Prepared, Skilled at, Unassuming, Wealthy','Boastful, Cowardly, Demanding, Impatient, Nosey, Oversensitive, Patronizing'],
+  ['Silver Spoon','Money can\'t buy everything. Can it?','Fl,B,F,C,Br,G','Child, Teen','Child: White + Bell · Teen: Gold + Pegs','Intuitive, Lucky, Prepared, Treasure Hunter, Unassuming, Wealthy','Boastful, Greedy, Impatient, Insecure, Rude, Self-centered, Vain'],
+  ['Reclusive Eccentric','The strange neighbor everyone whispers about.','G,Fl,B,Br,F,C','Adult','White + Milk Crate','Intuitive, Prepared, Tough, Treasure Hunter, Unassuming, Wealthy','Absent-minded, Capricious, Clumsy, Cowardly, Gluttonous, Callous, Picky'],
+  ['Seasoned Babysitter','You have handled worse than this.','G,C,Fl,B,F,Br','Teen','Silver + Banana Seat','Intuitive, Loyal, Protective, Quick Healing, Tough, Wealthy','Deceitful, Resentful, Self-centered, Spoiled, Superstitious, Vain, Vindictive'],
+  ['Stoic Professional','Calm, capable, and very hard to rattle.','G,B,C,Br,Fl,F','Adult','Gray + Ten Speeder','Cool Under Pressure, Easygoing, Heroic, Loyal, Lucky, Prepared','Gluttonous, Greedy, Callous, Petty, Spoiled, Vain, Vindictive'],
+  ['Young Provider','Grew up fast to take care of family.','G,Br,C,B,F,Fl','Teen','Silver + Pegs','Easygoing, Protective, Skilled at, Tough, Treasure Hunter, Unassuming','Blunt, Envious, Greedy, Petty, Resentful, Restless, Self-pitying']
+].map(([n,tag,order,ages,bike,str,flaws])=>({n, tag, order:order.split(',').map(x=>L[x]), ages, bike, str:str.split(', '), flaws:flaws.split(', ')}));
+
+const AGES = [
+  {id:'child', n:'Child', d:'Small, quick, and cute. You heal fast and slip out of trouble.', bonus:{flight:1, charm:1}, free:'Quick Healing'},
+  {id:'teen', n:'Teen', d:'Scrappy and in your physical prime, with a chip on your shoulder.', bonus:{fight:1, brawn:1}, free:'Rebellious'},
+  {id:'adult', n:'Adult', d:'Years of life experience — and something you\'re really good at.', bonus:{brains:1, grit:1}, free:'Skilled at'}
+];
+const STRENGTHS = [
+  ['Cool Under Pressure','Spend 1 Adversity Token to take half your die\'s value instead of rolling a Snap Decision.'],
+  ['Easygoing','Gain 2 Adversity Tokens on a failure instead of 1.'],
+  ['Gross','You can perform some gross bodily trick on command.'],
+  ['Heroic','Spend 1 Adversity Token to ignore your Fear without the GM\'s permission.'],
+  ['Intuitive','Spend 1 Adversity Token to ask the GM a question about your surroundings or an NPC — they must answer honestly.'],
+  ['Loyal','Each Adversity Token you spend to help a friend gives them +2 instead of +1.'],
+  ['Lucky','Spend 2 Adversity Tokens to reroll a stat check.'],
+  ['Prepared','Spend 2 Adversity Tokens to have a commonplace item on hand (GM\'s call).'],
+  ['Protective','+3 to rolls when defending a friend.'],
+  ['Quick Healing','You recover from injuries faster, without lasting effects from most of them.'],
+  ['Rebellious','+3 to persuade or resist persuasion from kids, and +3 to resist persuasion from adults. (Teens only.)'],
+  ['Skilled at','Pick a skill (GM\'s call). You automatically succeed at moderately hard checks with it, and add up to +3 on harder ones.'],
+  ['Tough','When you lose a combat roll, add +3 to the result — you still lose, but it hurts less.'],
+  ['Treasure Hunter','Spend 1 Adversity Token to find a useful item nearby.'],
+  ['Unassuming','Spend 2 Adversity Tokens to go unnoticed, within reason (GM\'s call).'],
+  ['Wealthy','You can spend money as if you were one age group older.']
+].map(([n,d])=>({n,d}));
+const FLAWS = 'Absent-minded, Blunt, Boastful, Callous, Capricious, Clumsy, Cowardly, Deceitful, Demanding, Dogmatic, Envious, Flippant, Gluttonous, Greedy, Gullible, Hot-tempered, Ignorant, Impatient, Insecure, Lazy, Messy, Nosey, Oversensitive, Paranoid, Patronizing, Petty, Picky, Prejudiced, Rambunctious, Reckless, Resentful, Restless, Rude, Self-centered, Self-pitying, Spoiled, Superstitious, Vain, Vindictive, Weak-willed'.split(', ');
+const COLORS = [
+  ['Black','#1b1b1b','+1 Fight.'],['Blue','#2f6fed','+1 Charm.'],['Gold','#d4af37','After a stunt, +3 Charm against anyone who saw it.'],
+  ['Gray','#8a8a8a','You can\'t get lost in an area you know.'],['Green','#2fb85a','+1 Brawn.'],['Neon Pink','#ff4fb8','+1 Flight.'],
+  ['Orange','#ff8a1f','Each time you succeed, an ally of your choice gains 1 Adversity Token.'],['Purple','#8a3ffc','You may treat Snap Decisions as Planned Actions.'],
+  ['Red','#e0263a','Each Adversity Token spent on a check adds +1.'],['Rusty','#a4542c','+1 Grit.'],['Silver','#c9d1d9','You have the Protective strength.'],['White','#f4f4f4','+1 Brains.']
+].map(([n,hex,d])=>({n,hex,d}));
+const UPGRADES = [
+  ['Banana Seat','Carry a passenger. Once a day, a Powered passenger regains up to 2 Power Tokens.'],
+  ['Basket','Once a day, pull a commonplace item out of the basket.'],
+  ['Bell','Narrate how ringing it helps an ally, and they get +1 on that check.'],
+  ['First-Aid Kit','Once a day, help an ally recover from an injury (GM\'s call).'],
+  ['Milk Crate','Carry one large item, with a good explanation.'],
+  ['Pegs','Carry a passenger, who also gets your bike color\'s benefit.'],
+  ['Tassels','+1 to all checks while being chased.'],
+  ['Ten Speeder','Add a d4 to Flight checks, but take −1 to Brawn and Grit until you catch your breath.'],
+  ['Trading Cards','+1 to checks made to distract others.'],
+  ['Pedal-Powered Lights','+1 to all checks after dark.']
+].map(([n,d])=>({n,d}));
+const BONDS = [
+  ['Best Frenemies','After one of you succeeds and brags about it, the other gets +3 on their next roll; the bonus alternates, then ends.'],
+  ['Calming Presence','When one partner faces their Fear, the other can calm them and cancel its effects.'],
+  ['Deep Thinkers','On a relevant Brains check, use either partner\'s roll and add +3.'],
+  ['Friends\' Cant','You can pass information to each other in a way nobody else understands.'],
+  ['Heavy Lifters','On a relevant Brawn check, use either roll and add +3.'],
+  ['Helpful Mentorship','When the mentee fails, the mentor can give advice — both gain 2 Adversity Tokens.'],
+  ['Known Location','Either partner can sense where the other is.'],
+  ['Mind Readers','With eye contact, you can share thoughts (within reason).'],
+  ['No-Look Pass','Toss an easy-to-lift object to your partner; they catch it without looking or rolling.'],
+  ['Relay Team','On a relevant Flight check, use either roll and add +3.'],
+  ['Standup Comedians','Together, you can hold a crowd\'s attention with humor.'],
+  ['Sweet Talkers','On a relevant Charm check, use either roll and add +3.'],
+  ['Sworn Protector','Either of you can take the consequences of the other\'s failed protective check.'],
+  ['Tag Team','On a relevant Fight check, use either roll and add +3.'],
+  ['Tough Cookies','On a relevant Grit check, use either roll and add +3.']
+].map(([n,d])=>({n,d}));
+const FEAR_IDEAS = ['The dark','Deep water','Spiders','Being alone','Hospitals','Clowns','Heights','Losing my family','Thunderstorms','The woods at night','Dogs','Getting caught','Small spaces','Fire','Being forgotten'];
+
+/* ============ state & derived ============ */
+const trope = () => S.trope!=null && S.trope>=0 ? TROPES[S.trope] : null;
+const age = () => AGES.find(a=>a.id===S.age) || null;
+function fresh(){
+  return {step:0, trope:null, dice:{brains:null, brawn:null, fight:null, flight:null, charm:null, grit:null}, age:null, ageYears:'',
+    strengths:[], skilledAt:'', skilledAt2:'', flaw:null, fear:'', knack:'', bikeColor:null, bikeUpgrade:null,
+    physical:'', figurative:'', bond:null, bondPartner:'', motivation:'', obligation:'', description:'', name:'', pronouns:''};
+}
+const diceDone = () => STATS.every(s=>S.dice[s.id]);
+const bonusOf = id => (age() && age().bonus[id]) || 0;
+function allStrengths(){
+  const list = age() ? [age().free] : [];
+  S.strengths.forEach(s=>{ if(!list.includes(s)) list.push(s); });
+  return list;
+}
+function strengthAllowed(n){
+  if(n==='Rebellious') return S.age==='teen';
+  return true;
+}
+
+/* ============ steps ============ */
+function statRows(){
+  return STATS.map(st=>{
+    const cur = S.dice[st.id];
+    return `<div class="statrow"><div><div class="nm">${st.n}${bonusOf(st.id)?`<span class="bonus">+${bonusOf(st.id)}</span>`:''}</div><div class="ds">${st.d}</div></div>
+      <div class="dice" role="group" aria-label="Die for ${st.n}">${DICE.map(d=>{ const owner = STATS.find(o=>S.dice[o.id]===d); return `<button class="die ${cur===d?'sel':''} ${owner && owner.id!==st.id?'used':''}" data-act="die" data-arg="${st.id}:${d}" aria-pressed="${cur===d}" title="${owner && owner.id!==st.id ? 'Swap with '+owner.n : ''}">d${d}</button>`; }).join('')}</div></div>`;
+  }).join('');
+}
+const STEPS = [
+  {id:'trope', label:'Trope', status:()=> S.trope!=null ? 'done' : 'todo', render:()=> UI.head('Pick a trope', 'Tropes are ready-made characters straight out of an 80s adventure movie. Each one sets up your stat dice and suggests strengths and flaws — but you can change anything. Want to build from scratch? Choose "My own character."') + `
+    <div class="choice-grid small">
+      <button class="choice ${S.trope===-1?'sel':''}" data-act="trope" data-arg="-1"><span class="ttl">My own character</span><span class="body">Start from a blank slate and assign every die yourself.</span></button>
+      ${TROPES.map((t,i)=>`<button class="choice ${S.trope===i?'sel':''}" data-act="trope" data-arg="${i}"><span class="ttl">${t.n}</span><span class="sub">${t.ages}</span><span class="body">${t.tag}</span>
+        <span class="chips">${t.order.slice(0,2).map((s,j)=>`<span class="chip c">d${DICE[j]} ${STATS.find(x=>x.id===s).n}</span>`).join('')}</span></button>`).join('')}
+    </div>`},
+
+  {id:'stats', label:'Stat Dice', status:()=> diceDone() ? 'done' : (Object.values(S.dice).some(Boolean) ? 'warn' : 'todo'), render:()=> UI.head('Assign your stat dice', `Each stat gets a different die: <b>d20, d12, d10, d8, d6, d4</b>. Bigger dice are better. ${trope()?`Your <b>${trope().n}</b> trope filled these in — tap any die to swap.`:'Tap a die to assign it; picking one that\'s taken swaps them.'}`) + `
+    <div class="rows">${statRows()}</div>
+    <div class="inline-actions">${trope()?'<button class="btn small ghost" data-act="tropeDice">Reset to trope dice</button>':''}<button class="btn small ghost" data-act="clearDice">Clear all</button></div>`},
+
+  {id:'age', label:'Age', status:()=> S.age ? 'done' : 'todo', render:()=> UI.head('Choose your age group', `Despite the name, you can be any age. Your group gives you +1 to two stats and a free strength.${trope()?` Your trope fits: <b>${trope().ages}</b>.`:''}`) + `
+    <div class="choice-grid">${AGES.map(a=>`<button class="choice ${S.age===a.id?'sel':''}" data-act="age" data-arg="${a.id}"><span class="ttl">${a.n}</span><span class="body">${a.d}</span>
+      <span class="chips">${Object.keys(a.bonus).map(k=>`<span class="chip c">+1 ${STATS.find(s=>s.id===k).n}</span>`).join('')}<span class="chip a">Free: ${a.free}</span></span></button>`).join('')}</div>
+    <label class="fl" for="ageY">EXACT AGE (optional)</label><input type="number" id="ageY" min="1" max="99" data-num="ageYears" value="${S.ageYears ?? ''}" style="max-width:120px">`},
+
+  {id:'strengths', label:'Strengths', status:()=>{ const n = S.strengths.length; const skillOk = !allStrengths().includes('Skilled at') || S.skilledAt.trim(); return n===2 && skillOk ? 'done' : (n ? 'warn' : 'todo'); }, render:()=>{
+    const sug = trope() ? trope().str : [];
+    const free = age() ? age().free : null;
+    const list = [...STRENGTHS].sort((a,b)=>(sug.includes(b.n)?1:0)-(sug.includes(a.n)?1:0));
+    return UI.head('Choose two strengths', `Strengths are special abilities, many powered by <b>Adversity Tokens</b> (you earn them when you fail). Pick <b>two</b>${free?` — you also get <b>${free}</b> free as a${S.age==='adult'?'n':''} ${age().n.toLowerCase()}`:''}.`) + (S.age ? '' : UI.needs('Tip: choose your age first so you know which strength you get free.', 'age')) +
+      UI.pool(2 - S.strengths.length, 2, 'picks') + `
+      <div class="spec-grid">${list.map(st=>{ const isFree = st.n===free, on = S.strengths.includes(st.n), ok = strengthAllowed(st.n);
+        return `<button class="spec ${on||isFree?'sel':''}" data-act="strength" data-arg="${esc(st.n)}" ${isFree||!ok?'disabled':''} style="${!ok?'opacity:.45':''}">
+          <span class="sn">${st.n}${sug.includes(st.n)?'<span class="sug">TROPE PICK</span>':''}${isFree?'<span class="sug on">FREE FROM AGE</span>':''}${on?'<span class="sug on">✓ CHOSEN</span>':''}</span><span class="sd">${st.d}</span></button>`; }).join('')}</div>
+      ${allStrengths().includes('Skilled at') ? UI.text('skilledAt', 'SKILLED AT… (be specific: “fixing engines,” not “mechanics”)', {max:40, ph:'e.g. Picking locks'}) : ''}
+      ${S.age==='child' && S.strengths.includes('Skilled at') ? '<p class="note">Children can take Skilled at only if your GM agrees.</p>' : ''}`;
+  }},
+
+  {id:'flaw', label:'Flaw', status:()=> S.flaw ? 'done' : 'todo', render:()=>{
+    const sug = trope() ? trope().flaws : [];
+    return UI.head('Pick a flaw', 'Everyone has one. When you fail a check and can narrate how your flaw caused it, you earn an extra Adversity Token.') + `
+    <div class="tiles">${[...FLAWS].sort((a,b)=>(sug.includes(b)?1:0)-(sug.includes(a)?1:0)).map(f=>`<button class="tile ${S.flaw===f?'sel':''}" data-act="flaw" data-arg="${esc(f)}">${f}${sug.includes(f)?' <span class="no">★</span>':''}</button>`).join('')}</div>
+    ${sug.length?'<p class="note">★ suggested by your trope</p>':''}`;
+  }},
+
+  {id:'fear', label:'Fear & Knack', status:()=> (S.fear.trim() && S.knack.trim()) ? 'done' : ((S.fear.trim()||S.knack.trim()) ? 'warn' : 'todo'), render:()=> UI.head('Fear & knack', 'Your <b>fear</b> is the thing that makes you freeze. Facing it gives you −1 to −3 on rolls and stops you from helping others. Your <b>knack</b> is one very specific thing you\'re great at — once per session you can treat a check as if you rolled a 10.') +
+    UI.text('fear', 'WHAT ARE YOU AFRAID OF?', {max:60, ph:'e.g. Deep water'}) + `
+    <div class="inline-actions">${FEAR_IDEAS.map(f=>`<button class="btn small ghost" data-act="fearIdea" data-arg="${esc(f)}">${f}</button>`).join('')}</div>` +
+    UI.text('knack', 'YOUR KNACK (specific: “playing soccer,” not “sports”)', {max:50, ph:'e.g. Skipping stones'})},
+
+  {id:'bike', label:'Bike', status:()=> (S.bikeColor!=null && S.bikeUpgrade!=null) ? 'done' : ((S.bikeColor!=null||S.bikeUpgrade!=null) ? 'warn' : 'todo'), render:()=> UI.head('Pick your bike', `Every bike has a color and one upgrade, and each gives a small bonus.${trope()?` Your trope suggests: <b>${esc(trope().bike)}</b>.`:''}`) + `
+    <h4>Color</h4><div class="choice-grid small">${COLORS.map((c,i)=>`<button class="choice ${S.bikeColor===i?'sel':''}" data-act="bikeColor" data-arg="${i}"><span class="ttl"><span class="swatch" style="background:${c.hex}"></span>${c.n}</span><span class="body">${c.d}</span></button>`).join('')}</div>
+    <h4>Upgrade</h4><div class="choice-grid small">${UPGRADES.map((u,i)=>`<button class="choice ${S.bikeUpgrade===i?'sel':''}" data-act="bikeUpgrade" data-arg="${i}"><span class="ttl">${u.n}</span><span class="body">${u.d}</span></button>`).join('')}</div>`},
+
+  {id:'backpack', label:'Backpack', status:()=> (S.physical.trim() && S.figurative.trim()) ? 'done' : ((S.physical.trim()||S.figurative.trim()) ? 'warn' : 'todo'), render:()=> UI.head('Fill your backpack', 'There\'s no inventory to track. Just write down one <b>physical</b> thing you always have with you, and one <b>figurative</b> thing you "carry" — a place, a reputation, a connection.') + `
+    <div class="example">Physical: a Walkman with one cassette, a pack of bubble gum, a beat-up flashlight. Figurative: a secret treehouse, a bad reputation at school, an uncle who works at the power plant.</div>` +
+    UI.text('physical', 'PHYSICAL ITEM', {max:60, ph:'e.g. A Walkman with one cassette'}) + UI.text('figurative', 'FIGURATIVE ITEM', {max:60, ph:'e.g. A secret treehouse in the woods'})},
+
+  {id:'bond', label:'Bonded Action', status:()=> S.bond==null ? 'skip' : (S.bondPartner.trim() ? 'done' : 'warn'), render:()=> UI.head('Bonded action (optional)', 'You may share one bond with one other character — both of you have to agree. Skip this step if you\'d rather wait until you meet the group.') + `
+    <div class="inline-actions"><button class="btn small ${S.bond==null?'':'ghost'}" data-act="bond" data-arg="-1">No bond for now</button></div>
+    <div class="choice-grid small">${BONDS.map((b,i)=>`<button class="choice ${S.bond===i?'sel':''}" data-act="bond" data-arg="${i}"><span class="ttl">${b.n}</span><span class="body">${b.d}</span></button>`).join('')}</div>
+    ${S.bond!=null ? UI.text('bondPartner', 'WHO IS YOUR PARTNER?', {max:40, ph:'Their character\'s name'}) : ''}`},
+
+  {id:'story', label:'Motivation & Story', status:()=> (S.motivation.trim() && S.obligation.trim() && S.description.trim()) ? 'done' : ((S.motivation.trim()||S.obligation.trim()||S.description.trim()) ? 'warn' : 'todo'), render:()=> UI.head('Motivation, obligation & description', 'What pushes your character into the mystery, what keeps tugging them back home, and what do they look like?') +
+    UI.text('motivation', 'MOTIVATION — why do you get involved?', {area:true, max:200, rows:3, ph:'e.g. My little brother saw something in the quarry and nobody believes him.'}) +
+    UI.text('obligation', 'OBLIGATION — what else demands your time?', {area:true, max:200, rows:3, ph:'e.g. I have to watch the twins every day after school.'}) +
+    UI.text('description', 'DESCRIPTION — what do people notice first?', {area:true, max:240, rows:3, ph:'e.g. Gap-toothed grin, oversized denim jacket covered in pins.'})},
+
+  {id:'name', label:'Name', status:()=> S.name.trim() ? 'done' : 'todo', render:()=> UI.head('Name your character', 'Last step before your sheet! You\'ll also start with <b>3 Adversity Tokens</b>.') +
+    `<div class="grid2">${UI.text('name', 'NAME', {max:40, ph:'e.g. Danny "Deuce" Morales'})}${UI.text('pronouns', 'PRONOUNS (optional)', {max:20})}</div>`},
+
+  {id:'review', label:'Sheet & Export'}
+];
+
+/* ============ actions ============ */
+function applyTropeDice(){ if(!trope()) return; trope().order.forEach((stat,i)=>{ S.dice[stat] = DICE[i]; }); }
+const acts = {
+  trope(a){ S.trope = +a; if(+a >= 0) applyTropeDice(); },
+  tropeDice(){ applyTropeDice(); },
+  clearDice(){ STATS.forEach(s=>S.dice[s.id]=null); },
+  die(a){ const [stat, d] = a.split(':'); const die = +d; const other = STATS.find(o=>S.dice[o.id]===die && o.id!==stat); if(other) S.dice[other.id] = S.dice[stat]; S.dice[stat] = S.dice[stat]===die && !other ? null : die; },
+  age(a){ S.age = a; if(a!=='teen') S.strengths = S.strengths.filter(x=>x!=='Rebellious'); const f = age().free; S.strengths = S.strengths.filter(x=>x!==f); },
+  strength(n){ if(S.strengths.includes(n)) S.strengths = S.strengths.filter(x=>x!==n); else if(S.strengths.length < 2) S.strengths.push(n); else { toast('You already have two — tap one to remove it first.'); return false; } },
+  flaw(f){ S.flaw = f; },
+  fearIdea(f){ S.fear = f; },
+  bikeColor(i){ S.bikeColor = +i; },
+  bikeUpgrade(i){ S.bikeUpgrade = +i; },
+  bond(i){ S.bond = +i < 0 ? null : +i; }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  return `<span class="who">${esc(S.name.trim() || 'New kid in town')}</span>
+    <span><span class="k">TROPE</span> <span class="v">${trope()?trope().n:(S.trope===-1?'Original':'—')}</span></span>
+    <span><span class="k">AGE</span> <span class="v">${age()?age().n:'—'}</span></span>
+    <span class="sep"></span>
+    ${STATS.map(s=>`<span><span class="k">${({brains:'BRN',brawn:'BRW',fight:'FGT',flight:'FLT',charm:'CHM',grit:'GRT'})[s.id]}</span> <span class="v">${S.dice[s.id]?'d'+S.dice[s.id]:'–'}${bonusOf(s.id)?'+1':''}</span></span>`).join('')}`;
+}
+
+/* ============ sheet ============ */
+function sheet(){
+  const str = allStrengths().map(n=>{ const s = STRENGTHS.find(x=>x.n===n); const label = n==='Skilled at' ? `Skilled at ${S.skilledAt.trim()||'____'}` : n; return `<div><b>${esc(label)}</b> — ${esc(s?s.d:'')}</div>`; }).join('');
+  const color = S.bikeColor!=null ? COLORS[S.bikeColor] : null, up = S.bikeUpgrade!=null ? UPGRADES[S.bikeUpgrade] : null;
+  const bond = S.bond!=null ? BONDS[S.bond] : null;
+  return `<div class="sheet ksheet"><div class="sh">
+    <div class="top"><div class="t">Kids <span>on</span> Bikes</div><div class="tr">${esc(trope()?trope().n:(S.trope===-1?'Original character':''))}<br><span style="font-size:11px; color:#6a2c91">${age()?age().n.toUpperCase():''}${S.ageYears?` · AGE ${S.ageYears}`:''}</span></div></div>
+    <div class="krow" style="grid-template-columns:2fr 1fr 1fr">
+      <div><div class="lbl">Name</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div>
+      <div><div class="lbl">Flaw</div><div class="f one">${esc(S.flaw||'')}</div></div>
+    </div>
+    <div class="kstats">${STATS.map(s=>`<div class="kstat"><div class="sn">${s.n}</div><div class="sd">${S.dice[s.id]?'d'+S.dice[s.id]:''}</div><div class="sb">${bonusOf(s.id)?'+'+bonusOf(s.id)+' age':''}</div></div>`).join('')}</div>
+    <div class="grid">
+      <div class="col">
+        <div class="box" style="height:250px"><div class="lbl">Strengths</div><div class="str fit">${str}</div></div>
+        <div class="box"><div class="lbl">Fear</div><div class="v one">${esc(S.fear)}</div></div>
+        <div class="box"><div class="lbl">Knack · once per session, take a 10</div><div class="v one">${esc(S.knack)}</div></div>
+        <div class="box"><div class="lbl">Bike</div><div class="v">${color?`<b>${color.n}</b> — ${esc(color.d)}`:''}<br>${up?`<b>${up.n}</b> — ${esc(up.d)}`:''}</div></div>
+        <div class="box"><div class="lbl">Backpack</div><div class="v">${S.physical.trim()?'Physical: '+esc(S.physical.trim()):''}<br>${S.figurative.trim()?'Figurative: '+esc(S.figurative.trim()):''}</div></div>
+        <div class="box grow"><div class="lbl">Bonded action${bond&&S.bondPartner.trim()?' · with '+esc(S.bondPartner.trim()):''}</div><div class="v fit">${bond?`<b>${bond.n}</b> — ${esc(bond.d)}`:''}</div></div>
+      </div>
+      <div class="col">
+        <div class="box" style="height:118px"><div class="lbl">Motivation</div><div class="v fit lined grow" style="flex:1">${esc(S.motivation)}</div></div>
+        <div class="box" style="height:118px"><div class="lbl">Obligation</div><div class="v fit lined grow" style="flex:1">${esc(S.obligation)}</div></div>
+        <div class="box" style="height:130px"><div class="lbl">Description</div><div class="v fit lined grow" style="flex:1">${esc(S.description)}</div></div>
+        <div class="box"><div class="lbl">Adversity tokens · start with 3</div><div class="at" style="margin-top:4px">${Array.from({length:14}).map((_,i)=>`<i>${i<3?'✓':''}</i>`).join('')}</div></div>
+        <div class="box grow"><div class="lbl">Injuries &amp; notes</div><div class="v lined grow" style="flex:1"></div></div>
       </div>
     </div>
-    <p class="helper" style="margin-top:1.1rem;">Optional add-ons (pick any that fit):</p>
-    <div class="check-list" id="bikeAccessoryList"></div>
-  </section>
+    <div class="foot"><span>KIDS ON BIKES 2E © HUNTERS ENTERTAINMENT</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
 
-  <!-- KNACK -->
-  <section class="card">
-    <h3>Knack</h3>
-    <p class="helper">A small, personal talent — not a Stat bonus, just something that's <em>them</em>.</p>
-    <div class="concept-examples">
-      <strong>A few ideas:</strong> can name every dinosaur ever discovered · never gets lost, even in the dark ·
-      can pick almost any lock with a bobby pin · knows every back-road shortcut in town ·
-      does a spot-on impression of any teacher · always has exact change for the vending machine ·
-      swears the neighborhood dog actually listens to them · remembers song lyrics after hearing them once
-    </div>
-    <textarea id="knackText" placeholder="e.g. Can whistle any tune after hearing it once"></textarea>
-  </section>
+Creator.init({
+  id:'kids-on-bikes', title:'Kids on Bikes', storeKey:'kob-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{},
+  reviewTitle:'Your character sheet', doneText:'All set! Grab your bike — the mystery won\'t solve itself.'
+});
 
-  <!-- FEAR -->
-  <section class="card">
-    <h3>Fear</h3>
-    <p class="helper">
-      Something your character is genuinely afraid of. Your GM may bring this into a scene
-      as an obstacle — you can spend an Adversity Token to push through it in the moment.
-    </p>
-    <div class="concept-examples">
-      <strong>A few ideas:</strong> the dark · deep water · small enclosed spaces · spiders and insects ·
-      being laughed at in front of everyone · losing a parent or sibling · clowns ·
-      being home alone at night · being forgotten · storms
-    </div>
-    <textarea id="fearText" placeholder="e.g. The crawl space under their grandmother's house"></textarea>
-  </section>
-
-  <!-- STRENGTHS -->
-  <section class="card">
-    <h3>Strengths</h3>
-    <p class="helper">Choose <strong>2</strong> strengths that fit your character.</p>
-    <div class="check-list" id="strengthList"></div>
-    <div class="counter" id="strengthCounter">0 / 2 selected</div>
-  </section>
-
-  <!-- WEAKNESS -->
-  <section class="card">
-    <h3>Weakness</h3>
-    <p class="helper">Choose <strong>1</strong> weakness that balances your character out.</p>
-    <div class="radio-list" id="weaknessList"></div>
-  </section>
-
-  <section class="card">
-    <h3>Send It In</h3>
-    <label class="field-label" for="studentEmail">Your Email (optional — we'll CC you a copy)</label>
-    <input type="text" id="studentEmail" placeholder="e.g. jsmith12@go.tarleton.edu">
-  </section>
-
-  <div class="cta-row">
-    <button class="cta" id="generateBtn">Download PDF Character Sheet</button>
-    <button class="cta secondary" id="emailBtn">Email My Character</button>
-  </div>
-  <p class="email-note">
-    "Email My Character" opens your email app addressed to Dr. Holliman, with a text summary
-    pre-filled and, if you entered your email above, CC'd to you as well. Browsers won't let a
-    webpage silently attach a file to an email for security reasons — so download the PDF first,
-    then attach it before you hit send.
-  </p>
-  <div id="formStatus"></div>
-</main>
-
-<footer>SMALL TOWN. BIG MYSTERY. GRAB YOUR BIKE.</footer>
-
-<script>
-  const DICE = ["d4","d6","d8","d10","d12","d20"];
-  const STATS = [
-    {id:"brains", name:"Brains", desc:"Calculate, decode, remember, solve, understand."},
-    {id:"brawn",  name:"Brawn",  desc:"Climb, carry, lift, throw, swim."},
-    {id:"fight",  name:"Fight",  desc:"Intimidate, wrestle, punch, hold your ground."},
-    {id:"flight", name:"Flight", desc:"Dodge, evade, outrun, bike fast, think on your feet."},
-    {id:"charm",  name:"Charm",  desc:"Persuade, flatter, lie convincingly, read a room."},
-    {id:"grit",   name:"Grit",   desc:"Endure, resist, brace, refuse to give up."}
-  ];
-
-  const statGrid = document.getElementById("statGrid");
-  STATS.forEach(s=>{
-    const block = document.createElement("div");
-    block.className = "stat-block";
-    block.innerHTML = `
-      <div class="stat-name">${s.name}</div>
-      <div class="stat-desc">${s.desc}</div>
-      <select class="stat-select" id="stat-${s.id}" data-stat="${s.name}">
-        <option value="">— pick a die —</option>
-        ${DICE.map(d=>`<option value="${d}">${d}</option>`).join("")}
-      </select>
-    `;
-    statGrid.appendChild(block);
-  });
-
-  const statSelects = () => Array.from(document.querySelectorAll(".stat-select"));
-
-  function refreshDiceOptions(){
-    const chosen = statSelects().map(s=>s.value).filter(v=>v);
-    let dupe = false;
-    statSelects().forEach(sel=>{
-      const current = sel.value;
-      Array.from(sel.options).forEach(opt=>{
-        if(!opt.value) return;
-        const usedElsewhere = chosen.includes(opt.value) && opt.value !== current;
-        opt.disabled = usedElsewhere;
-      });
-    });
-    const seen = new Set();
-    chosen.forEach(v=>{ if(seen.has(v)) dupe = true; seen.add(v); });
-    document.getElementById("diceWarning").textContent = dupe
-      ? "Each die can only be used once — pick a different die for one of these Stats."
-      : "";
-  }
-  statSelects().forEach(sel=> sel.addEventListener("change", refreshDiceOptions));
-
-  // ---------- BIKE ACCESSORIES ----------
-  const BIKE_ACCESSORIES = [
-    {t:"Banana Seat", s:"Can carry one extra passenger on the back."},
-    {t:"Trading Cards in the Spokes", s:"+1 to Charm checks when trying to distract someone."},
-    {t:"Handlebar Basket", s:"Can carry extra gear without penalty."},
-    {t:"Streamers", s:"+1 to Charm checks on a dramatic entrance."}
-  ];
-  const bikeAccWrap = document.getElementById("bikeAccessoryList");
-  BIKE_ACCESSORIES.forEach((a,i)=>{
-    bikeAccWrap.innerHTML += optHTML("bikeAcc", `bikeAcc${i}`, a.t, a.s, "checkbox");
-  });
-
-  // ---------- STRENGTHS ----------
-  const STRENGTHS = [
-    {t:"Teacher's Pet", s:"Advantage on Charm checks when winning over adults."},
-    {t:"STEM Wizard", s:"Once per session, reroll a Brains check tied to science, math, or tech."},
-    {t:"Rich Parents", s:"Advantage when retconning that you happen to have an item your parents bought you."},
-    {t:"Team Captain", s:"Advantage on Brawn or Fight checks involving athletic feats."},
-    {t:"Protective Sibling", s:"A limited number of times a session, call a sibling for backup in a jam."},
-    {t:"Neighborhood Watch", s:"Advantage on Brains checks to notice when something in town is off."},
-    {t:"Class President", s:"Advantage on Charm checks when rallying a group of peers to act together."},
-    {t:"Paper Route Kid", s:"Knows every shortcut in town; advantage on Flight checks to navigate fast."},
-    {t:"Library Regular", s:"Advantage on Brains checks to find or recall information from books or records."},
-    {t:"Older Cousin Taught Me", s:"Advantage on Fight checks the first time you face a specific type of threat."},
-    {t:"Animal Whisperer", s:"Advantage on Charm checks when trying to calm or convince an animal."}
-  ];
-  buildCheckboxes("strengthList", STRENGTHS, "strength", 2, "strengthCounter", true);
-
-  // ---------- WEAKNESS ----------
-  const WEAKNESSES = [
-    {t:"\u201CI Had Your Brother in Class\u201D", s:"Disadvantage on Charm checks with adults who know your family's reputation."},
-    {t:"Mathlete", s:"Spend twice as many Advantage Tokens on checks requiring raw physical ability."},
-    {t:"Latchkey Kid", s:"At the GM's discretion, you're sometimes missing an item because nobody was around to grab it for you."},
-    {t:"Little Sibling Tags Along", s:"Sometimes you're stuck watching a younger sibling right when the group needs to move fast."},
-    {t:"Grounded Often", s:"Your curfew is earlier than everyone else's — sneaking out costs an Advantage Token."},
-    {t:"All Talk, No Fight", s:"Disadvantage on Fight checks; you freeze up in real confrontations."},
-    {t:"Can't Keep a Secret", s:"Disadvantage on Grit checks to withhold information under pressure."},
-    {t:"New Kid", s:"Disadvantage on Charm checks with anyone who's lived in town longer than you have."},
-    {t:"Afraid of Getting in Trouble", s:"Disadvantage on Grit checks to go along with a risky plan the group agrees on."},
-    {t:"Overscheduled", s:"Spend an Advantage Token any time the group needs you and you're stuck at practice, lessons, or a family thing."},
-    {t:"Motion Sick", s:"Disadvantage on Brawn or Flight checks made in a moving vehicle."}
-  ];
-  const weaknessWrap = document.getElementById("weaknessList");
-  WEAKNESSES.forEach((w,i)=>{ weaknessWrap.innerHTML += optHTML("weakness", `weak${i}`, w.t, w.s, "radio"); });
-
-  // ---------- helpers ----------
-  function optHTML(name, id, title, sub, type){
-    return `<label class="opt" for="${id}">
-      <input type="${type}" name="${name}" id="${id}" value="${title.replace(/"/g,'&quot;')}">
-      <span><span class="opt-title">${title}</span>${sub ? `<span class="opt-sub"> — ${sub}</span>` : ""}</span>
-    </label>`;
-  }
-
-  function buildCheckboxes(containerId, items, groupName, max, counterId, hasSub){
-    const wrap = document.getElementById(containerId);
-    items.forEach((item,i)=>{
-      const title = hasSub ? item.t : item;
-      const sub = hasSub ? item.s : "";
-      wrap.innerHTML += optHTML(groupName, `${groupName}${i}`, title, sub, "checkbox");
-    });
-    const boxes = () => Array.from(wrap.querySelectorAll(`input[name="${groupName}"]`));
-    const counter = document.getElementById(counterId);
-    function update(){
-      const checked = boxes().filter(b=>b.checked);
-      counter.textContent = `${checked.length} / ${max} selected`;
-      boxes().forEach(b=>{ if(!b.checked) b.disabled = checked.length >= max; });
-    }
-    boxes().forEach(b=> b.addEventListener("change", update));
-    update();
-  }
-
-  function getChecked(name){
-    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(b=>b.value);
-  }
-  function getRadio(name){
-    const el = document.querySelector(`input[name="${name}"]:checked`);
-    return el ? el.value : "";
-  }
-
-  function collectCharacter(){
-    const stats = {};
-    let diceOk = true;
-    STATS.forEach(s=>{
-      const v = document.getElementById(`stat-${s.id}`).value;
-      if(!v) diceOk = false;
-      stats[s.name] = v;
-    });
-    return {
-      name: document.getElementById("charName").value.trim(),
-      concept: document.getElementById("charConcept").value.trim(),
-      stats, diceOk,
-      backpack: document.getElementById("backpackText").value.trim(),
-      bikeColor: document.getElementById("bikeColor").value,
-      bikeAcc: getChecked("bikeAcc"),
-      knack: document.getElementById("knackText").value.trim(),
-      fear: document.getElementById("fearText").value.trim(),
-      strengths: getChecked("strength"),
-      weakness: getRadio("weakness"),
-      studentEmail: document.getElementById("studentEmail").value.trim()
-    };
-  }
-
-  function validate(c){
-    const missing = [];
-    if(!c.name) missing.push("Name");
-    if(!c.concept) missing.push("Character Concept");
-    if(!c.diceOk) missing.push("all six Attribute dice");
-    if(!c.backpack) missing.push("Backpack contents");
-    if(!c.bikeColor) missing.push("Bike Color");
-    if(!c.knack) missing.push("Knack");
-    if(!c.fear) missing.push("Fear");
-    if(c.strengths.length < 2) missing.push("2 Strengths");
-    if(!c.weakness) missing.push("Weakness");
-    return missing;
-  }
-
-  document.getElementById("generateBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){
-      status.textContent = "Still needed: " + missing.join(", ");
-      return;
-    }
-    status.textContent = "Generating your character sheet...";
-    buildPDF(c);
-    status.textContent = "Downloaded! Check your Downloads folder.";
-  });
-
-  document.getElementById("emailBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){
-      status.textContent = "Still needed: " + missing.join(", ");
-      return;
-    }
-    const EMAIL_TO = "holliman@tarleton.edu";
-    const subject = encodeURIComponent(`Kids on Bikes Character: ${c.name}`);
-    const body = encodeURIComponent(buildSummaryText(c));
-    const cc = c.studentEmail ? `&cc=${encodeURIComponent(c.studentEmail)}` : "";
-    window.location.href = `mailto:${EMAIL_TO}?subject=${subject}&body=${body}${cc}`;
-  });
-
-  function buildSummaryText(c){
-    return [
-      `KIDS ON BIKES — CHARACTER SUMMARY`,
-      `Name: ${c.name}`,
-      `Concept: ${c.concept}`,
-      `Age: 13 (Kid bracket)`,
-      ``,
-      `ATTRIBUTES`,
-      ...STATS.map(s=>`  ${s.name}: ${c.stats[s.name]}`),
-      ``,
-      `Bike: ${c.bikeColor}${c.bikeAcc.length ? " | Add-ons: " + c.bikeAcc.join(", ") : ""}`,
-      `Backpack: ${c.backpack || "—"}`,
-      `Knack: ${c.knack}`,
-      `Fear: ${c.fear}`,
-      `Strengths: ${c.strengths.join(" | ")}`,
-      `Weakness: ${c.weakness}`,
-      ``,
-      `(Full PDF character sheet attached — remember to attach the downloaded PDF before sending.)`
-    ].join("\n");
-  }
-
-  function buildPDF(c){
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit:"pt", format:"letter" });
-    const pageW = doc.internal.pageSize.getWidth();
-    let y = 50;
-
-    doc.setFillColor(27,18,54);
-    doc.rect(0,0,pageW,70,"F");
-    doc.setTextColor(255,255,255);
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(22);
-    doc.text("KIDS ON BIKES", pageW/2, 32, {align:"center"});
-    doc.setFontSize(11);
-    doc.setFont("helvetica","normal");
-    doc.text("CHARACTER SHEET  ·  CNSL 5339/6339", pageW/2, 52, {align:"center"});
-
-    doc.setTextColor(20,20,30);
-    y = 95;
-    doc.setFontSize(14);
-    doc.setFont("helvetica","bold");
-    doc.text(c.name, 50, y);
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text("Age 13 · Kid bracket (+1 Charm / +1 Flight)", pageW-50, y, {align:"right"});
-    y += 16;
-    doc.setFontSize(11);
-    doc.setFont("helvetica","italic");
-    doc.text(doc.splitTextToSize(c.concept, pageW-100), 50, y);
-    y += 30;
-
-    doc.setDrawColor(200,200,200);
-    doc.line(50,y,pageW-50,y);
-    y += 20;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("ATTRIBUTES", 50, y);
-    y += 16;
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    STATS.forEach(s=>{
-      doc.text(`${s.name}:`, 55, y);
-      doc.text(c.stats[s.name], 160, y);
-      y += 15;
-    });
-    y += 10;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("BIKE", 50, y);
-    y += 16;
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text(doc.splitTextToSize(c.bikeColor, pageW-110), 55, y);
-    y += 15;
-    if(c.bikeAcc.length){
-      doc.text("Add-ons: " + c.bikeAcc.join(", "), 55, y);
-      y += 15;
-    }
-    y += 10;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("BACKPACK", 50, y);
-    y += 16;
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text(doc.splitTextToSize(c.backpack || "—", pageW-110), 55, y);
-    y += 30;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("KNACK", 50, y);
-    doc.setFont("helvetica","normal");
-    doc.text(doc.splitTextToSize(c.knack, 220), 130, y);
-    doc.setFont("helvetica","bold");
-    doc.text("FEAR", 320, y);
-    doc.setFont("helvetica","normal");
-    doc.text(doc.splitTextToSize(c.fear, 220), 360, y);
-    y += 30;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("STRENGTHS", 50, y);
-    y += 16;
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    c.strengths.forEach(s=>{
-      const lines = doc.splitTextToSize("• " + s, pageW-110);
-      doc.text(lines, 55, y);
-      y += 14*lines.length;
-    });
-    y += 10;
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(12);
-    doc.text("WEAKNESS", 50, y);
-    y += 16;
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text(doc.splitTextToSize("• " + c.weakness, pageW-110), 55, y);
-
-    doc.setFontSize(8);
-    doc.setTextColor(140,140,140);
-    doc.text("Generated for Therapeutic Applications of TTRPGs — Tarleton State University", pageW/2, 760, {align:"center"});
-
-    const fileName = c.name.replace(/[^a-z0-9]/gi,"_") || "character";
-    doc.save(`${fileName}_KidsOnBikes.pdf`);
-  }
-
-  refreshDiceOptions();
 </script>
-
 </body>
 </html>
