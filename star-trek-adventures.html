@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Trek Adventures · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Star Trek Adventures character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/exo-2@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<style>
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
+
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
+
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
+
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
+
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
+
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
+
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
+
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
+
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
+
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
+
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
+
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
+
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
+
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
+
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
+
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
+
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Star Trek Adventures ===== */
+:root{
+  --bg:#030816; --panel:rgba(8,16,40,.9); --line:rgba(120,170,255,.3);
+  --accent:#e8b43a; --accent2:#6fb7ff; --accent3:#e8b43a;
+  --text:#e8f1ff; --muted:#8ea3c4; --soft:#c3d3ee; --ok:#7fe0a8;
+  --btn-text:#1a1203; --input-bg:rgba(0,0,0,.35); --card:rgba(120,170,255,.05); --card-line:rgba(120,170,255,.2);
+  --sel-bg:rgba(232,180,58,.1); --opt-bg:#0a1430;
+  --font-head:"Exo 2", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.14em; --head-glow:none; --head-color:#fff;
+  --brand-color:#fff; --brand-spacing:.18em; --brand-glow:none; --brand-case:uppercase; --radius-panel:18px; --radius-btn:999px; --topbar:rgba(3,8,22,.85);
+}
+.brand h1{font-weight:300}
+.panel h2{font-weight:600}
+.bgfx{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='white'%3E%3Ccircle cx='12' cy='20' r='.8'/%3E%3Ccircle cx='54' cy='88' r='.6'/%3E%3Ccircle cx='97' cy='34' r='1'/%3E%3Ccircle cx='140' cy='150' r='.7'/%3E%3Ccircle cx='180' cy='60' r='.9'/%3E%3Ccircle cx='30' cy='170' r='.6' opacity='.7'/%3E%3Ccircle cx='120' cy='110' r='.5'/%3E%3Ccircle cx='160' cy='12' r='.6'/%3E%3Ccircle cx='75' cy='140' r='.9' opacity='.8'/%3E%3Ccircle cx='190' cy='190' r='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 200px,
+  radial-gradient(circle 420px at 104% 112%, #e9a15e 0%, #8a4422 60%, #2a120a 96%, transparent 100%),
+  radial-gradient(ellipse at 0% 0%, rgba(80,140,255,.25), transparent 55%), linear-gradient(160deg, #061030, #020510)}
+.topbar::after{content:""; position:absolute; left:24px; right:24px; bottom:-1px; height:4px; border-radius:2px; background:linear-gradient(90deg, #e8b43a 0 33%, transparent 33% 34%, #4aa3df 34% 66%, transparent 66% 67%, #c8463b 67%)}
+.choice.sel::after{content:"✓ LOGGED"}
+.pick{display:flex; flex-wrap:wrap; gap:6px}
+.pick button{font-family:var(--font-mono); font-size:.85rem; border:1px solid var(--card-line); background:transparent; color:var(--text); border-radius:999px; padding:.3rem .75rem; cursor:pointer}
+.pick button:hover{border-color:var(--accent)}
+.pick button.on{background:var(--accent); color:var(--btn-text); border-color:var(--accent)}
+.pick button.on2{background:var(--accent2); color:#021022; border-color:var(--accent2)}
+.pick button:disabled{opacity:.35; cursor:not-allowed}
+.grant{border:1px solid var(--card-line); border-radius:12px; padding:12px 14px; margin:10px 0; background:var(--card)}
+.grant > b{display:block; font-family:var(--font-mono); font-size:.82rem; letter-spacing:.08em; color:var(--accent2); margin-bottom:.45rem}
+.tally{display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px; margin:.6rem 0 1rem}
+.tally div{border:1px solid var(--card-line); border-radius:10px; padding:6px 10px; text-align:center}
+.tally div span{display:block; font-family:var(--font-mono); font-size:.75rem; color:var(--muted)}
+.tally div b{font-size:1.5rem}
+.tally div.max b{color:var(--accent)}
+.tally div.over b{color:#ff6b6b}
+.dept-command b{color:#e8b43a} .dept-conn b{color:#e8b43a} .dept-security b{color:#e06a5d} .dept-engineering b{color:#e06a5d} .dept-science b{color:#6fb7ff} .dept-medicine b{color:#6fb7ff}
+
+/* ---------- STA sheet ---------- */
+.tsheet{font-family:"Exo 2", Arial, sans-serif; color:#10182b}
+.tsheet .sh{border:2px solid #10182b; border-radius:16px; height:100%; display:flex; flex-direction:column; overflow:hidden}
+.tsheet .top{display:flex; align-items:center; gap:14px; padding:8px 16px; border-bottom:2px solid #10182b; flex:none}
+.tsheet .top .bars{display:flex; gap:4px}
+.tsheet .top .bars i{width:34px; height:8px; border-radius:4px; display:block}
+.tsheet .top .t{font-weight:300; font-size:20px; letter-spacing:.22em; flex:1}
+.tsheet .top .s{font-size:9px; letter-spacing:.24em; color:#556}
+.tsheet .lbl{font-weight:700; font-size:7.5px; letter-spacing:.2em; color:#5a6782; text-transform:uppercase}
+.tsheet .f{font-family:"Courier Prime", monospace; font-size:11px; border-bottom:1px solid #a7b1c6; min-height:16px; line-height:16px}
+.tsheet .id{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px 12px; padding:6px 16px 8px; border-bottom:2px solid #10182b; flex:none}
+.tsheet .w2{grid-column:span 2}
+.tsheet .w4{grid-column:span 4}
+.tsheet .ad{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border-bottom:2px solid #10182b; flex:none}
+.tsheet .ad > div{padding:7px 14px}
+.tsheet .ad > div:first-child{border-right:2px solid #10182b}
+.tsheet h6{margin:0 0 5px; font-weight:700; font-size:10px; letter-spacing:.24em; display:flex; justify-content:space-between}
+.tsheet h6 span{font-weight:400; color:#5a6782; letter-spacing:.1em}
+.tsheet .six{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+.tsheet .six div{display:flex; justify-content:space-between; align-items:center; gap:4px; border:1.5px solid #10182b; border-radius:999px; padding:3px 4px 3px 10px; font-size:9.5px; font-weight:600; letter-spacing:.02em; white-space:nowrap}
+.tsheet .six div b{background:#10182b; color:#fff; border-radius:999px; min-width:30px; text-align:center; font-size:14px; padding:1px 6px}
+.tsheet .six div.cmd b{background:#b8860b} .tsheet .six div.ops b{background:#a8352b} .tsheet .six div.sci b{background:#2d6fa8}
+.tsheet .grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); flex:1; min-height:0}
+.tsheet .col{display:flex; flex-direction:column; border-right:2px solid #10182b; min-height:0}
+.tsheet .col:last-child{border-right:0}
+.tsheet .blk{padding:6px 14px 7px; border-bottom:1.5px solid #10182b}
+.tsheet .blk:last-child{border-bottom:0}
+.tsheet .li{font-family:"Courier Prime", monospace; font-size:10.5px; line-height:16px; min-height:17px; border-bottom:1px dotted #bbb}
+.tsheet .boxes{display:flex; gap:3px; flex-wrap:wrap}
+.tsheet .boxes i{width:14px; height:14px; border:1.4px solid #10182b; border-radius:3px; display:inline-block}
+.tsheet .boxes i.on{background:#10182b}
+.tsheet .foot{display:flex; justify-content:space-between; padding:3px 14px; font-size:7.5px; letter-spacing:.2em; color:#556; border-top:2px solid #10182b; flex:none}
+
+</style>
+</head>
+<body class="sta">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>Star Trek Adventures</h1><p>Personnel file · lifepath creation · 2nd edition</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>PERSONNEL RECORD</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Star Trek Adventures is published by Modiphius Entertainment under license from CBS Studios / Paramount. Lifepath steps summarized for class use; use your core rulebook for species abilities, talents, and the exact options each table allows.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+let S = null;      // current character state
+let CFG = null;    // system config
+
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
+  }
+};
+
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
+  }
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
+        </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
+  });
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
+    };
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
+  });
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
+  });
+}
+
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
+
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
+
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
+    }
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
+    }
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
+
+</script>
+<script>
+/* ============ STAR TREK ADVENTURES 2E — lifepath summarized for class use ============ */
+const ATTRS = [
+  {id:'control', n:'Control', d:'Precision, self-discipline, and composure.'},
+  {id:'daring', n:'Daring', d:'Boldness, reflexes, and willingness to take risks.'},
+  {id:'fitness', n:'Fitness', d:'Strength, endurance, and physical toughness. Sets your Stress.'},
+  {id:'insight', n:'Insight', d:'Intuition, perception, and understanding of others.'},
+  {id:'presence', n:'Presence', d:'Force of personality, charisma, and leadership.'},
+  {id:'reason', n:'Reason', d:'Logic, analysis, and problem-solving.'}
+];
+const DEPTS = [
+  {id:'command', n:'Command', c:'cmd', d:'Leadership, strategy, diplomacy.'},
+  {id:'conn', n:'Conn', c:'cmd', d:'Piloting, navigation, Starfleet protocol.'},
+  {id:'engineering', n:'Engineering', c:'ops', d:'Building, repairing, and understanding technology.'},
+  {id:'security', n:'Security', c:'ops', d:'Combat, tactics, and protecting people.'},
+  {id:'science', n:'Science', c:'sci', d:'Research, analysis, and the natural sciences.'},
+  {id:'medicine', n:'Medicine', c:'sci', d:'Healing, biology, and counseling.'}
+];
+const SPECIES = [
+  ['Andorian', ['control','daring','presence'], 'Blue-skinned, antennaed, and fiercely proud; founding members of the Federation.'],
+  ['Aenar', ['control','insight','reason'], 'A reclusive, telepathic Andorian people from their homeworld\'s frozen depths.'],
+  ['Bajoran', ['control','daring','insight'], 'Deeply spiritual survivors of a brutal occupation.'],
+  ['Betazoid', ['insight','presence','reason'], 'Telepaths who value honesty and openness.'],
+  ['Cardassian', ['control','presence','reason'], 'Disciplined, patriotic, and devoted to the state and family.'],
+  ['Denobulan', ['fitness','insight','reason'], 'Curious, sociable, and endlessly optimistic.'],
+  ['Ferengi', ['insight','presence','reason'], 'Shrewd negotiators raised on the Rules of Acquisition.'],
+  ['Human', [], 'Adaptable and diverse. Choose any three attributes.'],
+  ['Klingon', ['daring','fitness','presence'], 'Warriors who live and die by honor.'],
+  ['Orion', ['daring','fitness','presence'], 'Opportunists with a reputation for piracy and trade.'],
+  ['Romulan', ['control','insight','reason'], 'Secretive cousins of the Vulcans who embraced their passions.'],
+  ['Tellarite', ['control','fitness','presence'], 'Stubborn, argumentative, and proud of it.'],
+  ['Trill', ['control','presence','reason'], 'Some carry a symbiont holding lifetimes of memory.'],
+  ['Vulcan', ['control','fitness','reason'], 'Masters of logic and emotional control.']
+].map(([n, a, d])=>({n, a, d}));
+const ENVIRONMENTS = ['Homeworld','Busy Colony','Isolated Colony','Frontier Colony','Starship or Starbase','Another Species\' World','Mixed Environment','Other (agree with your GM)'];
+const UPBRINGINGS = ['Starfleet','Business or Trade','Agriculture or Rural','Science and Technology','Artistic and Creative','Diplomacy and Politics','Military or Security','Religious or Spiritual','Other (agree with your GM)'];
+const CAREERS = [
+  {n:'Starfleet Officer', d:'Graduated from Starfleet Academy into the command, operations, or sciences track.'},
+  {n:'Starfleet Enlisted', d:'Trained crew — the specialists who keep a starship running.'},
+  {n:'Intelligence Operative', d:'Trained to gather secrets and work in the shadows.'},
+  {n:'Diplomatic Corps', d:'Negotiators, envoys, and attachés.'},
+  {n:'Civilian', d:'Scientists, traders, doctors, and others who serve outside the uniform.'},
+  {n:'Other (agree with your GM)', d:'Klingon Defense Force, Bajoran Militia, and more.'}
+];
+const EXPERIENCE = [
+  {n:'Novice', d:'Fresh from training, with a lot to learn and a lot to prove.'},
+  {n:'Experienced', d:'A few postings behind you; competent and confident.'},
+  {n:'Veteran', d:'Long service has taught you hard lessons.'}
+];
+const EVENTS = ['Ship Destroyed','Death of a Friend','Lauded by Another Culture','Negotiated a Treaty','Required to Take Command','Encounter with a Truly Alien Being','Serious Injury','Conflict with a Hostile Culture','Mentored','Transporter Accident','Dealt with a Plague','Betrayed Ideals for a Superior','Called upon to Rely on Expertise','Act of Sabotage','Anomalous Readings','Significant Discovery','Special Commendation','Solved an Engineering Crisis','Breakthrough or Invention','First Contact'].map(t=>({t}));
+const ROLES = ['Commanding Officer','Executive Officer','Operations Manager','Flight Controller','Chief Engineer','Chief of Security','Tactical Officer','Science Officer','Chief Medical Officer','Ship\'s Counselor','Communications Officer','Intelligence Officer','Diplomat','Chief Petty Officer','Other'];
+const ATTR_IDS = ATTRS.map(a=>a.id), DEPT_IDS = DEPTS.map(d=>d.id);
+const aName = id => (ATTRS.find(a=>a.id===id)||DEPTS.find(d=>d.id===id)||{n:id}).n;
+
+/* ============ state & derived ============ */
+function fresh(){
+  return {step:0, species:null, spAttrs:[], spAbility:'', trait2:'',
+    env:null, envAttr:null, envDept:null, envValue:'',
+    upb:null, accept:null, upb2:null, upb1:null, upbDept:null, upbFocus:'', upbTalent:'',
+    career:null, track:'', car:{}, carDept2:null, carDept1:[], carFocus:['','',''], carValue:'', carTalent:'',
+    exp:null, expValue:'', expTalent:'',
+    events:[{e:null, attr:null, dept:null, focus:''},{e:null, attr:null, dept:null, focus:''}],
+    finValue:'', finAttrs:[], finDepts:[], finTalent:'', pastime:'',
+    role:null, name:'', rank:'', pronouns:''};
+}
+const sp = () => S.species!=null ? SPECIES[S.species] : null;
+function totals(){
+  const a = Object.fromEntries(ATTR_IDS.map(x=>[x,7])), d = Object.fromEntries(DEPT_IDS.map(x=>[x,1]));
+  S.spAttrs.forEach(x=>a[x]++);
+  if(S.envAttr) a[S.envAttr]++; if(S.envDept) d[S.envDept]++;
+  if(S.upb2) a[S.upb2]+=2; if(S.upb1) a[S.upb1]++; if(S.upbDept) d[S.upbDept]++;
+  Object.entries(S.car).forEach(([k,v])=>a[k]+=v); if(S.carDept2) d[S.carDept2]+=2; S.carDept1.forEach(x=>d[x]++);
+  S.events.forEach(ev=>{ if(ev.attr) a[ev.attr]++; if(ev.dept) d[ev.dept]++; });
+  S.finAttrs.forEach(x=>a[x]++); S.finDepts.forEach(x=>d[x]++);
+  return {a, d, aSum:sum(a), dSum:sum(d)};
+}
+const carSpent = () => sum(S.car);
+function capIssues(){
+  const t = totals(), out = [];
+  ATTR_IDS.forEach(x=>{ if(t.a[x] > 12) out.push({t:'err', m:`${aName(x)} is above 12.`}); });
+  if(ATTR_IDS.filter(x=>t.a[x]===12).length > 1) out.push({t:'err', m:'Only one attribute may be 12.'});
+  DEPT_IDS.forEach(x=>{ if(t.d[x] > 5) out.push({t:'err', m:`${aName(x)} is above 5.`}); });
+  return out;
+}
+function tally(){
+  const t = totals();
+  return `<div class="tally">${ATTRS.map(x=>`<div class="${t.a[x.id]>12?'over':(t.a[x.id]===12?'max':'')}"><span>${x.n.toUpperCase()}</span><b>${t.a[x.id]}</b></div>`).join('')}</div>
+    <div class="tally">${DEPTS.map(x=>`<div class="dept-${x.id} ${t.d[x.id]>5?'over':''}"><span>${x.n.toUpperCase()}</span><b>${t.d[x.id]}</b></div>`).join('')}</div>`;
+}
+/* pick widget: one or many attributes/departments */
+function pick(act, list, selected, opts){
+  opts = opts || {}; const sel = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+  return `<div class="pick">${list.map(x=>{ const on = sel.includes(x.id); const dis = opts.disable && opts.disable(x.id) && !on; return `<button class="${on?(opts.alt?'on2':'on'):''}" data-act="${act}" data-arg="${x.id}" ${dis?'disabled':''} aria-pressed="${on}">${x.n}${opts.badge?opts.badge(x.id):''}</button>`; }).join('')}</div>`;
+}
+
+/* ============ steps ============ */
+const STEPS = [
+  {id:'species', label:'Species', status:()=> sp() ? (S.spAttrs.length===3 ? 'done' : 'warn') : 'todo', render:()=> UI.head('Step 1 · Species', 'Every attribute starts at <b>7</b> and every department at <b>1</b>. Your species adds +1 to three attributes and gives you a species trait and a species ability.') + `
+    <div class="choice-grid">${SPECIES.map((s,i)=>`<button class="choice ${S.species===i?'sel':''}" data-act="species" data-arg="${i}"><span class="ttl">${s.n}</span><span class="body">${s.d}</span>${s.a.length?`<span class="chips">${s.a.map(a=>`<span class="chip c">+1 ${aName(a)}</span>`).join('')}</span>`:''}</button>`).join('')}</div>
+    ${sp() ? `<div class="grant"><b>+1 TO THREE ATTRIBUTES (${S.spAttrs.length}/3)</b>${pick('spAttr', ATTRS, S.spAttrs, {disable:id=>S.spAttrs.length>=3})}<p class="note">${sp().a.length?'Pre-filled from the species entry — adjust only if your rulebook differs.':'Humans choose any three.'}</p></div>
+      ${UI.text('spAbility', 'SPECIES ABILITY (from your rulebook)', {max:60})}` : ''}`},
+
+  {id:'env', label:'Environment', status:()=> (S.env!=null && S.envAttr && S.envDept && S.envValue.trim()) ? 'done' : (S.env!=null ? 'warn' : 'todo'), render:()=> UI.head('Step 2 · Environment', 'Where did you grow up? Roll d20 or choose on your book\'s table. Your environment gives <b>+1 to an attribute</b>, <b>+1 to a department</b>, and your first <b>Value</b> — a belief that reflects where you come from.') + `
+    <div class="choice-grid small">${ENVIRONMENTS.map((e,i)=>`<button class="choice ${S.env===i?'sel':''}" data-act="env" data-arg="${i}"><span class="ttl" style="font-size:.85rem">${e}</span></button>`).join('')}</div>
+    <div class="grant"><b>+1 ATTRIBUTE</b>${pick('envAttr', ATTRS, S.envAttr)}</div><div class="grant"><b>+1 DEPARTMENT</b>${pick('envDept', DEPTS, S.envDept)}</div>
+    ${UI.text('envValue', 'VALUE #1 — a belief shaped by where you grew up', {max:80, ph:'e.g. A starship is a home, its crew a family'})}`},
+
+  {id:'upbringing', label:'Upbringing', status:()=> (S.upb!=null && S.accept!=null && S.upb2 && S.upb1 && S.upbDept && S.upbFocus.trim() && S.upbTalent.trim()) ? 'done' : (S.upb!=null ? 'warn' : 'todo'), render:()=> UI.head('Step 3 · Upbringing', 'How were you raised — and did you <b>accept</b> those values or <b>rebel</b> against them? Your book\'s table shows which attributes each choice favors. You gain <b>+2 to one attribute and +1 to another</b>, <b>+1 department</b>, one <b>focus</b>, and one <b>talent</b>.') + `
+    <div class="choice-grid small">${UPBRINGINGS.map((e,i)=>`<button class="choice ${S.upb===i?'sel':''}" data-act="upb" data-arg="${i}"><span class="ttl" style="font-size:.85rem">${e}</span></button>`).join('')}</div>
+    <div class="inline-actions"><button class="btn ${S.accept===true?'':'ghost'}" data-act="accept" data-arg="1">Accepted it</button><button class="btn ${S.accept===false?'':'ghost'}" data-act="accept" data-arg="0">Rebelled against it</button></div>
+    <div class="grant"><b>+2 ATTRIBUTE</b>${pick('upb2', ATTRS, S.upb2, {disable:id=>id===S.upb1})}</div>
+    <div class="grant"><b>+1 ATTRIBUTE (different)</b>${pick('upb1', ATTRS, S.upb1, {disable:id=>id===S.upb2})}</div>
+    <div class="grant"><b>+1 DEPARTMENT</b>${pick('upbDept', DEPTS, S.upbDept)}</div>
+    <div class="grid2">${UI.text('upbFocus','FOCUS',{max:40, ph:'e.g. Warp field dynamics'})}${UI.text('upbTalent','TALENT (from your rulebook)',{max:40})}</div>`},
+
+  {id:'career', label:'Career Path', status:()=>{ const ok = S.career!=null && carSpent()===3 && Object.keys(S.car).length>=2 && S.carDept2 && S.carDept1.length===2 && S.carFocus.every(f=>f.trim()) && S.carValue.trim() && S.carTalent.trim(); return ok ? 'done' : (S.career!=null ? 'warn' : 'todo'); }, render:()=> UI.head('Step 4 · Career path', 'How did you train for your career? Spend <b>3 attribute points</b> across two or three attributes, raise one department by <b>+2</b> and two others by <b>+1</b>, and take three <b>focuses</b> (at least one tied to your +2 department), a <b>Value</b>, and a <b>talent</b>.') + `
+    <div class="choice-grid">${CAREERS.map((c,i)=>`<button class="choice ${S.career===i?'sel':''}" data-act="career" data-arg="${i}"><span class="ttl">${c.n}</span><span class="body">${c.d}</span></button>`).join('')}</div>
+    ${S.career===0 ? UI.text('track','ACADEMY TRACK (Command, Operations, or Sciences)',{max:20}) : ''}
+    <div class="grant"><b>ATTRIBUTE POINTS · ${3-carSpent()} LEFT (two or three attributes)</b><div class="rows">${ATTRS.map(a=>`<div class="row"><div><div class="nm">${a.n}</div></div><div class="grade"><b>+${S.car[a.id]||0}</b></div>${UI.stepper('car', a.id, S.car[a.id]||0, (S.car[a.id]||0)>0, carSpent()<3 && (S.car[a.id]||0)<2 && (Object.keys(S.car).length<3 || S.car[a.id]), a.n)}</div>`).join('')}</div></div>
+    <div class="grant"><b>+2 DEPARTMENT</b>${pick('carDept2', DEPTS, S.carDept2, {disable:id=>S.carDept1.includes(id)})}</div>
+    <div class="grant"><b>+1 TO TWO OTHER DEPARTMENTS (${S.carDept1.length}/2)</b>${pick('carDept1', DEPTS, S.carDept1, {alt:true, disable:id=>id===S.carDept2 || S.carDept1.length>=2})}</div>
+    <div class="grid2">${S.carFocus.map((f,i)=>UI.text(`carFocus.${i}`, `FOCUS ${i+1}`, {max:40})).join('')}${UI.text('carValue','VALUE #2',{max:80})}${UI.text('carTalent','TALENT',{max:40})}</div>`},
+
+  {id:'experience', label:'Experience', status:()=> (S.exp!=null && S.expValue.trim() && S.expTalent.trim()) ? 'done' : (S.exp!=null ? 'warn' : 'todo'), render:()=> UI.head('Step 5 · Experience', 'How long have you served? Every experience level gives one <b>Value</b> and one <b>talent</b>. Check your rulebook — some levels name a specific talent you should take.') + `
+    <div class="choice-grid">${EXPERIENCE.map((c,i)=>`<button class="choice ${S.exp===i?'sel':''}" data-act="exp" data-arg="${i}"><span class="ttl">${c.n}</span><span class="body">${c.d}</span></button>`).join('')}</div>
+    <div class="grid2">${UI.text('expValue','VALUE #3',{max:80})}${UI.text('expTalent','TALENT',{max:40})}</div>`},
+
+  {id:'events', label:'Career Events', status:()=>{ const ok = S.events.every(e=>e.e!=null && e.attr && e.dept && e.focus.trim()); return ok ? 'done' : (S.events.some(e=>e.e!=null) ? 'warn' : 'todo'); }, render:()=> UI.head('Step 6 · Career events', 'Two defining moments from your career. Roll d20 or choose. Each event gives <b>+1 to an attribute</b>, <b>+1 to a department</b>, and a <b>focus</b> — your rulebook lists which attribute and department each event raises.') + `
+    <div class="inline-actions"><button class="btn pink" data-act="rollAll" data-arg="events.0.e,events.1.e">Roll both events</button></div>
+    ${S.events.map((ev,i)=>`<div class="grant"><b>CAREER EVENT ${i+1}</b>
+      <div class="slots">${UI.slot(`events.${i}.e`, `Event ${i+1}`, EVENTS, 20)}</div>
+      <p class="note" style="margin:.6rem 0 .3rem">+1 attribute</p>${pick(`evAttr`, ATTRS.map(a=>({id:i+':'+a.id, n:a.n})), ev.attr?i+':'+ev.attr:null)}
+      <p class="note" style="margin:.6rem 0 .3rem">+1 department</p>${pick(`evDept`, DEPTS.map(d=>({id:i+':'+d.id, n:d.n})), ev.dept?i+':'+ev.dept:null, {alt:true})}
+      ${UI.text(`events.${i}.focus`, 'FOCUS', {max:40})}</div>`).join('')}`},
+
+  {id:'finish', label:'Finishing Touches', status:()=>{ const t = totals(); const ok = S.finValue.trim() && S.finAttrs.length===2 && S.finDepts.length===2 && S.finTalent.trim() && S.pastime.trim() && !capIssues().length; return ok ? 'done' : 'warn'; }, render:()=>{ const t = totals();
+    return UI.head('Step 7 · Finishing touches', 'Add your final <b>Value</b>, <b>+1 to two different attributes</b> (max 12, only one at 12), <b>+1 to two different departments</b> (max 5), a final <b>talent</b>, and a <b>pastime</b> — a hobby focus for off-duty life.') + UI.msgs(capIssues()) + `
+    <h4>Your totals · attributes ${t.aSum}/56 · departments ${t.dSum}/16</h4>${tally()}
+    <div class="grant"><b>+1 TO TWO ATTRIBUTES (${S.finAttrs.length}/2)</b>${pick('finAttr', ATTRS, S.finAttrs, {disable:id=>S.finAttrs.length>=2 || t.a[id]>=12})}</div>
+    <div class="grant"><b>+1 TO TWO DEPARTMENTS (${S.finDepts.length}/2)</b>${pick('finDept', DEPTS, S.finDepts, {alt:true, disable:id=>S.finDepts.length>=2 || t.d[id]>=5})}</div>
+    <div class="grid2">${UI.text('finValue','VALUE #4',{max:80})}${UI.text('finTalent','TALENT #4',{max:40})}${UI.text('pastime','PASTIME (a hobby focus)',{max:40, ph:'e.g. Klingon opera, Parrises squares'})}${UI.text('trait2','EXTRA TRAIT (optional)',{max:40})}</div>`; }},
+
+  {id:'identity', label:'Name & Role', status:()=> (S.name.trim() && S.role!=null) ? 'done' : ((S.name.trim()||S.role!=null) ? 'warn' : 'todo'), render:()=>{ const t = totals();
+    return UI.head('Name, rank & role', 'Who are you aboard ship? Choose the role you\'ll fill on the crew.') + `
+    <div class="grid2">${UI.text('name','NAME',{max:40})}${UI.text('rank','RANK',{max:30, ph:'e.g. Lieutenant (j.g.)'})}${UI.text('pronouns','PRONOUNS',{max:20})}</div>
+    <h4>Role</h4><div class="tiles">${ROLES.map((r,i)=>`<button class="tile ${S.role===i?'sel':''}" data-act="role" data-arg="${i}">${r}</button>`).join('')}</div>
+    <div class="stats"><div class="stat"><div class="t">Stress</div><div class="n">${t.a.fitness}</div><div class="math">Equal to Fitness</div></div><div class="stat"><div class="t">Determination</div><div class="n">1</div><div class="math">Maximum 3</div></div><div class="stat"><div class="t">Reputation</div><div class="n">3</div></div></div>`; }},
+
+  {id:'review', label:'Sheet & Export'}
+];
+
+/* ============ actions ============ */
+const toggleIn = (arr, id, max) => arr.includes(id) ? arr.filter(x=>x!==id) : (arr.length < max ? [...arr, id] : arr);
+const acts = {
+  species(i){ i = +i; if(S.species!==i){ S.species = i; S.spAttrs = SPECIES[i].a.slice(); } },
+  spAttr(id){ S.spAttrs = toggleIn(S.spAttrs, id, 3); },
+  env(i){ S.env = +i; }, envAttr(id){ S.envAttr = id; }, envDept(id){ S.envDept = id; },
+  upb(i){ S.upb = +i; }, accept(v){ S.accept = v==='1'; }, upb2(id){ S.upb2 = id; }, upb1(id){ S.upb1 = id; }, upbDept(id){ S.upbDept = id; },
+  career(i){ S.career = +i; },
+  'car+'(id){ S.car[id] = (S.car[id]||0) + 1; }, 'car-'(id){ S.car[id] = (S.car[id]||0) - 1; if(S.car[id]<=0) delete S.car[id]; },
+  carDept2(id){ S.carDept2 = id; S.carDept1 = S.carDept1.filter(x=>x!==id); }, carDept1(id){ S.carDept1 = toggleIn(S.carDept1, id, 2); },
+  exp(i){ S.exp = +i; },
+  evAttr(a){ const [i, id] = a.split(':'); S.events[+i].attr = id; }, evDept(a){ const [i, id] = a.split(':'); S.events[+i].dept = id; },
+  finAttr(id){ S.finAttrs = toggleIn(S.finAttrs, id, 2); }, finDept(id){ S.finDepts = toggleIn(S.finDepts, id, 2); },
+  role(i){ S.role = +i; }
+};
+
+/* ============ dossier ============ */
+function dossier(){
+  const t = totals();
+  return `<span class="who">${esc(S.rank.trim()?S.rank.trim()+' ':'')}${esc(S.name.trim() || 'Unassigned crew member')}</span>
+    <span><span class="k">SPECIES</span> <span class="v">${sp()?sp().n:'—'}</span></span>
+    <span><span class="k">ROLE</span> <span class="v">${S.role!=null?ROLES[S.role]:'—'}</span></span>
+    <span class="sep"></span>
+    <span><span class="k">ATTR</span> <span class="v">${t.aSum}/56</span></span><span><span class="k">DEPT</span> <span class="v">${t.dSum}/16</span></span>`;
+}
+
+/* ============ sheet ============ */
+function sheet(){
+  const t = totals();
+  const values = [S.envValue, S.carValue, S.expValue, S.finValue].map(v=>v.trim()).filter(Boolean);
+  const talents = [S.upbTalent, S.carTalent, S.expTalent, S.finTalent].map(v=>v.trim()).filter(Boolean);
+  const focuses = [S.upbFocus, ...S.carFocus, ...S.events.map(e=>e.focus)].map(v=>(v||'').trim()).filter(Boolean);
+  const traits = [sp()?sp().n:'', S.trait2.trim()].filter(Boolean);
+  const pad = (a, n) => a.concat(Array(Math.max(0, n-a.length)).fill(''));
+  const li = a => a.map(x=>`<div class="li">${esc(x)}</div>`).join('');
+  return `<div class="sheet tsheet"><div class="sh">
+    <div class="top"><div class="bars"><i style="background:#e8b43a"></i><i style="background:#4aa3df"></i><i style="background:#c8463b"></i></div><div class="t">PERSONNEL FILE</div><div class="s">STAR TREK ADVENTURES · 2ND EDITION</div></div>
+    <div class="id">
+      <div class="w2"><div class="lbl">Name</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">Rank</div><div class="f one">${esc(S.rank)}</div></div>
+      <div><div class="lbl">Pronouns</div><div class="f one">${esc(S.pronouns)}</div></div>
+      <div><div class="lbl">Species</div><div class="f one">${sp()?sp().n:''}</div></div>
+      <div><div class="lbl">Environment</div><div class="f one">${S.env!=null?ENVIRONMENTS[S.env]:''}</div></div>
+      <div><div class="lbl">Upbringing</div><div class="f one">${S.upb!=null?UPBRINGINGS[S.upb]+(S.accept!=null?(S.accept?' (accepted)':' (rebelled)'):''):''}</div></div>
+      <div><div class="lbl">Role</div><div class="f one">${S.role!=null?ROLES[S.role]:''}</div></div>
+      <div class="w2"><div class="lbl">Career path</div><div class="f one">${S.career!=null?CAREERS[S.career].n:''}${S.track.trim()?' · '+esc(S.track.trim())+' track':''}</div></div>
+      <div><div class="lbl">Experience</div><div class="f one">${S.exp!=null?EXPERIENCE[S.exp].n:''}</div></div>
+      <div><div class="lbl">Species ability</div><div class="f one">${esc(S.spAbility)}</div></div>
+    </div>
+    <div class="ad">
+      <div><h6>ATTRIBUTES <span>${t.aSum}/56</span></h6><div class="six">${ATTRS.map(a=>`<div>${a.n.toUpperCase()}<b>${t.a[a.id]}</b></div>`).join('')}</div></div>
+      <div><h6>DEPARTMENTS <span>${t.dSum}/16</span></h6><div class="six">${DEPTS.map(d=>`<div class="${d.c}">${d.n.toUpperCase()}<b>${t.d[d.id]}</b></div>`).join('')}</div></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="blk"><h6>VALUES</h6>${li(pad(values,4))}</div>
+        <div class="blk"><h6>TRAITS</h6>${li(pad(traits,2))}</div>
+        <div class="blk"><h6>FOCUSES</h6>${li(pad(focuses,6))}<div class="li">Pastime: ${esc(S.pastime)}</div></div>
+        <div class="blk" style="flex:1"><h6>CAREER EVENTS</h6>${li(S.events.map(e=>e.e!=null?EVENTS[e.e].t:''))}<h6 style="margin-top:8px">NOTES</h6></div>
+      </div>
+      <div class="col">
+        <div class="blk"><h6>STRESS <span>= FITNESS ${t.a.fitness}</span></h6><div class="boxes">${'<i></i>'.repeat(Math.max(0,t.a.fitness))}</div></div>
+        <div class="blk"><h6>DETERMINATION <span>START 1 · MAX 3</span></h6><div class="boxes"><i class="on"></i><i></i><i></i></div></div>
+        <div class="blk"><h6>REPUTATION <span>3</span></h6><div class="boxes">${'<i></i>'.repeat(5).replace('<i></i><i></i><i></i>','<i class="on"></i><i class="on"></i><i class="on"></i>')}</div></div>
+        <div class="blk"><h6>TALENTS</h6>${li(pad(talents,5))}</div>
+        <div class="blk"><h6>WEAPONS &amp; EQUIPMENT</h6>${li(S.career===0||S.career===1 ? ['Communicator','Tricorder','Phaser (away missions)','',''] : ['','','','',''])}</div>
+        <div class="blk" style="flex:1"><h6>INJURIES</h6></div>
+      </div>
+    </div>
+    <div class="foot"><span>STAR TREK ADVENTURES © MODIPHIUS · CBS STUDIOS</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
+
+Creator.init({
+  id:'star-trek-adventures', title:'Star Trek Adventures', storeKey:'sta-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{'events.0.e':EVENTS, 'events.1.e':EVENTS},
+  reviewTitle:'Your personnel file', doneText:'Lifepath complete. Report to the bridge.'
+});
+
+</script>
+</body>
+</html>
