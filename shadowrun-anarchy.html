@@ -3,1022 +3,909 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shadowrun: Anarchy — Runner Creation Uplink</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<title>Shadowrun: Anarchy · Character Creator | Ryan Holliman, PhD</title>
+<meta name="description" content="Guided Shadowrun: Anarchy character creation for Therapeutic Applications of Tabletop Roleplaying Games.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
 <style>
-  :root{
-    --void:#05080a;
-    --panel:#0b1210;
-    --line: rgba(53,212,107,0.18);
-    --green:#35d46b;
-    --amber:#ffb000;
-    --red:#ff4d4d;
-    --text:#d7e8dc;
-    --dim:#6f8a78;
-  }
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0;
-    background:var(--void);
-    color:var(--text);
-    font-family:'JetBrains Mono', monospace;
-    min-height:100%;
-  }
+/* =========================================================
+   SHARED CREATOR UI  (themes override the variables)
+   ========================================================= */
+:root{
+  --bg:#06040d; --panel:rgba(13,9,26,.86); --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#ff2fa0; --accent3:#ffb347;
+  --text:#d9f4ff; --muted:#8ea6b8; --soft:#b8cfdc; --ok:#3dffb0;
+  --btn-text:#03121a; --input-bg:rgba(0,0,0,.4); --input-text:var(--text);
+  --card:rgba(255,255,255,.03); --card-line:rgba(255,255,255,.12);
+  --sel-bg:rgba(0,229,255,.08); --opt-bg:#0c0918;
+  --font-head:"Syncopate", sans-serif; --font-body:"Exo 2", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.12em; --head-glow:0 0 12px rgba(0,229,255,.55); --head-color:#dffbff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); font-size:16px; line-height:1.55}
+a{color:var(--accent)}
+button{font:inherit}
+.bgfx{position:fixed; inset:0; pointer-events:none; z-index:0}
 
-  .rain{
-    position:fixed; inset:0; z-index:0; pointer-events:none;
-    background-image: repeating-linear-gradient(100deg, rgba(53,212,107,0.05) 0px, rgba(53,212,107,0.05) 1px, transparent 1px, transparent 34px);
-    animation: rainfall 3.5s linear infinite;
-    opacity:0.5;
-  }
-  @keyframes rainfall{ from{ background-position:0 0; } to{ background-position:-200px 400px; } }
+.topbar{position:relative; z-index:2; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--topbar, rgba(0,0,0,.55)); backdrop-filter:blur(6px)}
+.back{font-family:var(--font-mono); text-decoration:none; color:var(--muted); font-size:.9rem}
+.back:hover{color:var(--accent)}
+.brand{flex:1; min-width:240px}
+.brand h1{margin:0; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--brand-spacing,.14em); color:var(--brand-color,#fff); text-shadow:var(--brand-glow, none); text-transform:var(--brand-case, none)}
+.brand p{margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); letter-spacing:.08em}
+.tools{display:flex; gap:.5rem; flex-wrap:wrap}
 
-  .scanlines{
-    position:fixed; inset:0; z-index:6; pointer-events:none;
-    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 2px, transparent 3px);
-    mix-blend-mode:overlay;
-  }
-  .vignette{
-    position:fixed; inset:0; z-index:5; pointer-events:none;
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.9) 100%);
-  }
+.btn{font-family:var(--font-mono); font-size:.9rem; letter-spacing:.03em; border:1px solid var(--accent); background:transparent; color:var(--accent); padding:.5rem .95rem; border-radius:var(--radius-btn,8px); cursor:pointer; transition:background .2s, box-shadow .2s, color .2s}
+.btn:hover{background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.btn.primary{background:var(--accent); color:var(--btn-text); font-weight:700}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pink{border-color:var(--accent2); color:var(--accent2)}
+.btn.pink:hover{background:color-mix(in srgb, var(--accent2) 14%, transparent)}
+.btn.ghost{border-color:var(--card-line); color:var(--muted)}
+.btn.small{padding:.3rem .6rem; font-size:.8rem}
+.btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none; background:transparent}
+.btn:focus-visible,.choice:focus-visible,.rail button:focus-visible,.tile:focus-visible,.spec:focus-visible{outline:2px solid var(--focus, #fff); outline-offset:2px}
 
-  main{
-    position:relative; z-index:10;
-    max-width:860px;
-    margin:0 auto;
-    padding:6vh 5vw 10vh;
-  }
+input[type=text], input[type=number], textarea, select{width:100%; font:inherit; color:var(--input-text); background:var(--input-bg); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius:8px; padding:.6rem .75rem}
+textarea{min-height:100px; resize:vertical}
+select{cursor:pointer}
+select option{background:var(--opt-bg); color:var(--input-text)}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent)}
+label.fl{display:block; font-family:var(--font-mono); font-size:.82rem; color:var(--accent); letter-spacing:.06em; margin:1.1rem 0 .35rem}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:0 16px}
 
-  .boot{
-    font-size:0.72rem;
-    color:var(--dim);
-    letter-spacing:0.04em;
-    margin-bottom:0.6rem;
-  }
-  h1.title{
-    font-size:clamp(1.3rem, 4vw, 2.1rem);
-    font-weight:800;
-    letter-spacing:0.04em;
-    text-transform:uppercase;
-    color:var(--green);
-    text-shadow: 0 0 6px rgba(53,212,107,0.7), 0 0 18px rgba(53,212,107,0.35);
-    margin:0 0 0.3rem;
-    line-height:1.4;
-  }
-  .eyebrow{
-    font-size:0.85rem;
-    letter-spacing:0.18em;
-    color:var(--amber);
-    text-transform:uppercase;
-    margin-bottom:2.6rem;
-  }
-  .eyebrow::before{ content:"> "; }
+.shell{position:relative; z-index:1; display:grid; grid-template-columns:240px minmax(0,1fr); gap:26px; max-width:1260px; margin:0 auto; padding:24px 20px 60px}
+main{min-width:0}
+.rail{position:sticky; top:16px; align-self:start}
+.rail h3{font-family:var(--font-mono); font-weight:400; font-size:.78rem; color:var(--muted); letter-spacing:.2em; margin:0 0 .6rem .3rem}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.rail button{width:100%; display:flex; align-items:center; gap:.6rem; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:.38rem .55rem; color:var(--muted); cursor:pointer}
+.rail button:hover{background:var(--card); color:var(--text)}
+.rail button.cur{border-color:var(--line); background:var(--sel-bg); color:var(--text)}
+.rail .n{font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); width:1.4rem}
+.rail .lbl{flex:1; font-size:.92rem}
+.rail .st{width:16px; height:16px; border-radius:50%; display:grid; place-items:center; font-size:.65rem; border:1px solid var(--card-line); color:transparent; flex:none}
+.rail .st.done{background:var(--ok); border-color:var(--ok); color:#02140c}
+.rail .st.warn{background:var(--accent3); border-color:var(--accent3); color:#1a0d00}
 
-  .directive{
-    background:rgba(5,8,10,0.8);
-    border:1px solid var(--green);
-    border-left:4px solid var(--green);
-    padding:1.2rem 1.4rem;
-    margin-bottom:2.2rem;
-  }
-  .directive h2{
-    font-size:1rem;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    color:var(--green);
-    margin:0 0 0.6rem;
-  }
-  .directive p{
-    margin:0 0 0.6rem;
-    font-size:0.86rem;
-    line-height:1.75;
-    color:var(--text);
-  }
-  .directive p:last-child{ margin-bottom:0; }
-  .directive code{
-    color:var(--amber);
-    background:rgba(255,176,0,0.08);
-    padding:0.1rem 0.3rem;
-  }
+.dossier{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:.85rem; padding:.7rem 1rem; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; background:var(--dossier-bg, rgba(0,0,0,.45))}
+.dossier .who{font-family:var(--font-head); font-weight:700; font-size:.85rem; letter-spacing:.1em; color:var(--text)}
+.dossier .k{color:var(--muted)}
+.dossier .v{color:var(--accent)}
+.dossier .sep{flex:1}
 
-  section.card{
-    background:rgba(11,18,16,0.75);
-    border:1px solid var(--line);
-    padding:1.6rem 1.6rem 1.8rem;
-    margin-bottom:1.5rem;
-  }
-  section.card h3{
-    font-size:1.05rem;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    margin:0 0 0.4rem;
-    color:var(--amber);
-  }
-  section.card .helper{
-    font-size:0.82rem;
-    color:var(--dim);
-    line-height:1.65;
-    margin-bottom:1rem;
-  }
-  section.card .helper em{ color:var(--green); font-style:normal; }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-panel,14px); padding:28px 30px 30px; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.eyebrow{font-family:var(--font-mono); color:var(--accent2); font-size:.82rem; letter-spacing:.14em; margin:0 0 .3rem}
+.panel h2{margin:0 0 .6rem; font-family:var(--font-head); font-weight:700; font-size:1.4rem; letter-spacing:var(--head-spacing); text-transform:var(--head-case); color:var(--head-color); text-shadow:var(--head-glow)}
+.lead{color:var(--soft); max-width:72ch; margin:.2rem 0 1rem}
+.panel h4{font-family:var(--font-head); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent3); margin:1.6rem 0 .7rem}
+.stepnav{display:flex; justify-content:space-between; gap:1rem; margin-top:18px}
 
-  label.field-label{
-    display:block;
-    font-size:0.75rem;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--dim);
-    margin-bottom:0.35rem;
-  }
+.msgs{display:flex; flex-direction:column; gap:.4rem; margin:0 0 1rem}
+.msg{padding:.55rem .8rem; border-radius:8px; font-size:.92rem; border-left:3px solid}
+.msg.warn{border-color:var(--accent3); background:color-mix(in srgb, var(--accent3) 10%, transparent)}
+.msg.err{border-color:var(--accent2); background:color-mix(in srgb, var(--accent2) 11%, transparent)}
+.msg.ok{border-color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, transparent)}
+.msg.info{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent)}
 
-  input[type="text"], textarea, select{
-    width:100%;
-    padding:0.7rem 0.85rem;
-    border-radius:2px;
-    border:1px solid var(--line);
-    background:rgba(255,255,255,0.03);
-    color:var(--text);
-    font-family:'JetBrains Mono', monospace;
-    font-size:0.9rem;
-  }
-  input[type="text"]{ margin-bottom:1.1rem; }
-  textarea{ resize:vertical; min-height:95px; line-height:1.6; }
-  input:focus, textarea:focus, select:focus{ outline:1px solid var(--green); outline-offset:1px; }
-  select option{ background:var(--panel); color:var(--text); }
+.choice-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px}
+.choice-grid.two{grid-template-columns:repeat(auto-fill, minmax(300px,1fr))}
+.choice-grid.small{grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:10px}
+.choice{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 16px 14px; transition:border-color .2s, box-shadow .2s, background .2s, transform .2s}
+.choice:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent); transform:translateY(-2px)}
+.choice.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent)}
+.choice.sel::after{content:"✓ SELECTED"; position:absolute; top:12px; right:14px; font-family:var(--font-mono); font-size:.72rem; color:var(--accent)}
+.choice .ttl{display:block; font-family:var(--font-head); font-weight:700; font-size:1rem; letter-spacing:var(--choice-spacing,.06em); text-transform:var(--head-case); color:var(--text); margin-bottom:.15rem; padding-right:5.5rem}
+.choice .sub{display:block; font-family:var(--font-mono); font-size:.8rem; color:var(--accent2); margin-bottom:.5rem}
+.choice .body{display:block; font-size:.93rem; color:var(--soft)}
+.choice ul{margin:.55rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--soft)}
+.choice ul li{margin:.12rem 0}
+.choice.big{padding:22px}
+.choice.big .ttl{font-size:1.2rem}
+.choice.dim{opacity:.55}
 
-  .examples{
-    background:rgba(255,255,255,0.03);
-    border-left:3px solid var(--amber);
-    padding:0.8rem 1rem;
-    font-size:0.8rem;
-    line-height:1.75;
-    color:var(--text);
-    margin-bottom:1.1rem;
-  }
-  .examples strong{ color:var(--amber); }
+.chips{display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem}
+.chip{font-family:var(--font-mono); font-size:.75rem; padding:.12rem .5rem; border-radius:20px; border:1px solid var(--card-line); color:var(--soft)}
+.chip.c{border-color:color-mix(in srgb, var(--accent) 55%, transparent); color:var(--accent)}
+.chip.p{border-color:color-mix(in srgb, var(--accent2) 55%, transparent); color:var(--accent2)}
+.chip.a{border-color:color-mix(in srgb, var(--accent3) 60%, transparent); color:var(--accent3)}
 
-  /* archetype cards */
-  .archetype-grid{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:0.9rem;
-  }
-  @media (max-width:640px){ .archetype-grid{ grid-template-columns:1fr; } }
-  .arch-opt{
-    display:flex; gap:0.6rem; align-items:flex-start;
-    background:rgba(255,255,255,0.03);
-    border:1px solid var(--line);
-    padding:0.7rem 0.8rem;
-    font-size:0.8rem; line-height:1.5;
-  }
-  .arch-opt input{ margin-top:0.25rem; accent-color:var(--green); }
-  .arch-opt .name{ color:var(--green); font-weight:700; display:block; letter-spacing:0.03em; }
-  .arch-opt .sub{ color:var(--dim); font-size:0.76rem; }
+.pool{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px dashed color-mix(in srgb, var(--accent) 40%, transparent); border-radius:10px; margin:.4rem 0 1rem; background:var(--pool-bg, rgba(0,0,0,.3))}
+.pool .big{font-family:var(--font-mono); font-size:1.8rem; color:var(--accent); line-height:1}
+.pool .big.over{color:var(--accent2)}
+.pool .of{font-family:var(--font-mono); color:var(--muted); font-size:.9rem}
 
-  /* attributes */
-  .attr-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
-    gap:1rem;
-  }
-  .attr-block{
-    background:rgba(255,255,255,0.03);
-    border:1px solid var(--line);
-    padding:0.7rem 0.8rem;
-  }
-  .attr-block label{
-    font-size:0.78rem;
-    color:var(--green);
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    display:block;
-    margin-bottom:0.4rem;
-  }
-  .attr-block input[type="number"]{
-    width:100%;
-    padding:0.4rem;
-    background:rgba(0,0,0,0.3);
-    border:1px solid var(--line);
-    color:var(--amber);
-    font-family:'JetBrains Mono', monospace;
-    font-size:1.1rem;
-    text-align:center;
-  }
-  .points-counter{
-    font-size:0.85rem;
-    color:var(--amber);
-    margin-top:1rem;
-  }
+.rows{display:flex; flex-direction:column; gap:10px}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:14px; align-items:center; padding:12px 14px; border:1px solid var(--card-line); border-radius:10px; background:var(--card)}
+.row.key{border-color:color-mix(in srgb, var(--accent3) 55%, transparent); background:color-mix(in srgb, var(--accent3) 6%, transparent)}
+.row .nm{font-weight:600; color:var(--text)}
+.row .nm small{font-weight:400; color:var(--muted); margin-left:.4rem; font-family:var(--font-mono)}
+.row .ds{font-size:.88rem; color:var(--soft); margin-top:.1rem}
+.row .rollhint{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); margin-top:.25rem}
+.grade{min-width:84px; text-align:center; font-family:var(--font-mono)}
+.grade b{display:block; font-size:1.6rem; line-height:1; color:var(--text)}
+.grade span{font-size:.82rem; color:var(--accent)}
+.dots{display:inline-flex; gap:4px; vertical-align:middle}
+.dots i{width:13px; height:13px; border-radius:50%; border:1.5px solid var(--accent); display:inline-block}
+.dots i.on{background:var(--accent)}
+.dots i.lock{background:var(--accent3); border-color:var(--accent3)}
+.ctrl{display:flex; gap:6px}
+.ctrl .btn{width:38px; height:38px; padding:0; font-size:1.2rem; display:grid; place-items:center}
+.group-h{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase; margin:1.3rem 0 .5rem}
+.group-h:first-child{margin-top:0}
 
-  .check-list, .radio-list{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:0.55rem 1rem;
-  }
-  @media (max-width:640px){ .check-list, .radio-list{ grid-template-columns:1fr; } }
-  .opt{
-    display:flex; align-items:flex-start; gap:0.55rem;
-    background:rgba(255,255,255,0.03);
-    border:1px solid var(--line);
-    padding:0.55rem 0.7rem;
-    font-size:0.8rem; line-height:1.5;
-  }
-  .opt input{ margin-top:0.2rem; accent-color:var(--green); flex-shrink:0; }
-  .opt.negative input{ accent-color:var(--red); }
-  .opt .opt-title{ color:var(--text); font-weight:700; display:block; }
-  .opt .opt-sub{ color:var(--dim); font-size:0.75rem; }
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px; margin:1rem 0}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--pool-bg, rgba(0,0,0,.35))}
+.stat .t{font-family:var(--font-head); font-size:.78rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.stat .n{font-family:var(--font-mono); font-size:2.8rem; line-height:1.1; color:var(--text)}
+.stat .math{font-family:var(--font-mono); font-size:.85rem; color:var(--soft); white-space:pre-line}
 
-  .counter{ font-size:0.76rem; color:var(--amber); margin:0.6rem 0 0; }
+.slots{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px}
+.slot{border:1px solid var(--card-line); border-radius:12px; padding:14px; background:var(--card); display:flex; flex-direction:column; gap:.55rem}
+.slot.filled{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.slot-head{display:flex; justify-content:space-between; font-family:var(--font-head); font-size:.74rem; letter-spacing:.14em; color:var(--accent3); text-transform:uppercase}
+.slot-head .dt{font-family:var(--font-mono); color:var(--accent2); letter-spacing:.05em; font-size:.85rem}
+.slot-main{display:flex; gap:.8rem; align-items:flex-start; min-height:58px}
+.die-face{flex:none; width:50px; height:50px; border-radius:10px; border:1px solid var(--accent); display:grid; place-items:center; font-family:var(--font-mono); font-size:1.4rem; color:var(--text); background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.die-face.rolling{animation:shake .12s linear infinite; border-color:var(--accent2)}
+@keyframes shake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.slot-text{font-size:.95rem}
+.slot-text small{display:block; color:var(--muted); font-size:.82rem; margin-top:.2rem}
+.slot-ctrl{display:flex; gap:.5rem; align-items:center}
+.slot-ctrl .btn{white-space:nowrap; flex:none}
+.slot-ctrl select{padding:.4rem .5rem; font-size:.85rem}
 
-  .q-block{ margin-bottom:1rem; }
-  .q-block label{
-    display:block; font-size:0.82rem; color:var(--green);
-    margin-bottom:0.4rem; line-height:1.5;
-  }
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:8px}
+.tile{display:flex; gap:.55rem; align-items:center; text-align:left; cursor:pointer; color:var(--text); background:var(--card); border:1px solid var(--card-line); border-radius:10px; padding:.55rem .7rem}
+.tile:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.tile.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.tile.dim{opacity:.45}
+.tile .no{font-family:var(--font-mono); color:var(--accent2); font-size:.8rem; min-width:1.4rem}
 
-  .cta-row{
-    display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; margin-top:2rem;
-  }
-  button.cta{
-    font-family:'JetBrains Mono', monospace;
-    font-weight:700;
-    font-size:0.95rem;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    padding:0.85rem 1.6rem;
-    border:2px solid var(--green);
-    background:rgba(53,212,107,0.1);
-    color:var(--green);
-    cursor:pointer;
-    transition:transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  button.cta:hover{ transform:translateY(-2px); box-shadow:0 0 20px -2px rgba(53,212,107,0.6); }
-  button.cta.secondary{ border-color:var(--amber); background:rgba(255,176,0,0.1); color:var(--amber); }
-  button.cta.secondary:hover{ box-shadow:0 0 20px -2px rgba(255,176,0,0.6); }
+.spec-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px}
+.spec{position:relative; display:block; width:100%; text-align:left; color:inherit; cursor:pointer; border:1px solid var(--card-line); border-radius:10px; padding:12px 14px; background:var(--card)}
+.spec:hover{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+.spec.sel{border-color:var(--accent); background:var(--sel-bg); box-shadow:0 0 0 1px var(--accent)}
+.spec .sn{font-weight:700; color:var(--text); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap}
+.spec .sd{display:block; font-size:.86rem; color:var(--soft); margin-top:.25rem}
+.spec .sug{font-family:var(--font-mono); font-size:.7rem; color:var(--accent3); border:1px solid color-mix(in srgb, var(--accent3) 55%, transparent); border-radius:20px; padding:0 .45rem}
+.spec .sug.on{color:var(--accent); border-color:var(--accent)}
+.spec .cnt{display:flex; gap:6px; align-items:center; margin-top:.5rem; font-family:var(--font-mono)}
+.spec .cnt .btn{width:30px; height:30px; padding:0; display:grid; place-items:center}
 
-  #formStatus{ text-align:center; font-size:0.85rem; color:var(--amber); margin-top:1rem; min-height:1.2rem; }
-  .email-note{
-    text-align:center; font-size:0.75rem; color:var(--dim);
-    max-width:540px; margin:0.8rem auto 0; line-height:1.6;
-  }
+.wtable{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.82rem; margin-top:.5rem}
+.wtable th{color:var(--muted); font-weight:400; text-align:left; padding:.25rem .4rem; border-bottom:1px solid var(--card-line)}
+.wtable td{padding:.3rem .4rem; border-bottom:1px solid color-mix(in srgb, var(--card-line) 50%, transparent)}
+details.cat{border:1px solid var(--card-line); border-radius:10px; margin:.6rem 0; background:var(--card)}
+details.cat summary{cursor:pointer; padding:.7rem 1rem; font-family:var(--font-head); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent3)}
+details.cat .items{padding:0 1rem 1rem; display:flex; flex-direction:column; gap:8px}
+.xitem{display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:start; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--card-line) 70%, transparent); border-radius:8px; cursor:pointer}
+.xitem:hover{border-color:color-mix(in srgb, var(--accent) 50%, transparent)}
+.xitem input{margin-top:.3rem; width:18px; height:18px; accent-color:var(--accent)}
+.xitem .xn{font-weight:600; color:var(--text)}
+.xitem .xd{font-size:.85rem; color:var(--soft)}
+.xitem .xs{font-family:var(--font-mono); font-size:.78rem; color:var(--accent)}
+.xitem .xa{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; white-space:nowrap}
 
-  footer{
-    position:relative; z-index:10; text-align:center;
-    font-size:0.8rem; letter-spacing:0.12em; color:var(--dim);
-    padding-bottom:4vh; text-transform:uppercase;
-  }
+.list-edit{display:flex; flex-direction:column; gap:8px}
+.list-edit .li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center}
+.list-edit .li.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}
+.list-edit .li.four{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.6fr) auto}
+
+.example{border-left:3px solid var(--accent2); padding:.6rem .9rem; margin:.8rem 0; background:color-mix(in srgb, var(--accent2) 7%, transparent); color:var(--soft); font-style:italic; font-size:.93rem}
+.counter{font-family:var(--font-mono); font-size:.75rem; color:var(--muted); text-align:right; margin-top:.25rem}
+.inline-actions{display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:.8rem 0 .2rem}
+.note{font-size:.88rem; color:var(--muted)}
+
+.export-bar{display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 1rem}
+.sheet-wrap{position:relative; width:100%; overflow:hidden; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.5)}
+.sheet-wrap .sheet{transform-origin:top left; position:absolute; top:0; left:0}
+.toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; z-index:50; background:var(--toast-bg,#0d0a1d); border:1px solid var(--accent); color:var(--text); padding:.7rem 1.1rem; border-radius:10px; font-family:var(--font-mono); font-size:.9rem; transition:opacity .3s, transform .3s; pointer-events:none; max-width:90vw}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+#exportStage{position:fixed; left:-12000px; top:0; width:816px; z-index:-1}
+#printArea{display:none}
+.credit{max-width:1260px; margin:0 auto; padding:0 20px 30px; position:relative; z-index:1; font-size:.78rem; color:var(--muted); font-family:var(--font-mono)}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr); padding:16px 12px 50px}
+  .rail{position:static; min-width:0}
+  .rail h3{display:none}
+  .rail ol{flex-direction:row; overflow-x:auto; padding-bottom:6px}
+  .rail button{flex-direction:column; gap:2px; width:auto; min-width:54px; padding:.35rem .4rem}
+  .rail .lbl{display:none}
+  .panel{padding:22px 16px}
+  .row{grid-template-columns:1fr auto}
+  .row .grade{grid-column:2; grid-row:1}
+  .row .ctrl{grid-column:1 / -1; justify-content:flex-end}
+  .list-edit .li.three,.list-edit .li.four{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+
+/* ---------- shared sheet primitives (printer friendly) ---------- */
+.sheet{width:816px; height:1056px; background:#fff; color:#1c1c1c; padding:22px; font-family:"Barlow", Arial, sans-serif; position:relative}
+.sheet *{box-sizing:border-box}
+.sheet .fit{overflow:hidden; white-space:pre-wrap; word-wrap:break-word}
+.sheet .lined{background-image:linear-gradient(to bottom, transparent 17px, #cfcfcf 17px, #cfcfcf 18px); background-size:100% 18px}
+.sheet .val{font-family:"Courier Prime", monospace; color:#111}
+.sheet .one{white-space:nowrap; overflow:hidden}
+@page{size:letter; margin:0}
+@media print{
+  body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .sheet{width:8.5in; height:11in; break-after:page}
+}
+
+/* ===== THEME: Shadowrun: Anarchy ===== */
+:root{
+  --bg:#05070a; --panel:rgba(8,14,16,.92); --line:rgba(0,255,156,.35);
+  --accent:#00ff9c; --accent2:#ff2fb3; --accent3:#ffd23f;
+  --text:#dfffef; --muted:#6f9a88; --soft:#a9d6c3; --ok:#00ff9c;
+  --btn-text:#02130b; --input-bg:rgba(0,0,0,.5); --card:rgba(0,255,156,.03); --card-line:rgba(0,255,156,.18);
+  --sel-bg:rgba(0,255,156,.08); --opt-bg:#071210;
+  --font-head:"Orbitron", sans-serif; --font-body:"Rajdhani", system-ui, sans-serif; --font-mono:"Share Tech Mono", monospace;
+  --head-case:uppercase; --head-spacing:.08em; --head-glow:0 0 10px rgba(0,255,156,.6); --head-color:#eafff6;
+  --brand-color:#eafff6; --brand-spacing:.08em; --brand-glow:0 0 10px rgba(0,255,156,.7); --radius-panel:2px; --radius-btn:2px; --topbar:rgba(0,0,0,.85);
+}
+body{font-size:17px}
+.brand h1{font-size:1.25rem}
+.bgfx{background:
+  repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px),
+  linear-gradient(rgba(0,255,156,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+  linear-gradient(90deg, rgba(0,255,156,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+  radial-gradient(ellipse at 90% 5%, rgba(255,0,170,.22), transparent 50%),
+  radial-gradient(ellipse at 5% 100%, rgba(0,255,156,.15), transparent 55%), #05070a}
+.panel{clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))}
+.panel h2::before{content:"> "; color:var(--accent2)}
+.choice{border-radius:2px}
+.choice.sel::after{content:"[SELECTED]"}
+.budget{position:sticky; top:0; z-index:5; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; padding:.6rem 1rem; margin:-.2rem 0 1rem; background:rgba(0,0,0,.85); border:1px solid var(--line); font-family:var(--font-mono)}
+.budget .bar{flex:1; min-width:160px; height:10px; background:rgba(0,255,156,.12); position:relative; border:1px solid var(--line)}
+.budget .bar i{position:absolute; left:0; top:0; bottom:0; background:var(--accent)}
+.budget .bar i.over{background:var(--accent2)}
+.budget b{font-size:1.2rem; color:var(--accent)}
+.budget b.over{color:var(--accent2)}
+.amprow{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 80px 80px auto; gap:8px; align-items:center; padding:8px; border:1px solid var(--card-line); background:var(--card)}
+.amprow textarea{grid-column:1 / -1; min-height:56px}
+.amprow .cost{font-family:var(--font-mono); color:var(--accent3); text-align:right; white-space:nowrap}
+.sr-skill{display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--card-line); background:var(--card)}
+.sr-skill .pool{margin:0; padding:.2rem .6rem; border-style:solid}
+.sr-skill .pool .big{font-size:1.3rem}
+.lockd{opacity:.45}
+@media (max-width:920px){ .amprow{grid-template-columns:1fr 1fr} .sr-skill{grid-template-columns:1fr auto} }
+
+/* ---------- Shadowrun sheet ---------- */
+.ssheet{font-family:"Rajdhani", Arial, sans-serif; color:#0d1512}
+.ssheet .sh{border:2px solid #0d1512; height:100%; display:flex; flex-direction:column}
+.ssheet .top{display:flex; justify-content:space-between; align-items:center; background:#0d1512; color:#fff; padding:6px 12px; flex:none}
+.ssheet .top .t{font-family:"Orbitron", sans-serif; font-weight:900; font-size:20px; letter-spacing:.1em}
+.ssheet .top .t span{color:#00c27a}
+.ssheet .top .s{font-family:"Share Tech Mono", monospace; font-size:10px; letter-spacing:.1em}
+.ssheet .lbl{font-family:"Orbitron", sans-serif; font-weight:700; font-size:7.5px; letter-spacing:.16em; color:#4d6b5f}
+.ssheet .f{font-family:"Courier Prime", monospace; font-size:11px; border-bottom:1px solid #9fb5ab; min-height:16px; line-height:16px}
+.ssheet .id{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:3px 10px; padding:5px 12px 7px; border-bottom:2px solid #0d1512; flex:none}
+.ssheet .w2{grid-column:span 2}
+.ssheet .kdc{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-bottom:2px solid #0d1512; flex:none}
+.ssheet .kdc > div{padding:5px 10px; border-right:1.5px solid #0d1512}
+.ssheet .kdc > div:last-child{border-right:0}
+.ssheet h6{margin:0 0 3px; font-family:"Orbitron", sans-serif; font-weight:700; font-size:9.5px; letter-spacing:.18em; border-bottom:1.5px solid #0d1512; display:flex; justify-content:space-between}
+.ssheet h6 span{font-family:"Share Tech Mono", monospace; letter-spacing:.04em; font-weight:400; color:#4d6b5f}
+.ssheet .li{font-family:"Courier Prime", monospace; font-size:10px; line-height:15px; min-height:16px; border-bottom:1px dotted #bbb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ssheet .grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); flex:1; min-height:0}
+.ssheet .col{display:flex; flex-direction:column; border-right:2px solid #0d1512; min-height:0}
+.ssheet .col:last-child{border-right:0}
+.ssheet .blk{padding:5px 10px 6px; border-bottom:1.5px solid #0d1512}
+.ssheet .blk:last-child{border-bottom:0}
+.ssheet .attrs{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px}
+.ssheet .at{border:1.5px solid #0d1512; text-align:center; padding:2px}
+.ssheet .at .n{font-family:"Orbitron", sans-serif; font-size:7.5px; font-weight:700; letter-spacing:.1em}
+.ssheet .at .v{font-family:"Courier Prime", monospace; font-weight:700; font-size:18px; line-height:1.1}
+.ssheet .at .m{font-size:7.5px; color:#4d6b5f}
+.ssheet table{width:100%; border-collapse:collapse; font-size:10px}
+.ssheet th{font-family:"Orbitron", sans-serif; font-weight:700; font-size:7px; letter-spacing:.1em; text-align:left; border-bottom:1px solid #0d1512; padding:1px 2px; color:#4d6b5f}
+.ssheet td{border-bottom:1px dotted #bbb; padding:1px 2px; height:15px; font-family:"Courier Prime", monospace}
+.ssheet td.c{text-align:center}
+.ssheet td.b{font-weight:700}
+.ssheet .boxes{display:flex; gap:3px; align-items:center}
+.ssheet .boxes i{width:13px; height:13px; border:1.4px solid #0d1512; display:inline-block}
+.ssheet .ed{display:flex; gap:12px; align-items:center; font-size:10.5px}
+.ssheet .ed b{font-family:"Courier Prime", monospace; font-size:14px}
+.ssheet .foot{height:18px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; border-top:2px solid #0d1512; font-family:"Share Tech Mono", monospace; font-size:8px; letter-spacing:.1em; color:#444; flex:none}
+
 </style>
 </head>
-<body>
-
-<div class="rain"></div>
-<div class="vignette"></div>
-<div class="scanlines"></div>
-
-<main>
-  <p class="boot">SYSTEM://SPRAWL-NET · CONNECTION SECURE · TRACE PROTOCOLS ACTIVE</p>
-  <h1 class="title">Shadowrun: Anarchy<br>Runner Creation Uplink</h1>
-  <p class="eyebrow">CNSL 5339/6339 — Therapeutic Applications of TTRPGs</p>
-
-  <div class="directive">
-    <h2>Where You Are</h2>
-    <p>
-      It's the 2080s. Magic came back into the world in 2011 — an event called the Awakening —
-      and along with it came dragons, spirits, and metahumanity: elves, dwarves, orks, and trolls,
-      people who were always latent in the population and suddenly weren't anymore. Around the same
-      time, the world's biggest corporations effectively became sovereign nations. They have their
-      own laws, their own armies, and their own city-sized arcologies, and they answer to no
-      government. Between the corporate towers and the parts of the city the corps don't bother
-      policing is <code>the sprawl</code> — where most people, metahuman or not, actually live.
-    </p>
-    <p>
-      Layered over all of it is <code>the Matrix</code>, a fully immersive global data network.
-      Anyone with the right gear (or, for a rare few called technomancers, the right brain) can jack
-      in and move through it like a physical space. And running through everyone's body is
-      <code>Essence</code> — a measure of how intact your original, unmodified self still is.
-      Cyberware (chrome) makes you faster, stronger, or sharper, but every piece of it costs Essence.
-      For anyone Awakened, that matters a lot: your capacity for magic is capped by how much Essence
-      you have left, so chrome and magic are always in tension with each other.
-    </p>
-    <p>
-      A <code>shadowrunner</code> is someone who takes jobs the corps need done but can't be caught
-      doing themselves — corporate espionage, extraction, sabotage, retrieval. It's dangerous,
-      it's illegal, and it pays. That's your character.
-    </p>
+<body class="shadowrun">
+<div class="bgfx" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="brand"><h1>SHADOWRUN // ANARCHY 2.0</h1><p>> new_runner.exe --budget nuyen</p></div>
+  <div class="tools">
+    <button class="btn small ghost" data-act="saveJson" title="Download a file you can load later to keep editing">Save file</button>
+    <button class="btn small ghost" data-act="loadJson" title="Load a character file you saved earlier">Load file</button>
+    <button class="btn small pink" data-act="reset">Start over</button>
   </div>
-
-  <div class="directive">
-    <h2>How the Dice Work</h2>
-    <p>
-      Shadowrun: Anarchy runs on <code>dice pools</code>. When you attempt something risky, you roll
-      a number of six-sided dice equal to the relevant Attribute plus Skill rating. Every die that
-      lands on a 5 or 6 counts as a hit. Your GM builds an opposing dice pool for whatever's working
-      against you — a guard's reflexes, a locked door's complexity, a spirit's will — and rolls it too.
-      More hits wins the exchange. (Confirm the exact hit threshold and any edition-specific wrinkles
-      against your copy of the Anarchy rulebook — this is the standard version, but printings vary.)
-    </p>
-    <p>
-      Your character sheet isn't just numbers — <code>Cues</code> are short phrases about things your
-      character says or does, and they're just as important as your dice pools for keeping the story
-      moving at the table.
-    </p>
-  </div>
-
-  <!-- ARCHETYPES -->
-  <section class="card">
-    <h3>Choose Your Archetype</h3>
-    <p class="helper">
-      An archetype is a starting lean, not a cage — it just points you toward which Attributes and
-      Skills probably matter most for the kind of runner you want to play.
-    </p>
-    <div class="archetype-grid" id="archetypeGrid"></div>
-  </section>
-
-  <!-- CONCEPT -->
-  <section class="card">
-    <h3>Character Theme</h3>
-    <label class="field-label" for="charName">Runner Name / Alias</label>
-    <input type="text" id="charName" placeholder="e.g. Ferro, Static, Marisol &quot;Ninewire&quot; Cho">
-
-    <label class="field-label" for="charConcept">Character Concept</label>
-    <div class="examples">
-      <strong>A concept is your runner in one gritty sentence.</strong> Some examples:<br>
-      • Ex-corp security who knows exactly how the other side thinks<br>
-      • Street kid who taught themselves to hack because nobody else was going to help<br>
-      • Ganger with a code of honor nobody else believes still exists<br>
-      • Ex-military washout looking for a paycheck and a reason<br>
-      • True believer who thinks this next job finally gets them out of the life
-    </div>
-    <input type="text" id="charConcept" placeholder="e.g. A disgraced corp medic who patches up runners for cred and secrets">
-  </section>
-
-  <!-- METATYPE + AWAKENED/EMERGED -->
-  <section class="card">
-    <h3>Metatype &amp; Aptitude</h3>
-    <label class="field-label" for="metatype">Metatype</label>
-    <select id="metatype">
-      <option value="">— choose a metatype —</option>
-      <option value="Human">Human — adaptable, no strong stat leanings</option>
-      <option value="Elf">Elf — graceful, tends toward Agility and Charisma</option>
-      <option value="Dwarf">Dwarf — sturdy, tends toward Willpower and resilience</option>
-      <option value="Ork">Ork — strong and tough, tends toward Strength</option>
-      <option value="Troll">Troll — massive and hard to put down, tends toward Strength, usually at the cost of Charisma/Logic</option>
-    </select>
-
-    <p class="helper" style="margin-top:1.1rem;">Is your character Awakened (magic) or Emerged (pure Matrix instinct), or neither?</p>
-    <div class="radio-list" id="aptitudeList"></div>
-  </section>
-
-  <!-- TRADITION + SPELLS -->
-  <section class="card" id="magicCard">
-    <h3>Magical Tradition &amp; Spells</h3>
-    <p class="helper">
-      Only relevant if you chose Awakened above — skip this section if you didn't.
-      Every Awakened character works through a <em>tradition</em> — a framework for how they
-      understand and shape magic. Rather than defaulting to a single real-world cultural label,
-      pick the broad approach that fits your character, then talk with your GM about the specific
-      practice, background, or belief system that makes it feel real and grounded rather than generic.
-    </p>
-    <label class="field-label" for="traditionSelect">Tradition</label>
-    <select id="traditionSelect">
-      <option value="">— choose a tradition —</option>
-      <option value="Hermetic (academic, technical, studied like a science)">Hermetic — academic and technical, studied like a science</option>
-      <option value="Spiritual (magic drawn from a personal or ancestral relationship with the world and its spirits)">Spiritual — magic drawn from a personal or ancestral relationship with the world and its spirits</option>
-      <option value="Independent (a self-taught, idiosyncratic approach with no formal school)">Independent — self-taught, with no formal school behind it</option>
-    </select>
-
-    <p class="helper" style="margin-top:1.1rem;">Spells — pick up to 3:</p>
-    <div class="check-list" id="spellList"></div>
-    <div class="counter" id="spellCounter">0 / 3 selected</div>
-  </section>
-
-  <!-- PROGRAMS -->
-  <section class="card" id="programCard">
-    <h3>Matrix Programs</h3>
-    <p class="helper">
-      Most relevant for Deckers or Emerged characters — skip if that's not your build.
-      Whether you're running a cyberdeck or jacking in with nothing but your own mind, you need
-      programs loaded to actually do anything in the Matrix. Pick up to 3.
-    </p>
-    <div class="check-list" id="programList"></div>
-    <div class="counter" id="programCounter">0 / 3 selected</div>
-  </section>
-
-  <!-- DRONE -->
-  <section class="card" id="droneCard">
-    <h3>Drone</h3>
-    <p class="helper">
-      Most relevant for Riggers — skip if that's not your build. Pick the drone you jockey most
-      often. You can always describe more in your gear list.
-    </p>
-    <select id="droneSelect">
-      <option value="">— choose a drone —</option>
-      <option value="Microdrone (palm-sized, surveillance and eavesdropping)">Microdrone — palm-sized, built for surveillance and eavesdropping</option>
-      <option value="Minidrone (small, fast, light recon)">Minidrone — small and fast, good for recon</option>
-      <option value="Rotor drone (aerial, overwatch and pursuit)">Rotor drone — aerial, good for overwatch and pursuit</option>
-      <option value="Combat drone (armed, built to fight)">Combat drone — armed and armored, built to fight</option>
-      <option value="Anthroform drone (humanoid, can pass in public at a glance)">Anthroform drone — humanoid shape, can pass in public at a glance</option>
-    </select>
-  </section>
-
-  <!-- ATTRIBUTES -->
-  <section class="card">
-    <h3>Attributes</h3>
-    <p class="helper">
-      Every Attribute starts at 1. You have <strong>12 points</strong> to spread across the five of them
-      — none can go above 6 at creation.
-    </p>
-    <div class="attr-grid" id="attrGrid"></div>
-    <div class="points-counter" id="pointsCounter">Points remaining: 12</div>
-  </section>
-
-  <!-- SKILLS -->
-  <section class="card">
-    <h3>Skills</h3>
-    <p class="helper">
-      Skills are what you add to an Attribute to build your dice pool — a Firearms roll uses
-      Agility + Firearms, a Sorcery roll uses Willpower (or Logic) + Sorcery, and so on. Every
-      skill starts at 0. You have <strong>10 points</strong> to spread across them, none higher
-      than 4 at creation. You don't need to put points in all of them — most runners are decent
-      at a handful of things and rely on their team for the rest.
-    </p>
-    <div class="attr-grid" id="skillGrid"></div>
-    <div class="points-counter" id="skillPointsCounter">Points remaining: 10</div>
-
-    <label class="field-label" style="margin-top:1.2rem; display:block;" for="knowledgeSkill">
-      Knowledge / Specialty (free — anything your character just happens to know a lot about)
-    </label>
-    <input type="text" id="knowledgeSkill" placeholder="e.g. Corp politics, street chemistry, old-world jazz records">
-  </section>
-
-  <!-- CUES -->
-  <section class="card">
-    <h3>Cues</h3>
-    <p class="helper">Short phrases — things your character says or does — that bring them to life at the table.</p>
-    <div class="examples">
-      <strong>A few ideas:</strong> "Never takes their gloves off in front of strangers." ·
-      "Always counts the exits first." · "Doesn't trust anyone in a suit." ·
-      "Keeps a photo of someone taped inside their jacket." · "Talks to their gear like it's alive."
-    </div>
-    <textarea id="cuesText" placeholder="e.g. Chews the same brand of gum their old squad used to share. Won't work a job that involves kids."></textarea>
-  </section>
-
-  <!-- QUALITIES -->
-  <section class="card">
-    <h3>Qualities</h3>
-    <p class="helper">Choose <strong>2 positive</strong> Qualities and <strong>1 negative</strong> Quality.</p>
-    <div class="check-list" id="posQualList"></div>
-    <div class="counter" id="posQualCounter">0 / 2 selected</div>
-    <p class="helper" style="margin-top:1.2rem;">Negative — pick one:</p>
-    <div class="radio-list" id="negQualList"></div>
-    <div class="points-counter" id="essenceCounter" style="margin-top:1rem;">Essence remaining: 6.0 / 6.0</div>
-    <p class="helper" id="essenceWarning" style="display:none; color:var(--red); margin-top:0.5rem;"></p>
-  </section>
-
-  <!-- BACKGROUND QUESTIONS -->
-  <section class="card">
-    <h3>A Few Questions</h3>
-    <p class="helper">Short answers are fine — these are just to give your GM (and you) something to work with.</p>
-    <div id="questionBlock"></div>
-  </section>
-
-  <!-- GEAR -->
-  <section class="card">
-    <h3>Loadout</h3>
-    <p class="helper">
-      Shadowrun gear lists can get enormous — here's a trimmed-down starting kit instead of the whole catalog.
-    </p>
-    <label class="field-label" for="weaponSelect">Primary Weapon</label>
-    <select id="weaponSelect">
-      <option value="">— choose a weapon —</option>
-      <option value="Combat knife (melee, quiet)">Combat knife — melee, quiet</option>
-      <option value="Monofilament whip (melee, brutal)">Monofilament whip — melee, brutal</option>
-      <option value="Combat axe (melee, heavy damage)">Combat axe — melee, heavy damage</option>
-      <option value="Shock gloves (melee, nonlethal stun)">Shock gloves — melee, nonlethal stun</option>
-      <option value="Heavy pistol (ranged, reliable sidearm)">Heavy pistol — ranged, reliable sidearm</option>
-      <option value="Silenced pistol (ranged, subtle)">Silenced pistol — ranged, subtle</option>
-      <option value="SMG (ranged, close-quarters)">SMG — ranged, close-quarters</option>
-      <option value="Assault rifle (ranged, versatile firepower)">Assault rifle — ranged, versatile firepower</option>
-      <option value="Sniper rifle (ranged, long-range precision)">Sniper rifle — ranged, long-range precision</option>
-      <option value="Crossbow (ranged, near-silent)">Crossbow — ranged, near-silent</option>
-      <option value="Taser (ranged, nonlethal)">Taser — ranged, nonlethal</option>
-      <option value="Frag grenade (area, heavy and loud)">Frag grenade — area effect, heavy and loud</option>
-    </select>
-
-    <label class="field-label" for="armorSelect" style="margin-top:1rem; display:block;">Armor</label>
-    <select id="armorSelect">
-      <option value="">— choose armor —</option>
-      <option value="Street clothes (no bonus, doesn't look armed)">Street clothes — no bonus, doesn't look armed</option>
-      <option value="Armored jacket (light protection, still passes as casual)">Armored jacket — light protection, still passes as casual</option>
-      <option value="Full body armor (heavy protection, conspicuous)">Full body armor — heavy protection, conspicuous</option>
-    </select>
-
-    <p class="helper" style="margin-top:1.1rem;">Gear — pick up to 4:</p>
-    <div class="check-list" id="gearList"></div>
-    <div class="counter" id="gearCounter">0 / 4 selected</div>
-  </section>
-
-  <!-- CONTACTS -->
-  <section class="card">
-    <h3>Contacts</h3>
-    <p class="helper">Who does your runner know in the sprawl? A name and what they do for you is enough.</p>
-    <div class="examples">
-      <strong>Examples:</strong> "Doc Ferro — back-alley cybersurgeon, owes you one." ·
-      "Nyx — fixer who lines up jobs, doesn't ask questions." · "Sable — runs a chop shop, good for parts and rumors."
-    </div>
-    <textarea id="contactsText" placeholder="e.g. Ozzie — bartender at the Rusted Choir, hears everything that happens on the east side."></textarea>
-  </section>
-
-  <section class="card">
-    <h3>Send It In</h3>
-    <label class="field-label" for="studentEmail">Your Email (optional — we'll CC you a copy)</label>
-    <input type="text" id="studentEmail" placeholder="e.g. jsmith12@go.tarleton.edu">
-  </section>
-
-  <div class="cta-row">
-    <button class="cta" id="generateBtn">Download PDF Character Sheet</button>
-    <button class="cta secondary" id="emailBtn">Email My Character</button>
-  </div>
-  <p class="email-note">
-    "Email My Character" opens your email app addressed to Dr. Holliman, with a text summary
-    pre-filled and, if you entered your email above, CC'd to you as well. Browsers won't let a
-    webpage silently attach a file to an email for security reasons — download the PDF first,
-    then attach it before you hit send.
-  </p>
-  <div id="formStatus"></div>
-</main>
-
-<footer>THE SPRAWL DOESN'T SLEEP. NEITHER DO YOU.</footer>
-
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Character creation steps"><h3>> BOOT_SEQUENCE</h3><ol id="rail"></ol></nav>
+  <main>
+    <div class="dossier" id="dossier" aria-live="polite"></div>
+    <section class="panel" id="panel"></section>
+    <nav class="stepnav" id="stepnav"></nav>
+  </main>
+</div>
+<p class="credit">Shadowrun and Shadowrun: Anarchy are trademarks of Topps / Catalyst Game Labs; Anarchy 2.0 is by Black Book Editions. Costs and caps summarized for class use from the Anarchy 2.0 core rules — see the rulebook for amp effects and full prices.</p>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="exportStage" aria-hidden="true"></div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
-  // ---------- ARCHETYPES ----------
-  const ARCHETYPES = [
-    {t:"Street Samurai", s:"Cyber-enhanced muscle. Leans on Strength/Agility, Close and Ranged Combat."},
-    {t:"Decker", s:"Rides the Matrix from the shadows. Leans on Logic, Electronics/Cracking, needs a cyberdeck."},
-    {t:"Face", s:"The team's talker and con artist. Leans on Charisma, Influence, deep in contacts."},
-    {t:"Rigger", s:"Runs the job through drones and vehicles. Leans on Logic/Agility, Piloting."},
-    {t:"Mage", s:"Channels magic through spells and spirit work. Awakened only. Leans on Willpower/Charisma."},
-    {t:"Adept", s:"Magic turned inward — a body pushed past normal limits. Awakened only. Leans on Agility/Strength."}
-  ];
-  const archGrid = document.getElementById("archetypeGrid");
-  ARCHETYPES.forEach((a,i)=>{
-    archGrid.innerHTML += `<label class="arch-opt" for="arch${i}">
-      <input type="radio" name="archetype" id="arch${i}" value="${a.t}">
-      <span><span class="name">${a.t}</span><span class="sub">${a.s}</span></span>
-    </label>`;
-  });
+/* =========================================================
+   SHARED CREATOR ENGINE
+   Each system calls Creator.init(cfg) with:
+     id, storeKey, steps:[{id,label,render,status}], fresh(), sheet() -> html string or [pages],
+     dossier() -> html, acts:{name:(arg, el)=>bool|void}, tables:{path:[{t,...}]}
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const rollDie = n => 1 + Math.floor(Math.random()*n);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
-  // ---------- AWAKENED/EMERGED ----------
-  const APTITUDES = [
-    {t:"Mundane", s:"No magic, no Matrix-instinct — just skill, grit, and gear."},
-    {t:"Awakened", s:"Can perceive and channel magic — spells, spirits, or physical Adept powers."},
-    {t:"Emerged", s:"A technomancer — interfaces with the Matrix using their own mind, no deck required."}
-  ];
-  const aptWrap = document.getElementById("aptitudeList");
-  APTITUDES.forEach((a,i)=>{
-    aptWrap.innerHTML += optHTML("aptitude", `apt${i}`, a.t, a.s, "radio");
-  });
+let S = null;      // current character state
+let CFG = null;    // system config
 
-  // ---------- SPELLS ----------
-  const SPELLS = [
-    {t:"Manabolt", s:"Direct offensive blast of magical force."},
-    {t:"Heal", s:"Mends physical wounds."},
-    {t:"Armor", s:"Wraps the target in a magical defensive barrier."},
-    {t:"Invisibility", s:"Renders the target hard to see."},
-    {t:"Levitate", s:"Lifts and moves a person or object through the air."},
-    {t:"Detect Life", s:"Senses living things nearby, even through walls."},
-    {t:"Increase Reflexes", s:"Speeds up the target's reactions."},
-    {t:"Control Thoughts", s:"Plants a suggestion in a target's mind."},
-    {t:"Barrier", s:"Conjures a physical wall or shield from nothing."},
-    {t:"Stunbolt", s:"A nonlethal jolt of magical force that knocks a target out."}
-  ];
-  buildCheckboxes("spellList", SPELLS, "spell", 3, "spellCounter", true);
-
-  // ---------- PROGRAMS ----------
-  const PROGRAMS = [
-    {t:"Attack", s:"Deals damage directly to a target's system or persona."},
-    {t:"Armor", s:"Shields your own Matrix presence from harm."},
-    {t:"Stealth", s:"Keeps your activity from showing up on security logs."},
-    {t:"Scan", s:"Reveals nearby devices, personas, and their defenses."},
-    {t:"Exploit", s:"Cracks passwords and breaks through locked systems."},
-    {t:"Edit", s:"Alters or plants data without leaving obvious traces."},
-    {t:"Medic", s:"Repairs damage to your deck or persona mid-run."},
-    {t:"Decrypt", s:"Breaks encrypted files and communications."}
-  ];
-  buildCheckboxes("programList", PROGRAMS, "program", 3, "programCounter", true);
-
-  // ---------- ATTRIBUTES ----------
-  const ATTRS = ["Strength","Agility","Willpower","Logic","Charisma"];
-  const attrGrid = document.getElementById("attrGrid");
-  ATTRS.forEach(a=>{
-    attrGrid.innerHTML += `<div class="attr-block">
-      <label for="attr-${a}">${a}</label>
-      <input type="number" id="attr-${a}" min="1" max="6" value="1" data-attr="${a}">
-    </div>`;
-  });
-  const attrInputs = () => Array.from(document.querySelectorAll("[data-attr]"));
-  const POOL = 12;
-  function refreshPoints(){
-    const spent = attrInputs().reduce((sum,el)=> sum + (parseInt(el.value||1,10) - 1), 0);
-    const remaining = POOL - spent;
-    const counter = document.getElementById("pointsCounter");
-    counter.textContent = `Points remaining: ${remaining}`;
-    counter.style.color = remaining < 0 ? "var(--red)" : "var(--amber)";
+const Creator = {
+  init(cfg){
+    CFG = cfg;
+    S = cfg.fresh();
+    try{ const raw = localStorage.getItem(cfg.storeKey); if(raw) S = deepMerge(cfg.fresh(), JSON.parse(raw)); }catch(e){}
+    bindEvents();
+    window.addEventListener('resize', scaleSheet);
+    window.addEventListener('beforeprint', preparePrint);
+    render();
   }
-  attrInputs().forEach(el=>{
-    el.addEventListener("input", ()=>{
-      let v = parseInt(el.value||1,10);
-      if(v<1) v=1; if(v>6) v=6;
-      el.value = v;
-      refreshPoints();
-    });
-  });
-  refreshPoints();
+};
 
-  // ---------- SKILLS ----------
-  const SKILLS = [
-    "Athletics","Close Combat","Firearms","Heavy Weapons","Projectile Weapons",
-    "Stealth","Escape Artist","Con","Intimidation","Negotiation",
-    "Electronics","Engineering","Biotech","Hacking",
-    "Sorcery","Conjuring","Astral Combat",
-    "Piloting (Ground)","Piloting (Other)","Tasking","Tracking"
-  ];
-  const skillGrid = document.getElementById("skillGrid");
-  SKILLS.forEach(s=>{
-    const id = s.replace(/[^a-z0-9]/gi,"");
-    skillGrid.innerHTML += `<div class="attr-block">
-      <label for="skill-${id}">${s}</label>
-      <input type="number" id="skill-${id}" min="0" max="4" value="0" data-skill="${s}">
-    </div>`;
-  });
-  const skillInputs = () => Array.from(document.querySelectorAll("[data-skill]"));
-  const SKILL_POOL = 10;
-  function refreshSkillPoints(){
-    const spent = skillInputs().reduce((sum,el)=> sum + parseInt(el.value||0,10), 0);
-    const remaining = SKILL_POOL - spent;
-    const counter = document.getElementById("skillPointsCounter");
-    counter.textContent = `Points remaining: ${remaining}`;
-    counter.style.color = remaining < 0 ? "var(--red)" : "var(--amber)";
+function deepMerge(base, inc){
+  if(!inc || typeof inc !== 'object') return base;
+  for(const k of Object.keys(inc)){
+    const bv = base[k], iv = inc[k];
+    if(bv && typeof bv === 'object' && !Array.isArray(bv) && iv && typeof iv === 'object' && !Array.isArray(iv)) base[k] = deepMerge(bv, iv);
+    else base[k] = iv;
   }
-  skillInputs().forEach(el=>{
-    el.addEventListener("input", ()=>{
-      let v = parseInt(el.value||0,10);
-      if(v<0) v=0; if(v>4) v=4;
-      el.value = v;
-      refreshSkillPoints();
-    });
+  return base;
+}
+function save(){ try{ localStorage.setItem(CFG.storeKey, JSON.stringify(S)); }catch(e){} }
+function setPath(path, val){ const p = path.split('.'); let o = S; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]] = {}; o = o[p[i]]; } o[p[p.length-1]] = val; }
+function getPath(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+
+/* ---------- UI helpers ---------- */
+const UI = {
+  head(title, lead){ return `<p class="eyebrow">STEP ${String(S.step+1).padStart(2,'0')} / ${CFG.steps.length}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}`; },
+  msgs(list){ return list && list.length ? `<div class="msgs">${list.map(x=>`<div class="msg ${x.t}">${x.m}</div>`).join('')}</div>` : ''; },
+  needs(text, stepId){
+    const i = CFG.steps.findIndex(s=>s.id===stepId);
+    return `<div class="msgs"><div class="msg info">${text} ${i>=0?`<button class="btn small" data-act="goto" data-arg="${i}">Go to ${CFG.steps[i].label}</button>`:''}</div></div>`;
+  },
+  pool(left, total, label, extra){ return `<div class="pool"><span class="big ${left<0?'over':''}">${left}</span><span class="of">of ${total} ${label} left</span>${extra||''}</div>`; },
+  dots(n, max, lockN){ let h='<span class="dots" aria-hidden="true">'; for(let i=0;i<max;i++) h += `<i class="${i<(lockN||0)?'lock':(i<n?'on':'')}"></i>`; return h + '</span>'; },
+  stepper(actBase, arg, val, canDown, canUp, label){
+    return `<div class="ctrl"><button class="btn" data-act="${actBase}-" data-arg="${esc(arg)}" ${canDown?'':'disabled'} aria-label="Lower ${esc(label)}">−</button><button class="btn" data-act="${actBase}+" data-arg="${esc(arg)}" ${canUp?'':'disabled'} aria-label="Raise ${esc(label)}">+</button></div>`;
+  },
+  /* dice-table slot: path into state, table rows {t, n?} */
+  slot(path, label, table, dieN, opts){
+    opts = opts || {};
+    const v = getPath(path);
+    const it = (v!=null && v!=='') ? table[v] : null;
+    const shown = it ? esc(cap(it.t)) : '<span style="color:var(--muted)">Roll or choose…</span>';
+    const note = it && it.n ? `<small>${esc(it.n)}</small>` : '';
+    return `<div class="slot ${it?'filled':''}">
+      <div class="slot-head"><span>${label}</span><span class="dt">${dieN ? 'd'+dieN : ''}</span></div>
+      <div class="slot-main"><div class="die-face" id="face-${path.replace(/\./g,'-')}">${it ? (opts.faceText ? opts.faceText(v) : v+1) : '–'}</div><div class="slot-text">${shown}${note}</div></div>
+      <div class="slot-ctrl">
+        ${dieN ? `<button class="btn small" data-act="rollTable" data-arg="${path}">Roll d${dieN}</button>` : ''}
+        <select data-pick="${path}" aria-label="Choose ${esc(label.toLowerCase())}">
+          <option value="">Choose…</option>
+          ${table.map((o,i)=>`<option value="${i}" ${v===i?'selected':''}>${opts.noNum?'':(i+1)+'. '}${esc(cap(o.t))}</option>`).join('')}
+        </select>
+      </div></div>`;
+  },
+  text(path, label, opts){
+    opts = opts || {};
+    const v = getPath(path) ?? '';
+    const id = 'f-' + path.replace(/\./g,'-');
+    return `<div class="fldwrap"><label class="fl" for="${id}">${label}</label>${opts.area
+      ? `<textarea id="${id}" data-field="${path}" maxlength="${opts.max||400}" placeholder="${esc(opts.ph||'')}" ${opts.rows?`style="min-height:${opts.rows*26}px"`:''}>${esc(v)}</textarea><div class="counter" data-count="${path}">${String(v).length} / ${opts.max||400}</div>`
+      : `<input type="text" id="${id}" data-field="${path}" maxlength="${opts.max||80}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.rerender?'data-rerender="1"':''}>`}</div>`;
+  }
+};
+
+/* ---------- rendering ---------- */
+function renderRail(){
+  $('#rail').innerHTML = CFG.steps.map((st,i)=>{
+    const s = st.id==='review' ? '' : (st.status ? st.status() : 'todo');
+    const mark = s==='done' ? '✓' : (s==='warn' ? '!' : '');
+    return `<li><button data-act="goto" data-arg="${i}" class="${i===S.step?'cur':''}" ${i===S.step?'aria-current="step"':''}>
+      <span class="n">${String(i+1).padStart(2,'0')}</span><span class="lbl">${st.label}</span>
+      ${st.id==='review' ? '' : `<span class="st ${s}" aria-label="${s==='done'?'complete':s==='warn'?'needs attention':'not started'}">${mark}</span>`}
+    </button></li>`;
+  }).join('');
+}
+function renderNav(){
+  const last = S.step === CFG.steps.length-1;
+  $('#stepnav').innerHTML = `<button class="btn ghost" data-act="back" ${S.step===0?'disabled':''}>← Back</button>
+    ${last ? '' : `<button class="btn primary" data-act="next">${S.step===CFG.steps.length-2 ? 'Review sheet →' : 'Next →'}</button>`}`;
+}
+function renderReview(){
+  const missing = CFG.steps.slice(0,-1).map((st,i)=>({st,i,s:st.status?st.status():'done'})).filter(x=>x.s!=='done' && x.s!=='skip');
+  return UI.head(CFG.reviewTitle || 'Your character sheet', CFG.reviewLead || 'Here is your finished sheet. Download it as a PDF to submit or print, or save a file so you can come back and edit later.') + `
+  ${missing.length ? `<div class="msgs"><div class="msg warn"><b>Still incomplete:</b> ${missing.map(x=>`<button class="btn small" data-act="goto" data-arg="${x.i}" style="margin:.15rem .2rem">${x.st.label}</button>`).join('')}</div></div>` : `<div class="msgs"><div class="msg ok">${CFG.doneText || 'Every step is complete.'}</div></div>`}
+  <div class="export-bar">
+    <button class="btn primary" data-act="pdf">⬇ Download PDF</button>
+    <button class="btn" data-act="png">⬇ Download image (PNG)</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn ghost" data-act="saveJson">Save editable file</button>
+  </div>
+  <div id="sheetWraps">${sheetPages().map((p,i)=>`<div class="sheet-wrap" style="margin-bottom:18px">${p}</div>`).join('')}</div>`;
+}
+function sheetPages(){ const s = CFG.sheet(); return Array.isArray(s) ? s : [s]; }
+
+function render(focusTop){
+  S.step = clamp(S.step|0, 0, CFG.steps.length-1);
+  const st = CFG.steps[S.step];
+  $('#panel').innerHTML = st.id === 'review' ? renderReview() : st.render();
+  renderRail(); $('#dossier').innerHTML = CFG.dossier(); renderNav();
+  if(st.id === 'review'){
+    const go = () => { $$('#sheetWraps .sheet').forEach(sh=>fitSheet(sh)); scaleSheet(); };
+    go(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if($('#sheetWraps')) go(); });
+  }
+  if(CFG.afterRender) CFG.afterRender();
+  if(focusTop){ window.scrollTo({top:0, behavior:'smooth'}); const h = $('#panel h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+  save();
+}
+/* re-render after a field change while keeping focus and scroll positions */
+function softRender(){
+  setTimeout(()=>{
+    const a = document.activeElement;
+    const key = a && a.dataset ? (a.dataset.num ? ['num', a.dataset.num] : (a.dataset.field ? ['field', a.dataset.field] : null)) : null;
+    const scrolls = $$('.keep-scroll').map(x=>x.scrollTop);
+    const y = window.scrollY;
+    render();
+    $$('.keep-scroll').forEach((x,i)=>{ if(scrolls[i]!=null) x.scrollTop = scrolls[i]; });
+    window.scrollTo(0, y);
+    if(key){ const el = document.querySelector(`[data-${key[0]}="${CSS.escape(key[1])}"]`); if(el){ el.focus({preventScroll:true}); if(el.select) try{ el.select(); }catch(e){} } }
+  }, 0);
+}
+function refreshLight(){ renderRail(); $('#dossier').innerHTML = CFG.dossier(); save(); }
+
+/* ---------- sheet fitting / scaling ---------- */
+function fitSheet(root){
+  root.querySelectorAll('.one').forEach(el=>{
+    let fs = parseFloat(getComputedStyle(el).fontSize), g = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 7 && g++ < 30){ fs -= .5; el.style.fontSize = fs + 'px'; }
   });
-  refreshSkillPoints();
-
-  // ---------- QUALITIES ----------
-  const POS_QUALITIES = [
-    {t:"Wired Reflexes", s:"[Cyberware] +2 dice on Initiative or Reaction rolls to act first. Costs Essence."},
-    {t:"Silver Tongue", s:"+2 dice on Charisma rolls to negotiate or deceive."},
-    {t:"Ghost in the Machine", s:"+2 dice on Matrix/hacking rolls when working alone."},
-    {t:"Iron Constitution", s:"+2 dice to resist physical damage or toxins."},
-    {t:"I Know a Guy", s:"Start with one extra Contact who owes you a favor."},
-    {t:"Steady Hands", s:"+2 dice on called shots or fine motor tasks under pressure."},
-    {t:"Danger Sense", s:"Once per session, act before Initiative in a surprise situation."},
-    {t:"Street Cred", s:"+2 dice on Reputation or Intimidation checks in the sprawl."}
-  ];
-  const NEG_QUALITIES = [
-    {t:"Wanted", s:"A corp or gang has a standing grudge against you; they surface at the worst times."},
-    {t:"Chrome Junkie", s:"[Cyberware] You're running more chrome than is safe; -2 dice when your Essence is strained. Costs Essence."},
-    {t:"SINless", s:"No System Identification Number; -2 dice on anything requiring legit ID or credit."},
-    {t:"Debt", s:"You owe someone dangerous nuyen, and they collect on their own schedule."},
-    {t:"Paranoid", s:"-2 dice on Charisma checks with anyone you've just met."},
-    {t:"Glitchy Gear", s:"Your kit is secondhand and unreliable; on a roll of all 1s, something fails."},
-    {t:"Bad Rep", s:"Word's out about a job gone wrong; certain fixers won't work with you anymore."}
-  ];
-  buildCheckboxes("posQualList", POS_QUALITIES, "posQual", 2, "posQualCounter", true);
-  const negWrap = document.getElementById("negQualList");
-  NEG_QUALITIES.forEach((q,i)=>{
-    negWrap.innerHTML += `<label class="opt negative" for="negQual${i}">
-      <input type="radio" name="negQual" id="negQual${i}" value="${q.t}">
-      <span><span class="opt-title">${q.t}</span><span class="opt-sub"> — ${q.s}</span></span>
-    </label>`;
-  });
-
-  const ESSENCE_COST = { "Wired Reflexes": 1.0, "Chrome Junkie": 2.0 };
-  function updateEssence(){
-    const selected = [...getChecked("posQual"), getRadio("negQual")];
-    const cost = selected.reduce((sum, t)=> sum + (ESSENCE_COST[t] || 0), 0);
-    const remaining = Math.max(0, 6 - cost);
-    const counter = document.getElementById("essenceCounter");
-    counter.textContent = `Essence remaining: ${remaining.toFixed(1)} / 6.0`;
-    counter.style.color = remaining < 4 ? "var(--red)" : "var(--amber)";
-    const warn = document.getElementById("essenceWarning");
-    const isAwakened = getRadio("aptitude") === "Awakened";
-    if(isAwakened && cost > 0){
-      warn.style.display = "";
-      warn.textContent = `Heads up: your Magic rating is capped by Essence. This chrome has cost you ${cost.toFixed(1)} Essence — your magic will run weaker for it. That trade-off is core to how the setting works.`;
-    } else {
-      warn.style.display = "none";
-    }
-  }
-  document.querySelectorAll('input[name="posQual"], input[name="negQual"], input[name="aptitude"]').forEach(el=>{
-    el.addEventListener("change", updateEssence);
-  });
-  updateEssence();
-
-  // ---------- BACKGROUND QUESTIONS ----------
-  const QUESTIONS = [
-    {id:"q1", label:"What did your character do before they became a runner?"},
-    {id:"q2", label:"Who do they owe — or who owes them?"},
-    {id:"q3", label:"What's the one line they won't cross, even for a big payday?"},
-    {id:"q4", label:"Who's the person they'd call if a job went sideways?"}
-  ];
-  const qWrap = document.getElementById("questionBlock");
-  QUESTIONS.forEach(q=>{
-    qWrap.innerHTML += `<div class="q-block">
-      <label for="${q.id}">${q.label}</label>
-      <textarea id="${q.id}" style="min-height:60px;"></textarea>
-    </div>`;
-  });
-
-  // ---------- GEAR ----------
-  const GEAR = [
-    "Fake SIN","Cyberdeck","Encrypted commlink","Medkit","Grapple line",
-    "Micro-drone","Lockpick set","Burner phone","Trauma patch","Datachip cache"
-  ];
-  buildCheckboxes("gearList", GEAR, "gear", 4, "gearCounter");
-
-  // ---------- helpers ----------
-  function optHTML(name, id, title, sub, type){
-    return `<label class="opt" for="${id}">
-      <input type="${type}" name="${name}" id="${id}" value="${title.replace(/"/g,'&quot;')}">
-      <span><span class="opt-title">${title}</span>${sub ? `<span class="opt-sub"> — ${sub}</span>` : ""}</span>
-    </label>`;
-  }
-  function buildCheckboxes(containerId, items, groupName, max, counterId, hasSub){
-    const wrap = document.getElementById(containerId);
-    items.forEach((item,i)=>{
-      const title = hasSub ? item.t : item;
-      const sub = hasSub ? item.s : "";
-      wrap.innerHTML += optHTML(groupName, `${groupName}${i}`, title, sub, "checkbox");
-    });
-    const boxes = () => Array.from(wrap.querySelectorAll(`input[name="${groupName}"]`));
-    const counter = document.getElementById(counterId);
-    function update(){
-      const checked = boxes().filter(b=>b.checked);
-      counter.textContent = `${checked.length} / ${max} selected`;
-      boxes().forEach(b=>{ if(!b.checked) b.disabled = checked.length >= max; });
-    }
-    boxes().forEach(b=> b.addEventListener("change", update));
-    update();
-  }
-  function getChecked(name){
-    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(b=>b.value);
-  }
-  function getRadio(name){
-    const el = document.querySelector(`input[name="${name}"]:checked`);
-    return el ? el.value : "";
-  }
-
-  function collectCharacter(){
-    const stats = {};
-    ATTRS.forEach(a=>{ stats[a] = document.getElementById(`attr-${a}`).value; });
-    const spent = attrInputs().reduce((sum,el)=> sum + (parseInt(el.value||1,10) - 1), 0);
-    return {
-      name: document.getElementById("charName").value.trim(),
-      concept: document.getElementById("charConcept").value.trim(),
-      archetype: getRadio("archetype"),
-      metatype: document.getElementById("metatype").value,
-      aptitude: getRadio("aptitude"),
-      stats, pointsOk: spent <= POOL,
-      skills: SKILLS.reduce((obj,s)=>{ const id=s.replace(/[^a-z0-9]/gi,""); obj[s]=parseInt(document.getElementById(`skill-${id}`).value||0,10); return obj; }, {}),
-      skillPointsOk: skillInputs().reduce((sum,el)=> sum + parseInt(el.value||0,10), 0) <= SKILL_POOL,
-      knowledgeSkill: document.getElementById("knowledgeSkill").value.trim(),
-      cues: document.getElementById("cuesText").value.trim(),
-      posQual: getChecked("posQual"),
-      negQual: getRadio("negQual"),
-      essenceCost: [...getChecked("posQual"), getRadio("negQual")].reduce((sum,t)=> sum + (ESSENCE_COST[t]||0), 0),
-      tradition: document.getElementById("traditionSelect").value,
-      spells: getChecked("spell"),
-      programs: getChecked("program"),
-      drone: document.getElementById("droneSelect").value,
-      questions: QUESTIONS.map(q=>({label:q.label, val: document.getElementById(q.id).value.trim()})),
-      weapon: document.getElementById("weaponSelect").value,
-      armor: document.getElementById("armorSelect").value,
-      gear: getChecked("gear"),
-      contacts: document.getElementById("contactsText").value.trim(),
-      studentEmail: document.getElementById("studentEmail").value.trim()
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs = parseFloat(el.dataset.fs || getComputedStyle(el).fontSize || 11), lh = Math.round(fs * 1.55);
+    const lined = el.classList.contains('lined');
+    const apply = () => {
+      el.style.fontSize = fs + 'px'; el.style.lineHeight = lh + 'px';
+      if(lined){ el.style.backgroundImage = `linear-gradient(to bottom, transparent ${lh-1}px, #cfcfcf ${lh-1}px, #cfcfcf ${lh}px)`; el.style.backgroundSize = `100% ${lh}px`; }
     };
-  }
-
-  function validate(c){
-    const missing = [];
-    if(!c.name) missing.push("Runner Name");
-    if(!c.concept) missing.push("Character Concept");
-    if(!c.archetype) missing.push("Archetype");
-    if(!c.metatype) missing.push("Metatype");
-    if(!c.aptitude) missing.push("Magic/Matrix Aptitude");
-    if(!c.pointsOk) missing.push("Attribute points (you've overspent your 12)");
-    if(!c.skillPointsOk) missing.push("Skill points (you've overspent your 10)");
-    if(!c.cues) missing.push("Cues");
-    if(c.posQual.length < 2) missing.push("2 Positive Qualities");
-    if(!c.negQual) missing.push("Negative Quality");
-    if(!c.weapon) missing.push("Primary Weapon");
-    if(!c.armor) missing.push("Armor");
-    return missing;
-  }
-
-  document.getElementById("generateBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){ status.textContent = "Still needed: " + missing.join(", "); return; }
-    status.textContent = "Compiling character sheet...";
-    buildPDF(c);
-    status.textContent = "Downloaded! Check your Downloads folder.";
+    apply(); let g = 0;
+    while(el.scrollHeight > el.clientHeight + 1 && fs > 6 && g++ < 50){ fs = +(fs - .5).toFixed(1); lh = Math.max(7, Math.round(fs * 1.4)); apply(); }
   });
-
-  document.getElementById("emailBtn").addEventListener("click", ()=>{
-    const c = collectCharacter();
-    const missing = validate(c);
-    const status = document.getElementById("formStatus");
-    if(missing.length){ status.textContent = "Still needed: " + missing.join(", "); return; }
-    const EMAIL_TO = "holliman@tarleton.edu";
-    const subject = encodeURIComponent(`Shadowrun: Anarchy Character: ${c.name}`);
-    const body = encodeURIComponent(buildSummaryText(c));
-    const cc = c.studentEmail ? `&cc=${encodeURIComponent(c.studentEmail)}` : "";
-    window.location.href = `mailto:${EMAIL_TO}?subject=${subject}&body=${body}${cc}`;
+}
+function scaleSheet(){
+  $$('#sheetWraps .sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet'); if(!sheet) return;
+    const sc = Math.min(1, wrap.clientWidth / 816);
+    sheet.style.transform = `scale(${sc})`;
+    wrap.style.height = (1056 * sc) + 'px';
   });
+}
 
-  function buildSummaryText(c){
-    return [
-      `SHADOWRUN: ANARCHY — CHARACTER SUMMARY`,
-      `Name: ${c.name}`,
-      `Concept: ${c.concept}`,
-      `Archetype: ${c.archetype}`,
-      `Metatype: ${c.metatype}`,
-      `Aptitude: ${c.aptitude}`,
-      ``,
-      `ATTRIBUTES`,
-      ...ATTRS.map(a=>`  ${a}: ${c.stats[a]}`),
-      ``,
-      `SKILLS`,
-      ...Object.entries(c.skills).filter(([k,v])=>v>0).map(([k,v])=>`  ${k}: ${v}`),
-      c.knowledgeSkill ? `Knowledge: ${c.knowledgeSkill}` : null,
-      ``,
-      `Cues: ${c.cues}`,
-      `Positive Qualities: ${c.posQual.join(" | ")}`,
-      `Negative Quality: ${c.negQual}`,
-      `Essence remaining: ${(6 - c.essenceCost).toFixed(1)} / 6.0`,
-      c.tradition ? `Tradition: ${c.tradition}` : null,
-      c.spells.length ? `Spells: ${c.spells.join(", ")}` : null,
-      c.programs.length ? `Programs: ${c.programs.join(", ")}` : null,
-      c.drone ? `Drone: ${c.drone}` : null,
-      ``,
-      ...c.questions.map(q=>`${q.label}\n  ${q.val || "—"}`),
-      ``,
-      `Weapon: ${c.weapon}`,
-      `Armor: ${c.armor}`,
-      `Gear: ${c.gear.join(", ") || "—"}`,
-      `Contacts: ${c.contacts || "—"}`,
-      ``,
-      `(Full PDF character sheet attached — remember to attach the downloaded PDF before sending.)`
-    ].filter(line => line !== null).join("\n");
-  }
-
-  function buildPDF(c){
+/* ---------- export ---------- */
+const LIBS = {
+  h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+};
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    if(document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.dataset.src = src;
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+function fileBase(){
+  const nm = (CFG.nameOf ? CFG.nameOf() : (S.name||'')).trim();
+  const n = (nm || CFG.id + '-character').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return n || CFG.id + '-character';
+}
+function buildExportSheets(){
+  const stage = $('#exportStage');
+  stage.innerHTML = sheetPages().join('');
+  const els = Array.from(stage.querySelectorAll('.sheet'));
+  els.forEach(el=>{ el.removeAttribute('id'); fitSheet(el); });
+  return els;
+}
+async function sheetCanvases(){
+  await loadScript(LIBS.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = buildExportSheets(); const out = [];
+  for(const el of els) out.push(await window.html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:1200}));
+  return out;
+}
+async function exportPDF(){
+  toast('Building your PDF…');
+  try{
+    await loadScript(LIBS.pdf);
+    const canvases = await sheetCanvases();
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit:"pt", format:"letter" });
-    const pageW = doc.internal.pageSize.getWidth();
-    let y = 50;
+    const doc = new jsPDF({unit:'pt', format:'letter', orientation:'portrait'});
+    canvases.forEach((c,i)=>{ if(i) doc.addPage('letter','portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 612, 792); });
+    doc.setProperties({title:`${(CFG.nameOf?CFG.nameOf():S.name) || CFG.title} — Character Sheet`});
+    doc.save(fileBase() + '-sheet.pdf');
+    toast('PDF downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the PDF here. Try Print → "Save as PDF" instead.', 5000); }
+}
+async function exportPNG(){
+  toast('Building your image…');
+  try{
+    const canvases = await sheetCanvases();
+    canvases.forEach((c,i)=> c.toBlob(b=>download(b, fileBase() + (canvases.length>1?`-sheet-p${i+1}`:'-sheet') + '.png'), 'image/png'));
+    toast(canvases.length>1 ? `${canvases.length} images downloaded.` : 'Image downloaded.');
+  }catch(e){ console.error(e); toast('Couldn\'t build the image here. Try Print instead.', 5000); }
+}
+function preparePrint(){
+  const els = buildExportSheets();
+  const pa = $('#printArea'); pa.innerHTML = '';
+  els.forEach(el=>pa.appendChild(el.cloneNode(true)));
+}
+function doPrint(){ preparePrint(); setTimeout(()=>window.print(), 60); }
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function saveJson(){
+  const data = {system:CFG.id, version:1, saved:new Date().toISOString(), character:S};
+  download(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}), fileBase() + '.json');
+  toast('Character file saved. Use "Load file" to keep editing later.');
+}
+function loadJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(data.system !== CFG.id || !data.character) throw new Error('wrong');
+      S = deepMerge(CFG.fresh(), data.character); S.step = CFG.steps.length - 1;
+      save(); render(); toast('Character loaded.');
+    }catch(e){ toast(`That file isn't a ${CFG.title} character from this site.`, 4500); }
+  };
+  rd.readAsText(file);
+}
+let toastT;
+function toast(m, ms=2600){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), ms); }
 
-    doc.setFillColor(11,18,16);
-    doc.rect(0,0,pageW,70,"F");
-    doc.setTextColor(255,255,255);
-    doc.setFont("courier","bold");
-    doc.setFontSize(20);
-    doc.text("SHADOWRUN: ANARCHY", pageW/2, 30, {align:"center"});
-    doc.setFontSize(10);
-    doc.setFont("courier","normal");
-    doc.text("RUNNER SHEET  ·  CNSL 5339/6339", pageW/2, 48, {align:"center"});
+/* ---------- dice ---------- */
+function animateRoll(faceId, n, done, fmt){
+  const face = document.getElementById(faceId);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const result = typeof n === 'function' ? n() : rollDie(n);
+  if(!face || reduce){ done(result); return; }
+  face.classList.add('rolling'); let t = 0;
+  const iv = setInterval(()=>{ face.textContent = typeof n === 'function' ? (fmt?fmt(n()):n()) : rollDie(n); if((t += 60) >= 540){ clearInterval(iv); face.classList.remove('rolling'); done(result); } }, 60);
+}
 
-    doc.setTextColor(20,20,20);
-    y = 95;
-    doc.setFontSize(14);
-    doc.setFont("helvetica","bold");
-    doc.text(c.name, 50, y);
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text(`${c.metatype} · ${c.archetype} · ${c.aptitude}`, pageW-50, y, {align:"right"});
-    y += 16;
-    doc.setFontSize(11);
-    doc.setFont("helvetica","italic");
-    doc.text(doc.splitTextToSize(c.concept, pageW-100), 50, y);
-    y += 26;
-
-    doc.setDrawColor(180,180,180);
-    doc.line(50,y,pageW-50,y);
-    y += 20;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("ATTRIBUTES", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    ATTRS.forEach(a=>{ doc.text(`${a}:`, 55, y); doc.text(String(c.stats[a]), 170, y); y += 15; });
-    y += 8;
-
-    const trainedSkills = Object.entries(c.skills).filter(([k,v])=>v>0);
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("SKILLS", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    if(trainedSkills.length){
-      let col = 0;
-      const startY = y;
-      trainedSkills.forEach(([k,v],i)=>{
-        const colX = 55 + (col * 250);
-        doc.text(`${k}: ${v}`, colX, y);
-        y += 14;
-        if((i+1) % 8 === 0){ col++; y = startY; }
-      });
-      y = startY + Math.min(trainedSkills.length, 8) * 14 + 6;
-    } else {
-      doc.text("—", 55, y); y += 14;
+/* ---------- events ---------- */
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if(!b || b.disabled || b.getAttribute('aria-disabled')==='true' && b.dataset.act!=='specToggle') return;
+    const act = b.dataset.act, arg = b.dataset.arg;
+    switch(act){
+      case 'goto': S.step = +arg; render(true); return;
+      case 'next': S.step++; render(true); return;
+      case 'back': S.step--; render(true); return;
+      case 'pdf': exportPDF(); return;
+      case 'png': exportPNG(); return;
+      case 'print': doPrint(); return;
+      case 'saveJson': saveJson(); return;
+      case 'loadJson': $('#loadFile').click(); return;
+      case 'reset':
+        if(confirm('Start over? This clears your current character from this browser. (Save a file first if you want to keep it.)')){ S = CFG.fresh(); render(true); toast('Fresh sheet loaded.'); }
+        return;
+      case 'rollTable': {
+        const tbl = CFG.tables[tableKey(arg)];
+        animateRoll('face-' + arg.replace(/\./g,'-'), tbl.length, r=>{ setPath(arg, r-1); render(); });
+        return;
+      }
+      case 'rollAll': {
+        const paths = arg.split(',');
+        let pending = paths.length;
+        paths.forEach(p=>{ const tbl = CFG.tables[tableKey(p)]; animateRoll('face-' + p.replace(/\./g,'-'), tbl.length, r=>{ setPath(p, r-1); if(--pending===0) render(); }); });
+        return;
+      }
     }
-    if(c.knowledgeSkill){
-      doc.text(doc.splitTextToSize("Knowledge: " + c.knowledgeSkill, pageW-110), 55, y); y += 15;
+    if(CFG.acts && CFG.acts[act]){ const r = CFG.acts[act](arg, b); if(r !== false) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if((e.key==='Enter' || e.key===' ') && el.dataset && el.dataset.act && el.tagName!=='BUTTON'){ e.preventDefault(); el.click(); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if(el.dataset.field){
+      setPath(el.dataset.field, el.value);
+      const c = document.querySelector(`[data-count="${el.dataset.field}"]`);
+      if(c) c.textContent = `${el.value.length} / ${el.maxLength}`;
+      if(CFG.onField) CFG.onField(el.dataset.field, el.value);
+      refreshLight();
     }
-    y += 8;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("CUES", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    let lines = doc.splitTextToSize(c.cues, pageW-110);
-    doc.text(lines, 55, y); y += 14*lines.length + 10;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("QUALITIES", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    doc.text("Positive: " + c.posQual.join(", "), 55, y); y += 15;
-    doc.text("Negative: " + c.negQual, 55, y); y += 15;
-    doc.text(`Essence remaining: ${(6 - c.essenceCost).toFixed(1)} / 6.0`, 55, y); y += 24;
-
-    if(c.tradition || c.spells.length){
-      doc.setFont("helvetica","bold"); doc.setFontSize(12);
-      doc.text("MAGIC", 50, y); y += 16;
-      doc.setFont("helvetica","normal"); doc.setFontSize(10);
-      if(c.tradition){ doc.text(doc.splitTextToSize("Tradition: " + c.tradition, pageW-110), 55, y); y += 15; }
-      if(c.spells.length){ doc.text(doc.splitTextToSize("Spells: " + c.spells.join(", "), pageW-110), 55, y); y += 15; }
-      y += 9;
+    if(el.dataset.num){
+      const min = el.min!=='' ? +el.min : -Infinity, max = el.max!=='' ? +el.max : Infinity;
+      const v = el.value === '' ? null : clamp(parseInt(el.value,10) || 0, min, max);
+      setPath(el.dataset.num, v);
+      if(CFG.onNum) CFG.onNum(el.dataset.num, v);
+      refreshLight();
     }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if(el.dataset.pick){ setPath(el.dataset.pick, el.value === '' ? null : (isNaN(+el.value) ? el.value : +el.value)); render(); return; }
+    if(el.dataset.sel){ setPath(el.dataset.sel, el.value === '' ? null : el.value); render(); return; }
+    if(el.dataset.check){ setPath(el.dataset.check, el.checked); if(CFG.onCheck) CFG.onCheck(el.dataset.check, el.checked); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.toggle){ const [path, id] = [el.dataset.toggle, el.dataset.id]; const arr = getPath(path) || []; setPath(path, el.checked ? [...new Set([...arr, id])] : arr.filter(x=>x!==id)); el.dataset.rerender ? render() : refreshLight(); return; }
+    if(el.dataset.num || el.dataset.rerender){ softRender(); return; }
+    if(el.id === 'loadFile' && el.files[0]){ loadJson(el.files[0]); el.value = ''; }
+  });
+}
+function tableKey(path){ return CFG.tableKey ? CFG.tableKey(path) : path; }
 
-    if(c.programs.length){
-      doc.setFont("helvetica","bold"); doc.setFontSize(12);
-      doc.text("MATRIX PROGRAMS", 50, y); y += 16;
-      doc.setFont("helvetica","normal"); doc.setFontSize(10);
-      doc.text(doc.splitTextToSize(c.programs.join(", "), pageW-110), 55, y); y += 24;
-    }
-
-    if(c.drone){
-      doc.setFont("helvetica","bold"); doc.setFontSize(12);
-      doc.text("DRONE", 50, y); y += 16;
-      doc.setFont("helvetica","normal"); doc.setFontSize(10);
-      doc.text(doc.splitTextToSize(c.drone, pageW-110), 55, y); y += 24;
-    }
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("LOADOUT", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    doc.text(doc.splitTextToSize("Weapon: " + c.weapon, pageW-110), 55, y); y += 15;
-    doc.text(doc.splitTextToSize("Armor: " + c.armor, pageW-110), 55, y); y += 15;
-    doc.text(doc.splitTextToSize("Gear: " + (c.gear.join(", ") || "—"), pageW-110), 55, y); y += 24;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("CONTACTS", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10);
-    lines = doc.splitTextToSize(c.contacts || "—", pageW-110);
-    doc.text(lines, 55, y); y += 14*lines.length + 14;
-
-    doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text("BACKGROUND", 50, y); y += 16;
-    doc.setFont("helvetica","normal"); doc.setFontSize(9);
-    c.questions.forEach(q=>{
-      if(y > 700){ doc.addPage(); y = 50; }
-      doc.setFont("helvetica","bold");
-      doc.text(doc.splitTextToSize(q.label, pageW-110), 55, y);
-      y += 13;
-      doc.setFont("helvetica","normal");
-      const a = doc.splitTextToSize(q.val || "—", pageW-110);
-      doc.text(a, 55, y);
-      y += 13*a.length + 8;
-    });
-
-    doc.setFontSize(8);
-    doc.setTextColor(140,140,140);
-    doc.text("Generated for Therapeutic Applications of TTRPGs — Tarleton State University", pageW/2, 780, {align:"center"});
-
-    const fileName = c.name.replace(/[^a-z0-9]/gi,"_") || "runner";
-    doc.save(`${fileName}_ShadowrunAnarchy.pdf`);
-  }
 </script>
+<script>
+/* ============ SHADOWRUN: ANARCHY 2.0 — costs & caps summarized for class use ============ */
+const LEVELS = [
+  {id:'ganger', n:'Ganger', budget:300000, cap:4, maxed:0, d:'Street-level toughs just starting to run.'},
+  {id:'runner', n:'Runner', budget:375000, cap:5, maxed:1, d:'Professional shadowrunners. The default level of play.'},
+  {id:'prime', n:'Prime Runner', budget:450000, cap:6, maxed:2, d:'Seasoned pros with serious reputations.'}
+];
+const ATTRS = [
+  {id:'str', n:'Strength', d:'Muscle power, health, and physical toughness. Sets your physical wound thresholds.'},
+  {id:'agi', n:'Agility', d:'Coordination, balance, and reaction time.'},
+  {id:'wil', n:'Willpower', d:'Mental toughness, intuition, and grit. Sets your mental wound thresholds.'},
+  {id:'log', n:'Logic', d:'Memory, reasoning, and technical aptitude.'},
+  {id:'cha', n:'Charisma', d:'Presence, persuasiveness, and social savvy.'}
+];
+const METATYPES = [
+  {id:'human', n:'Human', max:{str:4, agi:4, wil:4, log:4, cha:4}, edge:4, vision:'Normal', d:'Balanced and adaptable — the only metatype that starts with 4 Edge.'},
+  {id:'elf', n:'Elf', max:{str:4, agi:4, wil:4, log:4, cha:5}, edge:3, vision:'Low-light', d:'Graceful and striking, with a higher Charisma maximum.'},
+  {id:'dwarf', n:'Dwarf', max:{str:4, agi:4, wil:5, log:4, cha:4}, edge:3, vision:'Thermographic', d:'Stubborn and hardy, with a higher Willpower maximum.'},
+  {id:'ork', n:'Ork', max:{str:5, agi:4, wil:4, log:4, cha:4}, edge:3, vision:'Low-light', d:'Big, tough, and underestimated, with a higher Strength maximum.'},
+  {id:'troll', n:'Troll', max:{str:6, agi:4, wil:4, log:4, cha:4}, edge:3, vision:'Thermographic', d:'Huge and terrifying, with a much higher Strength maximum.'}
+];
+const SKILLS = [
+  {id:'athletics', n:'Athletics', a:'str', g:'General', specs:['Running','Climbing','Ranged Defense']},
+  {id:'perception', n:'Perception', a:'log', g:'General', specs:['Physical Perception','Social Perception','Astral Perception']},
+  {id:'piloting', n:'Piloting', a:'agi', g:'General', specs:['Cars','Bikes','Ground Drones','Flying Drones']},
+  {id:'stealth', n:'Stealth', a:'agi', g:'General', specs:['Physical Stealth','Matrix Stealth','Lockpicking']},
+  {id:'survival', n:'Survival', a:'wil', g:'General', specs:['Composure','Wilderness Survival','Navigation','First Aid']},
+  {id:'close', n:'Close Combat', a:'agi', g:'Fighting', specs:['Blades','Unarmed','Blunt Weapons','Defense']},
+  {id:'ranged', n:'Ranged Weapons', a:'agi', g:'Fighting', specs:['Pistols','Rifles','SMGs','Heavy Weapons','Thrown Weapons']},
+  {id:'cracking', n:'Cracking', a:'log', g:'Technical', specs:['Backdoor','Brute Force','Cybercombat','Electronic Warfare']},
+  {id:'electronics', n:'Electronics', a:'log', g:'Technical', specs:['Personal Devices','Matrix Search','Matrix Perception','Matrix Protection']},
+  {id:'engineering', n:'Engineering', a:'log', g:'Technical', specs:['Cybernetics','Drones','Vehicles','Explosives']},
+  {id:'influence', n:'Influence', a:'cha', g:'Social', specs:['Bluff','Intimidation','Negotiation','Impersonation','Etiquette']},
+  {id:'network', n:'Network', a:'cha', g:'Social', specs:['Corporate','Criminal','Street','Government','Media']},
+  {id:'conjuring', n:'Conjuring', a:'log', g:'Awakened only', awk:true, specs:['Banishing','Earth Spirits','Fire Spirits','Beast Spirits']},
+  {id:'sorcery', n:'Sorcery', a:'wil', g:'Awakened only', awk:true, specs:['Combat Spells','Detection Spells','Health Spells','Manipulation Spells','Counterspelling']}
+];
+const AMP_TYPES = ['Cyberware','Bioware','Magic','Adept power','Signature gear','Cyberdeck','Vehicle / drone','Contact'];
+const COST = {attr:10000, attrMax:20000, skillLow:2500, skillHigh:5000, spec:2500, know:2500, ampPerRating:5000, spell:5000, gear:2500, special:5000, armor:2500};
+const ny = n => '¥' + Math.round(n).toLocaleString();
 
+/* ============ state & derived ============ */
+function fresh(){
+  return {step:0, concept:'', level:null, meta:null, awakened:false,
+    keywords:['','','','',''], dispositions:['','','',''], cues:['','','',''],
+    attrs:{str:0, agi:0, wil:0, log:0, cha:0}, skills:Object.fromEntries(SKILLS.map(s=>[s.id,0])), specs:[], know:[],
+    amps:[], spells:[], weapons:[], armor:0, gear:[], name:'', street:'', pronouns:'', look:''};
+}
+const lvl = () => LEVELS.find(l=>l.id===S.level) || null;
+const meta = () => METATYPES.find(m=>m.id===S.meta) || null;
+function attrCost(id){ const m = meta(); const v = S.attrs[id]||0; let c = 0; for(let i=1;i<=v;i++) c += (m && i===m.max[id]) ? COST.attrMax : COST.attr; return c; }
+function skillCost(v){ return v<=5 ? v*COST.skillLow : 5*COST.skillLow + (v-5)*COST.skillHigh; }
+function costs(){
+  const a = ATTRS.reduce((t,x)=>t+attrCost(x.id),0);
+  const s = SKILLS.reduce((t,x)=>t+skillCost(S.skills[x.id]||0),0) + S.specs.length*COST.spec + S.know.filter(k=>k.trim()).length*COST.know;
+  const amps = S.amps.reduce((t,x)=>t+(+x.rating||0)*COST.ampPerRating,0);
+  const spells = S.spells.filter(x=>x.n.trim()).length*COST.spell;
+  const gear = S.weapons.reduce((t,w)=>t+(w.special?COST.special:COST.gear),0) + S.gear.filter(g=>g.trim()).length*COST.gear + (S.armor||0)*COST.armor;
+  return {a, s, amps, spells, gear, total:a+s+amps+spells+gear};
+}
+const maxedCount = () => meta() ? ATTRS.filter(x=>S.attrs[x.id]===meta().max[x.id]).length : 0;
+const essence = () => Math.max(0, 6 - S.amps.filter(a=>a.type==='Cyberware'||a.type==='Bioware').reduce((t,a)=>t+(+a.ess||0),0));
+const armorLvl = () => Math.min(5, S.armor||0);
+function thresholds(){ const st = S.attrs.str||0, w = S.attrs.wil||0, ar = armorLvl(); return {phys:[st, st+3, st+6], physA:[st+ar, st+ar+3, st+ar+6], ment:[w, w+3, w+6]}; }
+function issues(){
+  const out = []; const L = lvl(), m = meta(); if(!L || !m) return out;
+  const c = costs();
+  if(c.total > L.budget) out.push({t:'err', m:`You're over budget by ${ny(c.total - L.budget)}.`});
+  if(maxedCount() > L.maxed) out.push({t:'err', m:`At ${L.n} level only ${L.maxed} attribute${L.maxed===1?'':'s'} may start at your metatype maximum (you have ${maxedCount()}).`});
+  SKILLS.forEach(s=>{ if((S.skills[s.id]||0) > L.cap) out.push({t:'err', m:`${s.n} is above the ${L.n} skill cap of ${L.cap}.`}); if(s.awk && S.skills[s.id] && !S.awakened) out.push({t:'err', m:`${s.n} is for Awakened characters only.`}); });
+  return out;
+}
+function budgetBar(){
+  const L = lvl(); if(!L) return '';
+  const c = costs(), left = L.budget - c.total, pct = Math.min(100, c.total / L.budget * 100);
+  return `<div class="budget"><span>NUYEN</span><b class="${left<0?'over':''}">${ny(left)}</b><span class="note">left of ${ny(L.budget)}</span><span class="bar"><i class="${left<0?'over':''}" style="width:${pct}%"></i></span></div>`;
+}
+
+/* ============ steps ============ */
+const listInputs = (key, n, ph) => S[key].map((v,i)=>`<input type="text" data-field="${key}.${i}" maxlength="50" value="${esc(v)}" placeholder="${esc(ph[i]||'')}" aria-label="${key} ${i+1}" style="margin-bottom:6px">`).join('');
+const STEPS = [
+  {id:'level', label:'Concept & Level', status:()=> (S.level && S.concept.trim()) ? 'done' : (S.level||S.concept.trim() ? 'warn' : 'todo'), render:()=> UI.head('Concept & level of play', 'Who is your runner, and what do they do on the team? Then pick the level of play your GM is running — it sets your nuyen budget and your caps.') +
+    UI.text('concept', 'CONCEPT', {max:90, ph:'e.g. Burned-out corporate decker who knows where the bodies are buried'}) + `
+    <div class="choice-grid" style="margin-top:1rem">${LEVELS.map(l=>`<button class="choice ${S.level===l.id?'sel':''}" data-act="level" data-arg="${l.id}"><span class="ttl">${l.n}</span><span class="body">${l.d}</span><span class="chips"><span class="chip c">${ny(l.budget)}</span><span class="chip a">Skill cap ${l.cap}</span><span class="chip p">${l.maxed} maxed attribute${l.maxed===1?'':'s'}</span></span></button>`).join('')}</div>
+    <p class="note" style="margin-top:1rem">Everything is bought with nuyen: attributes, skills, specializations, Shadow Amps, spells, and gear. Every runner also starts with a commlink and a fake SIN for free.</p>`},
+
+  {id:'meta', label:'Metatype', status:()=> S.meta ? 'done' : 'todo', render:()=> UI.head('Choose your metatype', 'Your metatype sets your attribute maximums and starting Edge.') + `
+    <div class="choice-grid">${METATYPES.map(m=>`<button class="choice ${S.meta===m.id?'sel':''}" data-act="meta" data-arg="${m.id}"><span class="ttl">${m.n}</span><span class="body">${m.d}</span>
+      <span class="chips"><span class="chip a">Edge ${m.edge}</span><span class="chip">Vision: ${m.vision}</span>${ATTRS.map(a=>`<span class="chip ${m.max[a.id]>4?'c':''}">${a.id.toUpperCase()} max ${m.max[a.id]}</span>`).join('')}</span></button>`).join('')}</div>`},
+
+  {id:'kdc', label:'Keywords & Cues', status:()=>{ const k = S.keywords.filter(x=>x.trim()).length, d = S.dispositions.filter(x=>x.trim()).length, c = S.cues.filter(x=>x.trim()).length; return (k===5 && d===4 && c===4) ? 'done' : (k+d+c ? 'warn' : 'todo'); }, render:()=> UI.head('Keywords, dispositions & cues', '<b>Keywords</b> (5) describe who you are and double as what you know. <b>Dispositions</b> (4) are your personality, drives, and vices. <b>Cues</b> (4) are things you say under pressure. Making some of them flaws is how you earn Edge.') + `
+    <div class="grid2">
+      <div><label class="fl">KEYWORDS (5)</label>${listInputs('keywords', 5, ['Metatype or status, e.g. Ork from the Barrens','Origin, e.g. Ex-Renraku wage slave','Role, e.g. Decker','Lifestyle, e.g. Squatter','Wildcard, e.g. Former pro gamer'])}</div>
+      <div><label class="fl">DISPOSITIONS (4)</label>${listInputs('dispositions', 4, ['e.g. Never leaves a teammate behind','e.g. Can\'t resist a puzzle','e.g. Hates corporate security','e.g. Gambles away every payday'])}
+        <label class="fl">CUES (4)</label>${listInputs('cues', 4, ['e.g. "Trust the data, not the Johnson."','e.g. "I\'m in."','e.g. "Nobody gets geeked today."','e.g. "Wiz."'])}</div>
+    </div>`},
+
+  {id:'attrs', label:'Attributes', status:()=>{ if(!meta() || !lvl()) return 'todo'; if(issues().some(i=>/attribute/.test(i.m))) return 'warn'; return ATTRS.some(a=>S.attrs[a.id]>0) ? 'done' : 'todo'; }, render:()=>{
+    const m = meta(), L = lvl();
+    if(!m || !L) return UI.head('Attributes') + UI.needs('Choose a level of play and a metatype first.', !L ? 'level' : 'meta');
+    return UI.head('Buy attributes', `Attributes start at 0. Each point costs <b>${ny(COST.attr)}</b>, but the point that reaches your metatype maximum costs <b>${ny(COST.attrMax)}</b>. For humans, 2 is average and 4 is exceptional. At ${L.n} level, <b>${L.maxed}</b> attribute${L.maxed===1?'':'s'} may start at maximum.`) + budgetBar() + UI.msgs(issues().filter(i=>/attribute|budget/.test(i.m))) + `
+    <div class="rows">${ATTRS.map(a=>{ const v = S.attrs[a.id], mx = m.max[a.id]; return `<div class="row"><div><div class="nm">${a.n} <small>max ${mx}</small></div><div class="ds">${a.d}</div><div class="rollhint">Spent: ${ny(attrCost(a.id))}${v<mx?` · next point ${ny(v+1===mx?COST.attrMax:COST.attr)}`:''}</div></div>
+      <div class="grade"><b>${v}</b><span>dice</span></div>${UI.stepper('attr', a.id, v, v>0, v<mx, a.n)}</div>`; }).join('')}</div>`;
+  }},
+
+  {id:'skills', label:'Skills', status:()=>{ if(!lvl()) return 'todo'; if(issues().some(i=>/skill|Awakened/.test(i.m))) return 'warn'; return SKILLS.some(s=>S.skills[s.id]>0) ? 'done' : 'todo'; }, render:()=>{
+    const L = lvl(); if(!L) return UI.head('Skills') + UI.needs('Choose a level of play first.', 'level');
+    const groups = [...new Set(SKILLS.map(s=>s.g))];
+    return UI.head('Buy skills', `Skills cost <b>${ny(COST.skillLow)}</b> per rank up to 5, then <b>${ny(COST.skillHigh)}</b> per rank. Your cap at ${L.n} level is <b>${L.cap}</b>. You roll attribute + skill dice. Every runner should consider Athletics, Stealth, Perception, Influence, and Network.`) + budgetBar() + UI.msgs(issues().filter(i=>/skill|Awakened|budget/.test(i.m))) + `
+    <div class="inline-actions"><label class="tile ${S.awakened?'sel':''}"><input type="checkbox" data-check="awakened" data-rerender="1" ${S.awakened?'checked':''} style="width:auto"> My runner is Awakened (magic user)</label><span class="note">Buy your magical tradition or adept abilities as a Magic or Adept power Shadow Amp.</span></div>
+    ${groups.map(g=>`<div class="group-h">${g}</div><div class="rows">${SKILLS.filter(s=>s.g===g).map(s=>{ const v = S.skills[s.id], locked = s.awk && !S.awakened; const pool = (S.attrs[s.a]||0) + v; return `<div class="sr-skill ${locked?'lockd':''}"><div><div class="nm" style="font-weight:700">${s.n} <small style="color:var(--muted); font-family:var(--font-mono)">${s.a.toUpperCase()}</small></div><div class="rollhint">Cost ${ny(skillCost(v))}</div></div>
+      <div class="pool"><span class="big">${pool}</span><span class="of">dice</span></div><div class="grade"><b>${v}</b><span>rank</span></div>${UI.stepper('skill', s.id, v, v>0, !locked && v<Math.min(8, L.cap), s.n)}</div>`; }).join('')}</div>`).join('')}
+    <h4>Specializations (+2 dice · ${ny(COST.spec)} each)</h4>
+    <div class="grid2"><div><label class="fl" for="spS">SKILL</label><select id="spS">${SKILLS.map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}</select></div><div><label class="fl" for="spN">SPECIALIZATION</label><input type="text" id="spN" list="specList" maxlength="30" placeholder="Pick or type"><datalist id="specList">${SKILLS.flatMap(s=>s.specs).map(x=>`<option>${x}</option>`).join('')}</datalist></div></div>
+    <div class="inline-actions"><button class="btn small" data-act="addSpec">+ Add specialization</button>${S.specs.map((sp,i)=>`<span class="chip c">${esc(SKILLS.find(s=>s.id===sp.skill).n)}: ${esc(sp.name)} <button class="btn small ghost" style="padding:0 .3rem" data-act="delSpec" data-arg="${i}" aria-label="Remove">✕</button></span>`).join('')}</div>
+    <h4>Knowledge skills (${ny(COST.know)} each)</h4><p class="note" style="margin-top:-.4rem">Your keywords already count as knowledge. Buy extra ones for deeper expertise.</p>
+    <div class="list-edit">${S.know.map((k,i)=>`<div class="li"><input type="text" data-field="know.${i}" maxlength="40" value="${esc(k)}" placeholder="e.g. Seattle gangs" aria-label="Knowledge skill"><button class="btn small ghost" data-act="del" data-arg="know:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="know">+ Add knowledge skill</button></div>`;
+  }},
+
+  {id:'amps', label:'Shadow Amps', status:()=> S.amps.length || S.spells.length ? (S.amps.every(a=>a.name.trim() && +a.rating>0) ? 'done' : 'warn') : 'todo', render:()=> UI.head('Shadow Amps & spells', `Shadow Amps are what make your runner special: cyberware, bioware, magic, adept powers, signature gear, cyberdecks, vehicles and drones, and named contacts. Each costs <b>${ny(COST.ampPerRating)} per rating point</b>; build it from the effects in your rulebook. Spells cost <b>${ny(COST.spell)}</b> each.`) + budgetBar() + `
+    <div class="list-edit">${S.amps.map((a,i)=>`<div class="amprow">
+      <input type="text" data-field="amps.${i}.name" maxlength="40" value="${esc(a.name)}" placeholder="Name, e.g. Wired reflexes" aria-label="Amp name">
+      <select data-sel="amps.${i}.type" aria-label="Amp type">${AMP_TYPES.map(t=>`<option ${a.type===t?'selected':''}>${t}</option>`).join('')}</select>
+      <input type="number" min="1" max="10" data-num="amps.${i}.rating" value="${a.rating||''}" placeholder="rating" aria-label="Rating">
+      <input type="number" min="0" max="6" step="0.1" data-numf="amps.${i}.ess" value="${a.ess||''}" placeholder="essence" aria-label="Essence cost" ${a.type==='Cyberware'||a.type==='Bioware'?'':'disabled'}>
+      <span class="cost">${ny((+a.rating||0)*COST.ampPerRating)} <button class="btn small ghost" data-act="del" data-arg="amps:${i}" aria-label="Remove">✕</button></span>
+      <textarea data-field="amps.${i}.fx" maxlength="200" placeholder="Effects (from your rulebook), e.g. +1 RR on Close Combat; initiative boost" aria-label="Effects">${esc(a.fx)}</textarea></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="amps">+ Add Shadow Amp</button><span class="note">Essence: <b>${essence().toFixed(1)}</b> / 6 (cyberware and bioware reduce it)</span></div>
+    ${S.awakened ? `<h4>Spells</h4><div class="list-edit">${S.spells.map((sp,i)=>`<div class="li three"><input type="text" data-field="spells.${i}.n" maxlength="40" value="${esc(sp.n)}" placeholder="Spell name" aria-label="Spell"><input type="text" data-field="spells.${i}.fx" maxlength="80" value="${esc(sp.fx)}" placeholder="What it does" aria-label="Spell effect"><button class="btn small ghost" data-act="del" data-arg="spells:${i}" aria-label="Remove">✕</button></div>`).join('')}</div><div class="inline-actions"><button class="btn small" data-act="add" data-arg="spells">+ Add spell</button></div>` : '<p class="note">Spells are available once you mark your runner as Awakened in the Skills step.</p>'}`},
+
+  {id:'gear', label:'Weapons & Gear', status:()=> (S.weapons.length || S.gear.some(g=>g.trim()) || S.armor) ? 'done' : 'todo', render:()=> UI.head('Weapons, armor & gear', `Standard weapons and gear cost <b>${ny(COST.gear)}</b>; specialist weapons <b>${ny(COST.special)}</b>; armor <b>${ny(COST.armor)}</b> per point (max 5). You already have a commlink and a fake SIN.`) + budgetBar() + `
+    <h4>Weapons</h4><div class="list-edit">${S.weapons.map((w,i)=>`<div class="li four"><input type="text" data-field="weapons.${i}.n" maxlength="40" value="${esc(w.n)}" placeholder="e.g. Ares Predator" aria-label="Weapon"><input type="text" data-field="weapons.${i}.dmg" maxlength="30" value="${esc(w.dmg)}" placeholder="Damage / range" aria-label="Damage"><label class="tile ${w.special?'sel':''}" style="font-size:.85rem"><input type="checkbox" data-check="weapons.${i}.special" data-rerender="1" ${w.special?'checked':''} style="width:auto"> Specialist</label><button class="btn small ghost" data-act="del" data-arg="weapons:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="weapons">+ Add weapon</button></div>
+    <h4>Armor</h4><div class="row"><div><div class="nm">Armor level</div><div class="ds">Adds to your physical wound thresholds. ${ny(COST.armor)} per point.</div></div><div class="grade"><b>${S.armor||0}</b><span>${ny((S.armor||0)*COST.armor)}</span></div>${UI.stepper('armor', 'a', S.armor, (S.armor||0)>0, (S.armor||0)<5, 'armor')}</div>
+    <h4>Other gear</h4><div class="list-edit">${S.gear.map((g,i)=>`<div class="li"><input type="text" data-field="gear.${i}" maxlength="50" value="${esc(g)}" placeholder="e.g. Medkit, grapple gun, fake license" aria-label="Gear"><button class="btn small ghost" data-act="del" data-arg="gear:${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="inline-actions"><button class="btn small" data-act="add" data-arg="gear">+ Add gear</button></div>`},
+
+  {id:'identity', label:'Name & Look', status:()=> (S.name.trim()||S.street.trim()) ? 'done' : 'todo', render:()=>{ const t = thresholds(); const m = meta();
+    return UI.head('Street name & look', 'Last details. Your wound thresholds are below: damage at or above a threshold inflicts that wound level.') + `
+    <div class="grid2">${UI.text('street','STREET NAME',{max:30, ph:'e.g. Glitch'})}${UI.text('name','LEGAL NAME (if anyone still uses it)',{max:40})}${UI.text('pronouns','PRONOUNS',{max:20})}</div>
+    ${UI.text('look','LOOK', {area:true, max:200, rows:3, ph:'e.g. Chrome datajack behind the left ear, oversized jacket covered in patches'})}
+    <div class="stats"><div class="stat"><div class="t">Physical (no armor)</div><div class="math">Light ${t.phys[0]} · Severe ${t.phys[1]} · Incap. ${t.phys[2]}</div></div>
+      <div class="stat"><div class="t">Physical (armor ${armorLvl()})</div><div class="math">Light ${t.physA[0]} · Severe ${t.physA[1]} · Incap. ${t.physA[2]}</div></div>
+      <div class="stat"><div class="t">Mental</div><div class="math">Light ${t.ment[0]} · Severe ${t.ment[1]} · Incap. ${t.ment[2]}</div></div>
+      <div class="stat"><div class="t">Edge · Essence</div><div class="n" style="font-size:2rem">${m?m.edge:'–'} · ${essence().toFixed(1)}</div></div></div>`; }},
+
+  {id:'review', label:'Sheet & Export'}
+];
+
+/* ============ actions ============ */
+const acts = {
+  level(l){ S.level = l; }, meta(m){ S.meta = m; ATTRS.forEach(a=>{ if(S.attrs[a.id] > meta().max[a.id]) S.attrs[a.id] = meta().max[a.id]; }); },
+  'attr+'(id){ S.attrs[id]++; }, 'attr-'(id){ S.attrs[id] = Math.max(0, S.attrs[id]-1); },
+  'skill+'(id){ S.skills[id]++; }, 'skill-'(id){ S.skills[id] = Math.max(0, S.skills[id]-1); },
+  'armor+'(){ S.armor = Math.min(5, (S.armor||0)+1); }, 'armor-'(){ S.armor = Math.max(0, (S.armor||0)-1); },
+  addSpec(){ const sk = $('#spS').value, n = $('#spN').value.trim(); if(!n){ toast('Type or pick a specialization first.'); return false; } S.specs.push({skill:sk, name:n}); },
+  delSpec(i){ S.specs.splice(+i,1); },
+  add(key){ S[key].push(({know:'', gear:'', amps:{name:'', type:'Cyberware', rating:1, ess:'', fx:''}, spells:{n:'', fx:''}, weapons:{n:'', dmg:'', special:false}})[key]); },
+  del(a){ const [key, i] = a.split(':'); S[key].splice(+i,1); }
+};
+document.addEventListener('change', e=>{ const el = e.target; if(el.dataset && el.dataset.numf){ setPath(el.dataset.numf, el.value===''?'':Math.max(0, Math.min(6, parseFloat(el.value)||0))); softRender(); } });
+
+/* ============ dossier ============ */
+function dossier(){
+  const L = lvl(); const c = costs();
+  return `<span class="who">${esc(S.street.trim() || S.name.trim() || 'unregistered_runner')}</span>
+    <span><span class="k">META</span> <span class="v">${meta()?meta().n:'—'}</span></span>
+    <span><span class="k">LEVEL</span> <span class="v">${L?L.n:'—'}</span></span>
+    <span class="sep"></span>
+    ${ATTRS.map(a=>`<span><span class="k">${a.id.toUpperCase()}</span> <span class="v">${S.attrs[a.id]}</span></span>`).join('')}
+    ${L ? `<span><span class="k">¥ LEFT</span> <span class="v" style="${L.budget-c.total<0?'color:var(--accent2)':''}">${ny(L.budget - c.total)}</span></span>` : ''}`;
+}
+
+/* ============ sheet ============ */
+function sheet(){
+  const m = meta(), L = lvl(), t = thresholds(), c = costs();
+  const li = arr => arr.map(x=>`<div class="li">${esc(x)}</div>`).join('');
+  const pad = (arr, n) => arr.concat(Array(Math.max(0, n-arr.length)).fill(''));
+  const dmgRow = (lbl, th) => `<tr><td class="b">${lbl}</td><td class="c">${th[0]}+</td><td><span class="boxes"><i></i><i></i></span></td><td class="c">${th[1]}+</td><td><span class="boxes"><i></i></span></td><td class="c">${th[2]}+</td><td><span class="boxes"><i></i></span></td></tr>`;
+  const skills = SKILLS.filter(s=>S.skills[s.id]>0 || S.specs.some(sp=>sp.skill===s.id));
+  const ampsTxt = S.amps.filter(a=>a.name.trim()).map(a=>`${a.name.trim()} [${a.type}, R${a.rating}${a.ess?`, Ess ${a.ess}`:''}]${a.fx.trim()?' — '+a.fx.trim():''}`);
+  return `<div class="sheet ssheet"><div class="sh">
+    <div class="top"><div class="t">SHADOWRUN <span>// ANARCHY</span></div><div class="s">RUNNER SHEET · 2.0</div></div>
+    <div class="id">
+      <div><div class="lbl">STREET NAME</div><div class="f one">${esc(S.street)}</div></div>
+      <div><div class="lbl">NAME</div><div class="f one">${esc(S.name)}</div></div>
+      <div><div class="lbl">METATYPE · VISION</div><div class="f one">${m?m.n+' · '+m.vision:''}</div></div>
+      <div><div class="lbl">LEVEL OF PLAY</div><div class="f one">${L?L.n:''}${S.awakened?' · Awakened':''}</div></div>
+      <div class="w2"><div class="lbl">CONCEPT</div><div class="f one">${esc(S.concept)}</div></div>
+      <div class="w2"><div class="lbl">LOOK</div><div class="f one">${esc(S.look)}</div></div>
+    </div>
+    <div class="kdc">
+      <div><h6>KEYWORDS</h6>${li(pad(S.keywords.filter(x=>x.trim()),5))}</div>
+      <div><h6>DISPOSITIONS</h6>${li(pad(S.dispositions.filter(x=>x.trim()),4))}</div>
+      <div><h6>CUES</h6>${li(pad(S.cues.filter(x=>x.trim()),4))}</div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="blk"><h6>ATTRIBUTES</h6><div class="attrs">${ATTRS.map(a=>`<div class="at"><div class="n">${a.n.toUpperCase()}</div><div class="v">${S.attrs[a.id]}</div><div class="m">max ${m?m.max[a.id]:''}</div></div>`).join('')}</div></div>
+        <div class="blk"><div class="ed"><span>EDGE <b>${m?m.edge:''}</b></span><span class="boxes">${'<i></i>'.repeat(m?m.edge+1:4)}</span><span>ESSENCE <b>${essence().toFixed(1)}</b></span><span>ARMOR <b>${armorLvl()}</b></span></div></div>
+        <div class="blk"><h6>WOUNDS <span>LIGHT · SEVERE · INCAPACITATED</span></h6><table>
+          ${dmgRow('Physical', t.phys)}${dmgRow('w/ armor', t.physA)}${dmgRow('Mental', t.ment)}</table></div>
+        <div class="blk"><h6>WEAPONS</h6><table><tr><th>Weapon</th><th>Damage / range</th><th>Type</th></tr>
+          ${pad(S.weapons.filter(w=>w.n.trim()),4).map(w=>`<tr><td class="b">${esc(w?w.n:'')}</td><td>${esc(w?w.dmg:'')}</td><td>${w?(w.special?'Specialist':'Standard'):''}</td></tr>`).join('')}</table></div>
+        <div class="blk" style="flex:1"><h6>GEAR</h6>${li(['Commlink','Fake SIN', ...S.gear.filter(g=>g.trim())])}</div>
+        <div class="blk"><h6>NUYEN SPENT <span>${L?ny(c.total)+' / '+ny(L.budget):''}</span></h6><div class="li">Attributes ${ny(c.a)} · Skills ${ny(c.s)} · Amps ${ny(c.amps)}</div><div class="li">Spells ${ny(c.spells)} · Gear ${ny(c.gear)} · <b>Remaining ${L?ny(L.budget-c.total):''}</b></div></div>
+      </div>
+      <div class="col">
+        <div class="blk"><h6>SKILLS <span>ATTR + RANK = DICE · SPEC +2</span></h6><table><tr><th>Skill</th><th>Attr</th><th>Rank</th><th>Dice</th><th>Specializations</th></tr>
+          ${pad(skills,10).map(s=>s?`<tr><td class="b">${s.n}</td><td class="c">${s.a.toUpperCase()}</td><td class="c">${S.skills[s.id]}</td><td class="c">${(S.attrs[s.a]||0)+S.skills[s.id]}</td><td>${esc(S.specs.filter(sp=>sp.skill===s.id).map(sp=>sp.name).join(', '))}</td></tr>`:'<tr><td></td><td></td><td></td><td></td><td></td></tr>').join('')}</table>
+          ${S.know.filter(k=>k.trim()).length?`<div class="li" style="margin-top:3px">Knowledge: ${esc(S.know.filter(k=>k.trim()).join(', '))}</div>`:''}</div>
+        <div class="blk"><h6>SHADOW AMPS</h6><div class="fit" style="height:290px; font-family:'Courier Prime',monospace; font-size:10px; line-height:14px">${ampsTxt.map(esc).join('\n')}</div></div>
+        <div class="blk" style="flex:1"><h6>SPELLS</h6>${li(pad(S.spells.filter(s=>s.n.trim()).map(s=>s.n.trim()+(s.fx.trim()?' — '+s.fx.trim():'')),6))}</div>
+      </div>
+    </div>
+    <div class="foot"><span>SHADOWRUN: ANARCHY 2.0 © TOPPS · CATALYST GAME LABS · BLACK BOOK EDITIONS</span><span>RECREATED FOR CLASS USE</span></div>
+  </div></div>`;
+}
+
+Creator.init({
+  id:'shadowrun-anarchy', title:'Shadowrun: Anarchy', storeKey:'sra2-character-v1',
+  steps:STEPS, fresh, sheet, dossier, acts, tables:{}, nameOf:()=>S.street||S.name,
+  reviewTitle:'Your runner', doneText:'All systems green. Watch your back, chummer.'
+});
+
+</script>
 </body>
 </html>
-
